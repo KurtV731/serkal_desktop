@@ -22,8 +22,8 @@ jobs:
           $env:SERKAL_BUILD_NO_PAUSE = '1'
           $destination = Join-Path $env:RUNNER_TEMP 'SerKal with spaces'
           New-Item -ItemType Directory $destination | Out-Null
-          $cmd = Join-Path $destination 'SerKal-Desktop-Wartung-11-Bauen.cmd'
-          Copy-Item 'SerKal-Desktop-Wartung-11-Bauen.cmd' $cmd
+          $cmd = Join-Path $destination 'SerKal-Desktop-Wartung-11-Mit-Logo-Bauen.cmd'
+          Copy-Item 'SerKal-Desktop-Wartung-11-Mit-Logo-Bauen.cmd' $cmd
           Set-Location $env:RUNNER_TEMP
           & $cmd
           if ($LASTEXITCODE) { throw "Build CMD exited with $LASTEXITCODE" }
@@ -36,3 +36,4 @@ jobs:
           $app = Get-ChildItem "$env:LOCALAPPDATA\SerKalDesktop\app-*\SerKal Desktop.exe" | Select-Object -First 1
           if (!$app -or $app.Directory.Name -ne 'app-1.2.7-wartung11') { throw "Unexpected installed app path: $app" }
           if (!(Test-Path (Join-Path $app.Directory.FullName 'resources\google_oauth_client.json'))) { throw 'Packaged OAuth resource missing' }
+          if (!(Test-Path (Join-Path $app.Directory.FullName 'resources\serkal.ico'))) { throw 'Packaged SerKal icon missing' }
