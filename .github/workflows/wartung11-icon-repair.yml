@@ -39,7 +39,7 @@ jobs:
                   return subprocess.check_output(['git', '-C', directory, *arguments])
 
               git('init', '-q')
-              git('fetch', '--depth=1', str(root), '3f31d652b03283017f485959a853ce2d83ce0982')
+              git('fetch', '--depth=1', 'https://github.com/KurtV731/serkal_desktop.git', '3f31d652b03283017f485959a853ce2d83ce0982')
               git('checkout', '-q', '--detach', 'FETCH_HEAD')
               source = Path(directory)
               patch = source / 'original.patch'
@@ -47,6 +47,10 @@ jobs:
               git('apply', str(patch))
 
               logo = Image.open(os.environ['ICON_PNG']).convert('RGBA')
+              logo.thumbnail((1000, 1000), Image.Resampling.LANCZOS)
+              square = Image.new('RGBA', (1024, 1024))
+              square.alpha_composite(logo, ((1024 - logo.width) // 2, (1024 - logo.height) // 2))
+              logo = square
               icon = source / '4 assets/icon/serkal.ico'
               logo.save(icon, sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)], bitmap_format='bmp')
               data = icon.read_bytes()
@@ -82,9 +86,9 @@ jobs:
           if ($process.ExitCode -ne 0) { throw "Setup exited $($process.ExitCode)" }
           $app = Get-Item "$env:LOCALAPPDATA\SerKalDesktop\app-1.2.7-wartung11\SerKal Desktop.exe"
           Add-Type -AssemblyName System.Drawing
-          $expected = [System.Drawing.Icon]::new((Join-Path $app.Directory.FullName 'resources\serkal.ico'), 32, 32)
           $actual = [System.Drawing.Icon]::ExtractAssociatedIcon($app.FullName)
           if (!$actual) { throw 'No embedded executable icon' }
+          $expected = [System.Drawing.Icon]::new((Join-Path $app.Directory.FullName 'resources\serkal.ico'), $actual.Width, $actual.Height)
           function Get-PixelHash($icon) {
             $bitmap = $icon.ToBitmap()
             $stream = [IO.MemoryStream]::new()
