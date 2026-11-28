@@ -10030,86 +10030,29 @@ try {
     });
     explain('Einen gespeicherten Key wählen oder einen anderen eingeben.', 'Choose a saved key or enter a different one.');
     let checkingPilot = false;
-    let pilotKeyRequired = true;
-    const central = action(english ? 'Use central SerKal access' : 'Zentralen SerKal-Zugang verwenden', () => {
-      if (!pilotKeyRequired) {
-        void activatePilot();
-        return;
+    const central = action(english ? 'Use central SerKal access' : 'Zentralen SerKal-Zugang verwenden', async () => {
+      if (checkingPilot) return;
+      checkingPilot = true;
+      const controls = dialog.querySelectorAll('button');
+      controls.forEach(item => { item.disabled = true; });
+      availability.textContent = english ? 'Checking SerKal access…' : 'SerKal-Zugang wird geprüft…';
+      try {
+        if (!(await tmdb.usePilot())?.ok) throw new Error('SerKal access unavailable');
+        dialog.close();
+      } catch {
+        availability.textContent = english ? 'Could not reach SerKal access.' : 'Der zentrale SerKal-Zugang konnte nicht geprüft werden.';
+      } finally {
+        checkingPilot = false;
+        controls.forEach(item => { item.disabled = false; });
       }
-      accessChoices.hidden = true;
-      pilotForm.hidden = false;
-      pilotInput.focus();
     });
     central.disabled = true;
-    explain('Testzugang über serkal.de.', 'Test access through serkal.de.');
     const availability = document.createElement('p');
     availability.setAttribute('role', 'status');
     accessChoices.append(availability);
-    const pilotForm = document.createElement('form');
-    pilotForm.hidden = true;
-    const pilotLabel = document.createElement('label');
-    pilotLabel.textContent = english ? 'SerKal pilot token' : 'SerKal-Pilottoken';
-    const pilotInput = document.createElement('input');
-    pilotInput.type = 'password';
-    pilotInput.autocomplete = 'off';
-    pilotInput.required = true;
-    pilotLabel.append(document.createElement('br'), pilotInput);
-    const pilotSubmit = document.createElement('button');
-    pilotSubmit.type = 'submit';
-    pilotSubmit.textContent = english ? 'Check and activate' : 'Prüfen und aktivieren';
-    const pilotBack = document.createElement('button');
-    pilotBack.type = 'button';
-    pilotBack.textContent = english ? 'Back' : 'Zurück';
-    const pilotStatus = document.createElement('p');
-    pilotStatus.setAttribute('role', 'status');
-    pilotBack.addEventListener('click', () => {
-      pilotInput.value = '';
-      pilotStatus.textContent = '';
-      pilotForm.hidden = true;
-      accessChoices.hidden = false;
-      central.focus();
-    });
-    pilotForm.append(pilotLabel, pilotSubmit, pilotBack, pilotStatus);
-    dialog.append(pilotForm);
-    pilotForm.addEventListener('submit', event => {
-      event.preventDefault();
-      if (pilotInput.value.trim()) void activatePilot(pilotInput.value.trim());
-    });
     dialog.addEventListener('cancel', event => {
       if (checkingPilot) event.preventDefault();
     });
-    async function activatePilot(key){
-      if (checkingPilot) return;
-      checkingPilot = true;
-      const feedback = pilotForm.hidden ? availability : pilotStatus;
-      const controls = dialog.querySelectorAll('button');
-      controls.forEach(item => { item.disabled = true; });
-      pilotInput.readOnly = true;
-      feedback.textContent = english ? 'Checking SerKal access…' : 'SerKal-Zugang wird geprüft…';
-      try {
-        const result = await tmdb.usePilot(key);
-        if (result?.keyRequired) {
-          pilotKeyRequired = true;
-          accessChoices.hidden = true;
-          pilotForm.hidden = false;
-          pilotStatus.textContent = english ? 'Enter the current pilot token.' : 'Bitte den aktuellen Pilottoken eingeben.';
-          pilotInput.focus();
-          return;
-        }
-        if (result?.code === 'PILOT_STORE_FAILED') {
-          feedback.textContent = english ? 'Windows could not save the pilot access.' : 'Windows konnte den Pilottoken nicht speichern.';
-          return;
-        }
-        if (!result?.ok) throw new Error('Pilot unavailable');
-        dialog.close();
-      } catch {
-        feedback.textContent = english ? 'Could not verify SerKal access with TMDB.' : 'Der SerKal-Zugang konnte bei TMDB nicht geprüft werden.';
-      } finally {
-        checkingPilot = false;
-        pilotInput.readOnly = false;
-        controls.forEach(item => { item.disabled = false; });
-      }
-    }
 
     const fields = document.createElement('form');
     fields.hidden = true;
@@ -10178,12 +10121,11 @@ try {
         personal.disabled = false;
       }
     });
-    dialog.addEventListener('close', () => { input.value = ''; pilotInput.value = ''; dialog.remove(); button.focus(); void refreshTmdbAccessLabel(); });
+    dialog.addEventListener('close', () => { input.value = ''; dialog.remove(); button.focus(); void refreshTmdbAccessLabel(); });
     document.body.append(dialog);
     dialog.showModal();
     tmdb.status().then(info => {
       central.disabled = !info.pilotAvailable;
-      pilotKeyRequired = info.pilotKeyRequired === true;
       if (info.pilotActive) availability.textContent = english ? 'SerKal access is active.' : 'SerKal-Zugang ist aktiv.';
     }).catch(() => {});
   }
