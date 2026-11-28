@@ -3511,6 +3511,10 @@ async function maintenanceFetchGroup_(group, cache, snapshot, counters) {
                     staffel:"S" + String(seasonNumber).padStart(2, "0"),
                     fileName:error.fileName
                 });
+            } else if (error.status === 404 && group.entries.some(entry => maintenanceSeasonNumber_(entry) === seasonNumber)) {
+                logWrite_("INFO", "WARTUNG", "Archivstaffel bei TMDB nicht verfügbar", {
+                    tmdbId:group.tmdbId, seasonNumber, fileName:error.fileName
+                });
             } else {
                 counters.errors.push(error);
             }
