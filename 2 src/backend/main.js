@@ -14,7 +14,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const http = require("node:http");
 const crypto = require("node:crypto");
-const { app, BrowserWindow, ipcMain, shell, dialog, screen } = require("electron");
+const { app, BrowserWindow, ipcMain, shell, dialog, screen, safeStorage } = require("electron");
 const backendI18n = require(path.join(__dirname, "../common/backend-i18n.js"));
 const tmdbTitle = require(path.join(__dirname, "../common/tmdb-title.js"));
 
@@ -1094,6 +1094,35 @@ async function archiveSaveChanges_(dirtyMap) {
 const legacyTmdbPilot = process.env.SERKAL_LOCAL_TMDB_PILOT === "1";
 let useLocalTmdbPilot = false;
 let sessionPilotToken = "";
+
+function pilotAccessFile_() {
+    return path.join(app.getPath("userData"), "serkal-pilot-access.bin");
+}
+
+function restorePilotAccess_() {
+    if (process.platform !== "win32" || !safeStorage.isEncryptionAvailable()) return;
+    try {
+        const saved = JSON.parse(safeStorage.decryptString(fs.readFileSync(pilotAccessFile_())));
+        if (!/^[a-fA-F0-9]{64}$/.test(saved.token)) return;
+        sessionPilotToken = saved.token;
+        useLocalTmdbPilot = saved.active === true;
+    } catch (error) {
+        if (error.code !== "ENOENT") console.warn("SerKal pilot access could not be restored.");
+    }
+}
+
+function setPilotAccess_(token, active) {
+    if (process.platform === "win32" && (token || sessionPilotToken)) {
+        if (!safeStorage.isEncryptionAvailable()) throw new Error("Windows credential protection unavailable");
+        const file = pilotAccessFile_();
+        const encrypted = safeStorage.encryptString(JSON.stringify({ token, active }));
+        fs.mkdirSync(path.dirname(file), { recursive:true });
+        fs.writeFileSync(file + ".tmp", encrypted);
+        fs.renameSync(file + ".tmp", file);
+    }
+    sessionPilotToken = token;
+    useLocalTmdbPilot = active;
+}
 
 function hostedPilotRequest_(pathname, params) {
     const url = new URL("https://serkal.de/serkal-tmdb.php");
@@ -3885,14 +3914,23 @@ function installIpc_() {
         if (candidate && !/^[a-fA-F0-9]{64}$/.test(candidate)) return { ok:false, code:"TMDB_KEY_INVALID" };
         if (!candidate && !sessionPilotToken && !legacyTmdbPilot) return { ok:false, keyRequired:true };
         const result = await tmdbRequest_("/configuration", {}, undefined, true, candidate || sessionPilotToken);
-        if (!result.ok) return { ok:false, code:result.code };
-        if (candidate) sessionPilotToken = candidate;
-        useLocalTmdbPilot = true;
-        return { ok:true };
+        try {
+            if (!result.ok) {
+                if (!candidate && sessionPilotToken && result.status === 401) {
+                    setPilotAccess_("", false);
+                    return { ok:false, keyRequired:true };
+                }
+                return { ok:false, code:result.code };
+            }
+            setPilotAccess_(candidate || sessionPilotToken, true);
+            return { ok:true };
+        } catch {
+            return { ok:false, code:"PILOT_STORE_FAILED" };
+        }
     });
     ipcMain.handle("serkal:tmdb:usePersonalKey", () => {
         if (!readTmdbKey_()) return { ok:false };
-        useLocalTmdbPilot = false;
+        setPilotAccess_(sessionPilotToken, false);
         return { ok:true };
     });
     ipcMain.handle("serkal:tmdb:testKey", async (_event, apiKey, lang) => {
@@ -3903,7 +3941,7 @@ function installIpc_() {
     });
     ipcMain.handle("serkal:tmdb:saveKey", (_event, apiKey) => {
         const saved = writeTmdbKey_(apiKey);
-        useLocalTmdbPilot = false;
+        if (saved.ok) setPilotAccess_(sessionPilotToken, false);
         return saved;
     });
     ipcMain.handle("serkal:tmdb:test", async () => {
@@ -4440,6 +4478,7 @@ if (!serkalHasSingleInstanceLock_) {
             app.quit();
             return;
         }
+        restorePilotAccess_();
         maintainSerkalProtocol_();
         installIpc_();
         erstelleHauptfenster();
