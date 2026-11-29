@@ -36,11 +36,28 @@ jobs:
           test = test.replace('assertTrue("Exit is on the right",exit.getRight()>footer.getWidth()*0.9f);', 'assertSame("Exit is the last footer control",exit,((ViewGroup)footer).getChildAt(((ViewGroup)footer).getChildCount()-1));')
           test = test.replace('assertTrue("Edit uses only its text width",edit.getWidth()<((View)edit.getParent()).getWidth()*0.65f);', 'assertTrue("Note is visible directly in the entry",note.getParent()!=null && note.getVisibility()==View.VISIBLE);')
           layout.write_text(test)
+          activity = Path('app/src/main/java/de/serkal/android/preview/MainActivity.java')
+          java = activity.read_text()
+          old = '}else handler.post(() -> { if (!isFinishing()) connectGoogle(false); });'
+          assert java.count(old) == 1
+          java = java.replace(old, '}else startupGooglePending = true;')
+          signature = '    @Override public void onWindowFocusChanged(boolean hasFocus) {'
+          assert java.count(signature) == 1
+          java = java.replace(signature, '    private boolean startupGooglePending;\n\n' + signature)
+          old = '        if (hasFocus) hideSystemBars_();'
+          assert java.count(old) == 1
+          java = java.replace(old, '''        if (!hasFocus) return;
+                  hideSystemBars_();
+                  if (startupGooglePending && !isFinishing() && !isDestroyed()) {
+                      startupGooglePending = false;
+                      connectGoogle(false);
+                  }''')
+          activity.write_text(java)
           p = Path('app/build.gradle')
           text = p.read_text()
           old = 'debug { if (!project.hasProperty("serkalDeviceTests")) signingConfig null }'
           assert text.count(old) == 1
-          p.write_text(text.replace(old, "debug { applicationIdSuffix '.code57testr2' }"))
+          p.write_text(text.replace(old, "debug { applicationIdSuffix '.code57testr3' }"))
           PY
           gradle testReleaseUnitTest assembleDebug
       - name: Enable emulator acceleration
@@ -58,19 +75,20 @@ jobs:
           script: |
             adb install android-preview/app/build/outputs/apk/debug/app-debug.apk
             adb logcat -c
-            adb shell am start -W -n de.serkal.android.preview.v005.code57testr2/de.serkal.android.preview.MainActivity
+            adb shell am start -W -n de.serkal.android.preview.v005.code57testr3/de.serkal.android.preview.MainActivity
             sleep 8
-            adb logcat -d -b crash
+            adb logcat -d -b crash | tee crash.txt
+            if grep -F 'FATAL EXCEPTION' crash.txt; then exit 1; fi
             adb shell dumpsys activity activities | tee android-activities.txt | grep -E 'topResumedActivity|mResumedActivity'
-            grep -E '(topResumedActivity|mResumedActivity).*de.serkal.android.preview.v005.code57testr2/' android-activities.txt
+            grep -E '(topResumedActivity|mResumedActivity).*de.serkal.android.preview.v005.code57testr3/' android-activities.txt
       - name: Prepare APK and SHA-256
         run: |
           mkdir delivery
-          cp android-preview/app/build/outputs/apk/debug/app-debug.apk delivery/SerKal-Android-1.2.11-Code57-Test-R2.apk
+          cp android-preview/app/build/outputs/apk/debug/app-debug.apk delivery/SerKal-Android-1.2.11-Code57-Test-R3.apk
           cd delivery
           sha256sum *.apk > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: SerKal-Android-1.2.11-Code57-Test-R2
+          name: SerKal-Android-1.2.11-Code57-Test-R3
           path: delivery/
           if-no-files-found: error
