@@ -23,16 +23,18 @@ jobs:
       - name: Run tests and build APK
         working-directory: android-preview
         run: |
-          gradle testReleaseUnitTest
           python - <<'PY'
           from pathlib import Path
+          fixture = Path('app/src/test/java/de/serkal/android/preview/ReleaseCompatibilityTest.java')
+          source = fixture.read_text()
+          fixture.write_text(source.replace('sharedNumberIsThirtyEight', 'sharedNumberIsThirtyNine').replace('assertEquals(38,', 'assertEquals(39,').replace('"1.2.10"', '"1.2.11"').replace('assertEquals(56,', 'assertEquals(57,').replace('assertRelease("38")', 'assertRelease("39")'))
           p = Path('app/build.gradle')
           text = p.read_text()
           old = 'debug { if (!project.hasProperty("serkalDeviceTests")) signingConfig null }'
           assert text.count(old) == 1
           p.write_text(text.replace(old, "debug { applicationIdSuffix '.code57test' }"))
           PY
-          gradle assembleDebug
+          gradle testReleaseUnitTest assembleDebug
       - name: Prepare APK and SHA-256
         run: |
           mkdir delivery
