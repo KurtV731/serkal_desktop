@@ -1120,7 +1120,7 @@ function setPilotAccess_(active) {
 
 function hostedPilotRequest_(pathname, params) {
     const url = new URL("https://serkal.de/serkal-tmdb.php");
-    const tv = /^\/tv\/(\d+)(?:\/season\/(\d+))?$/.exec(pathname);
+    const tv = /^\/tv\/(\d+)(?:(?:\/season\/(\d+))|(\/watch\/providers))?$/.exec(pathname);
     if (pathname === "/configuration") {
         url.searchParams.set("route", "search");
         url.searchParams.set("query", "The White Lotus");
@@ -1128,8 +1128,9 @@ function hostedPilotRequest_(pathname, params) {
         url.searchParams.set("route", "search");
         url.searchParams.set("query", params.query);
         if (params.page) url.searchParams.set("page", params.page);
+        if (params.first_air_date_year) url.searchParams.set("first_air_date_year", params.first_air_date_year);
     } else if (tv) {
-        url.searchParams.set("route", tv[2] === undefined ? "series" : "season");
+        url.searchParams.set("route", tv[3] ? "providers" : tv[2] === undefined ? "series" : "season");
         url.searchParams.set("id", tv[1]);
         if (tv[2] !== undefined) url.searchParams.set("season", tv[2]);
     } else {
