@@ -8,7 +8,7 @@ permissions:
 jobs:
   test-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,6 +43,26 @@ jobs:
           p.write_text(text.replace(old, "debug { applicationIdSuffix '.code57testr2' }"))
           PY
           gradle testReleaseUnitTest assembleDebug
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start test APK in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install android-preview/app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell am start -W -n de.serkal.android.preview.v005.code57testr2/de.serkal.android.preview.MainActivity
+            sleep 8
+            adb logcat -d -b crash
+            adb shell dumpsys activity activities | tee android-activities.txt | grep -E 'topResumedActivity|mResumedActivity'
+            grep -E '(topResumedActivity|mResumedActivity).*de.serkal.android.preview.v005.code57testr2/' android-activities.txt
       - name: Prepare APK and SHA-256
         run: |
           mkdir delivery
