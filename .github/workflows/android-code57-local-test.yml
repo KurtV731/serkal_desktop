@@ -1,0 +1,36 @@
+name: SerKal Android Code 57 device test
+on:
+  push:
+    branches: [installer3-android-code57-test]
+    paths: [.github/workflows/android-code57-local-test.yml]
+permissions:
+  contents: read
+jobs:
+  test-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e567170aa36ad76346b35eaf0b7f6a308323d6b
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Run tests and build APK
+        working-directory: android-preview
+        run: gradle testReleaseUnitTest assembleDebug
+      - name: Prepare APK and SHA-256
+        run: |
+          mkdir delivery
+          cp android-preview/app/build/outputs/apk/debug/app-debug.apk delivery/SerKal-Android-1.2.11-Code57-Test.apk
+          cd delivery
+          sha256sum *.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SerKal-Android-1.2.11-Code57-Test
+          path: delivery/
+          if-no-files-found: error
