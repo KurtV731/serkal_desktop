@@ -2,7 +2,7 @@ name: Wartung 12 Windows check
 on:
   push:
     branches: [installer3-wartung12-r2]
-    paths: [.github/workflows/wartung12-check.yml]
+    paths: [.github/workflows/wartung12-check.yml, SerKal-Desktop-Wartung-12-R2-Bauen.cmd]
 permissions:
   contents: read
 jobs:
