@@ -53,12 +53,12 @@ public class MainActivity extends Activity {
     private Runnable googleTimeout;
     private boolean googleWelcomeOpen;
     private boolean quietGoogleCheck;
-    private boolean setupActive, driveChecked, calendarChecked, keyChecked, keySetupOpen, keyPrompted;
+    private boolean setupActive, driveChecked, calendarChecked, keyChecked, keySetupOpen;
     private String setupIssue = "";
     private AlertDialog setupDialog;
 
     private boolean setupReady() {
-        return googleUser != null && !googleAccessToken.isEmpty() && calendarChecked && keyChecked
+        return googleUser != null && !googleAccessToken.isEmpty() && calendarChecked && (centralTmdb || keyChecked)
             && driveChecked;
     }
     private void openIntroduction() {
@@ -79,11 +79,11 @@ public class MainActivity extends Activity {
             (connected ? ": " + googleUser.email : "") +
             "\n" + (drive ? "✓ " : "○ ") + "Google Drive" +
             "\n" + (calendarChecked ? "✓ " : "○ ") + (english ? "Google Calendar" : "Google Kalender") +
-            "\n\n" + (english ? "2. TMDB\n" : "2. TMDB\n") + (keyChecked ? "✓ " : "○ ") + (english ? "TMDB API key" : "API-Key von TMDB") +
+            "\n\n" + (english ? "2. TMDB\n" : "2. TMDB\n") + (centralTmdb || keyChecked ? "✓ " : "○ ") + (centralTmdb ? (english ? "SerKal access" : "SerKal-Zugang") : (english ? "TMDB API key" : "API-Key von TMDB")) +
             "\n\n" + (checking ? (english ? "Checking requirements…" : "Voraussetzungen werden geprüft…") :
                 !setupIssue.isEmpty() ? setupIssue :
-                connected && !keyChecked ? (english ? "Set up your API key to search for series." :
-                    "Richte deinen API-Key ein, damit du Serien suchen kannst.") :
+                connected && !keyChecked && !centralTmdb ? (english ? "Choose TMDB access to search for series." :
+                    "Wähle einen TMDB-Zugang, damit du Serien suchen kannst.") :
                 (english ? "Connect Google and grant the required access." :
                     "Verbinde Google und erlaube den erforderlichen Zugriff."));
         if (setupDialog == null || !setupDialog.isShowing()) {
@@ -96,16 +96,13 @@ public class MainActivity extends Activity {
             setupDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->openIntroduction());
         } else setupDialog.setMessage(message);
         Button next = setupDialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        boolean keyStep = connected && drive && calendarChecked && !keyChecked;
-        if (keyStep && !checking && !keyPrompted) {
-            keyPrompted=true; setupDialog.dismiss(); handler.post(this::askForKey); return;
-        }
-        next.setText(keyStep ? (english ? "Set up API key" : "API-Key einrichten") :
+        boolean keyStep = connected && drive && calendarChecked && !centralTmdb && !keyChecked;
+        next.setText(keyStep ? (english ? "Choose TMDB access" : "TMDB-Zugang wählen") :
             (english ? "Connect Google" : "Google verbinden"));
         next.setEnabled(!checking);
         next.setOnClickListener(v->{
             setupDialog.dismiss();
-            if (keyStep) askForKey(); else connectGoogle(true);
+            if (keyStep) showTmdbAccessMenu(); else connectGoogle(true);
         });
     }
 
@@ -147,7 +144,7 @@ public class MainActivity extends Activity {
             dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert))
             .setTitle(english?"Welcome to SerKal":"Willkommen bei SerKal")
             .setMessage(english
-                ? "SerKal connects to your Google account to use your own archive and calendar.\n\nGoogle Drive: stores your SerKal archive and API key in SerKal's hidden app-data area for use on your devices. This permission does not grant access to your other Drive documents.\n\nGoogle Calendar: reads your calendar list and creates and updates calendars and series events created by SerKal.\n\nYour account ID and email associate the archive with your account. You grant access directly to the app on this device. SerKal needs both your Google account and TMDB API key."
+                ? "SerKal connects to your Google account to use your own archive and calendar.\n\nGoogle Drive: stores your SerKal archive and API key in SerKal's hidden app-data area for use on your devices. This permission does not grant access to your other Drive documents.\n\nGoogle Calendar: reads your calendar list and creates and updates calendars and series events created by SerKal.\n\nYour account ID and email associate the archive with your account. You grant access directly to the app on this device. For series searches, choose SerKal access or your own TMDB API key."
                 : "SerKal verbindet sich mit deinem Google-Konto, um dein eigenes Archiv und deinen Kalender zu nutzen.\n\nGoogle Drive: speichert dein SerKal-Archiv und deinen API-Key im verborgenen App-Datenbereich von SerKal für deine Geräte. Diese Berechtigung gibt keinen Zugriff auf deine anderen Drive-Dokumente.\n\nGoogle Kalender: liest deine Kalenderliste und erstellt und aktualisiert von SerKal angelegte Kalender und Serientermine.\n\nKontokennung und E-Mail ordnen das Archiv deinem Konto zu. Du erteilst den Zugriff direkt der App auf diesem Gerät. Ohne Google-Konto und API-Key von TMDB kann SerKal nicht vollständig arbeiten.")
             .setPositiveButton(english?"Continue to Google":"Weiter zu Google",(d,w)->{
                 getPreferences(0).edit().putBoolean("googleWelcomeAccepted",true).apply();handler.post(()->connectGoogle(chooseAccount));
@@ -381,7 +378,7 @@ public class MainActivity extends Activity {
         }
         // Keep the current account, local archive and selection until a new login succeeds.
         googleBusy = true;
-        setupActive = true; driveChecked = false; calendarChecked = false; keyChecked = false; keyPrompted = false; setupIssue = "";
+        setupActive = true; driveChecked = false; calendarChecked = false; keyChecked = false; setupIssue = "";
         updateSetup();
         final int generation = ++googleGeneration;
         pendingGoogleGeneration = generation;
@@ -505,7 +502,7 @@ public class MainActivity extends Activity {
                     calendarChecked = checkedCalendar;
                     keyChecked = !checkedKey.isEmpty();
                     setupIssue = checkedIssue;
-                    statusText.setText(user.email + (keyChecked ?
+                    statusText.setText(user.email + (centralTmdb ? (english ? "\nSerKal access is active." : "\nSerKal-Zugang ist aktiv.") : keyChecked ?
                         (english ? "\nAPI key verified." : "\nAPI-Key geprüft.") :
                         (english ? "\nSet up your API key." : "\nBitte API-Key einrichten.")));
                     updateSetup();
@@ -624,15 +621,15 @@ public class MainActivity extends Activity {
     }
     private void showPoster(int id, String knownPath) {
         clearPoster();
-        if (id <= 0 || credential.isEmpty()) return;
+        if (id <= 0 || activeTmdbAccess().isEmpty()) return;
         final int generation = posterGeneration, account = googleGeneration;
-        final String key = credential;
+        final String key = activeTmdbAccess();
         final ImageView target = posterImage;
         posterStatus.setText(english ? "Loading image…" : "Bild wird geladen…");
         pictures.execute(() -> {
             try {
                 String path = knownPath;
-                if (path == null) path = new TmdbClient(key).details(id, false).optString("poster_path");
+                if (path == null) path = activeTmdbClient(key).details(id, false).optString("poster_path");
                 if (!PosterClient.validPath(path)) throw new Exception("NO_POSTER");
                 Bitmap bitmap = posterCache.get(path);
                 if (bitmap == null) {
@@ -665,7 +662,19 @@ public class MainActivity extends Activity {
     private boolean maintenanceBusy;
     private final ExecutorService network = Executors.newSingleThreadExecutor();
     private int requestGeneration = 0;
+    private static final String CENTRAL_TMDB = "serkal-central";
     private String credential = "";
+    private boolean centralTmdb;
+
+    private String activeTmdbAccess() { return centralTmdb ? CENTRAL_TMDB : credential; }
+    private TmdbClient activeTmdbClient(String access) {
+        return CENTRAL_TMDB.equals(access) ? TmdbClient.central() : tmdbClient(access);
+    }
+
+    private void setCentralTmdb(boolean central) {
+        centralTmdb = central;
+        getPreferences(0).edit().putBoolean("centralTmdb", central).apply();
+    }
     private EditText queryField;
     private EditText yearField;
     private EditText seasonField;
@@ -895,7 +904,7 @@ public class MainActivity extends Activity {
         return english?"○ Unwatched":"○ Ungesehen";
     }
     private void askMaintenanceCountry(){
-        if(maintenanceBusy || !writeReady() || credential.isEmpty())return;
+        if(maintenanceBusy || !writeReady() || activeTmdbAccess().isEmpty())return;
         EditText input=new EditText(new android.view.ContextThemeWrapper(this, dark ? android.R.style.Theme_Material : android.R.style.Theme_Material_Light));input.setTextColor(TEXT);input.setSingleLine(true);input.setText(getPreferences(0).getString("watchCountry","DE"));
         archiveDialogOpen=true;dialogBuilder().setTitle(english?"Streaming country (DE, AU, US, GB …)":"Streaming-Land (DE, AU, US, GB …)").setView(input)
             .setPositiveButton(english?"Start":"Starten",(d,w)->{String country=input.getText().toString().trim().toUpperCase(java.util.Locale.ROOT);if(country.matches("[A-Z]{2}")){getPreferences(0).edit().putString("watchCountry",country).apply();runMaintenance(country);}})
@@ -904,10 +913,10 @@ public class MainActivity extends Activity {
     private void runMaintenance(String country){
         if(maintenanceBusy || !writeReady())return;
         final AndroidArchiveSession target=archiveCopy;final JSONObject initial;try{initial=target.snapshot();}catch(Exception e){return;}
-        if(initial==null)return;final int generation=googleGeneration;final boolean language=english;final String key=credential;
+        if(initial==null)return;final int generation=googleGeneration;final boolean language=english;final String key=activeTmdbAccess();
         maintenanceBusy=true;statusText.setText(english?"Maintenance running · you can keep working":"Wartung läuft · du kannst weiterarbeiten");
         maintenanceWorker.execute(()->{
-            try{TmdbClient client=new TmdbClient(key);String now=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX",java.util.Locale.ROOT).format(new java.util.Date());
+            try{TmdbClient client=activeTmdbClient(key);String now=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX",java.util.Locale.ROOT).format(new java.util.Date());
                 JSONObject result=Maintenance.run(initial.getJSONArray("entries"),client::get,country,language,now);
                 if(Thread.currentThread().isInterrupted())return;
                 // This checks the local epoch under the same lock as every local edit.
@@ -966,10 +975,10 @@ public class MainActivity extends Activity {
             .setPositiveButton(english ? "Prepare" : "Vorbereiten",(d,w)->{
                 int season;try{season=Integer.parseInt(input.getText().toString());}catch(Exception e){return;}
                 if(season<1 || season>999)return;
-                final int id=selectedTmdbId,generation=googleGeneration;final String key=credential;final boolean language=english;
+                final int id=selectedTmdbId,generation=googleGeneration;final String key=activeTmdbAccess();final boolean language=english;
                 network.execute(() -> {
                     try{
-                        TmdbClient tmdb=new TmdbClient(key);JSONObject de=tmdb.details(id,false),en=tmdb.details(id,true);
+                        TmdbClient tmdb=activeTmdbClient(key);JSONObject de=tmdb.details(id,false),en=tmdb.details(id,true);
                         JSONObject detail=language?en:de;
                         JSONObject episodeData=tmdb.get("tv/"+id+"/season/"+season,"language="+(language?"en-US":"de-DE"));
                         JSONObject payload=SeasonInput.schedule(detail,episodeData,season);
@@ -1036,16 +1045,55 @@ public class MainActivity extends Activity {
         choices.addView(keep);
         choices.addView(personal);
         choices.addView(global);
-        choices.addView(text(english ? "Central SerKal access is not available yet."
-            : "Der zentrale SerKal-Zugang ist noch nicht verfügbar.", 12, TEXT));
-        global.setEnabled(false);
+        TextView feedback = text("", 12, TEXT);
+        choices.addView(feedback);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(choices);
         AlertDialog menu = dialogBuilder().setTitle("TMDB (Google)").setView(scroll).create();
         keep.setOnClickListener(view -> menu.dismiss());
         personal.setOnClickListener(view -> {
             menu.dismiss();
-            askForKey();
+            if (keyChecked && !credential.isEmpty()) {
+                ++requestGeneration;
+                setCentralTmdb(false);
+                statusText.setText(english ? "Personal access is active." : "Persönlicher Zugang ist aktiv.");
+                if (queryField.getText().length() >= 2) searchNow();
+            } else {
+                askForKey();
+            }
+        });
+        archiveDialogOpen = true;
+        menu.setOnDismissListener(d -> {
+            archiveDialogOpen = false;
+            handler.post(this::updateSetup);
+        });
+        global.setOnClickListener(view -> {
+            keep.setEnabled(false);
+            personal.setEnabled(false);
+            global.setEnabled(false);
+            feedback.setText(english ? "Checking SerKal access…" : "SerKal-Zugang wird geprüft…");
+            network.execute(() -> {
+                try {
+                    TmdbClient.central().validate();
+                    handler.post(() -> {
+                        if (isFinishing() || !menu.isShowing()) return;
+                        ++requestGeneration;
+                        setCentralTmdb(true);
+                        setupIssue = "";
+                        menu.dismiss();
+                        statusText.setText(english ? "SerKal access is active." : "SerKal-Zugang ist aktiv.");
+                        if (queryField.getText().length() >= 2) searchNow();
+                    });
+                } catch (Exception error) {
+                    handler.post(() -> {
+                        if (isFinishing() || !menu.isShowing()) return;
+                        feedback.setText(english ? "SerKal access is unavailable." : "SerKal-Zugang ist nicht verfügbar.");
+                        keep.setEnabled(true);
+                        personal.setEnabled(true);
+                        global.setEnabled(true);
+                    });
+                }
+            });
         });
         menu.show();
     }
@@ -1055,8 +1103,8 @@ public class MainActivity extends Activity {
         keySetupOpen=true;
         android.widget.LinearLayout content=new android.widget.LinearLayout(this);content.setOrientation(android.widget.LinearLayout.VERTICAL);content.setPadding(24,12,24,12);
         TextView explanation=text(english
-            ? "SerKal needs your Google account and your personal TMDB API key. The API key lets SerKal search for series. Request it once from TMDB, then paste it here. This is not your Google password. Your other devices can use the same key through your Google account. The guide explains each step."
-            : "SerKal braucht dein Google-Konto und deinen persönlichen API-Key von TMDB. Der API-Key ermöglicht die Seriensuche. Beantrage ihn einmal bei TMDB und füge ihn hier ein. Das ist nicht dein Google-Passwort. Auf deinen weiteren Geräten kann SerKal ihn über dasselbe Google-Konto übernehmen. Die Anleitung erklärt jeden Schritt.",14,TEXT);
+            ? "To use your own TMDB access, enter your personal API key. Request it once from TMDB, then paste it here. This is not your Google password. Your other devices can use the same key through your Google account. The guide explains each step."
+            : "Für die Seriensuche kannst du den SerKal-Zugang oder deinen eigenen TMDB-API-Key wählen. Der API-Key ermöglicht die Seriensuche. Beantrage ihn einmal bei TMDB und füge ihn hier ein. Das ist nicht dein Google-Passwort. Auf deinen weiteren Geräten kann SerKal ihn über dasselbe Google-Konto übernehmen. Die Anleitung erklärt jeden Schritt.",14,TEXT);
         content.addView(explanation);
         EditText input = new EditText(new android.view.ContextThemeWrapper(this, dark ? android.R.style.Theme_Material : android.R.style.Theme_Material_Light));
         input.setTextColor(TEXT);input.setHint(english?"TMDB API key or read access token":"API-Key von TMDB oder Lesezugriffstoken");
@@ -1083,7 +1131,7 @@ public class MainActivity extends Activity {
                         if(generation!=requestGeneration||isFinishing()||!keyDialog.isShowing())return;
                         try{if(!keyOwner.isEmpty())KeyCache.save(this,keyOwner,candidate);}
                         catch(Exception saveError){keyDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);input.setError(english?"Key could not be saved. Please retry.":"API-Key konnte nicht gespeichert werden. Bitte erneut versuchen.");return;}
-                        credential=candidate;keyChecked=true;setupIssue="";keyDialog.dismiss();
+                        setCentralTmdb(false);credential=candidate;keyChecked=true;setupIssue="";keyDialog.dismiss();
                         updateSetup();
                         statusText.setText(english?"Key accepted. Enter a series.":"API-Key gültig. Serie eingeben.");
                         if(googleUser!=null && !googleAccessToken.isEmpty()) confirmPublish(candidate);
@@ -1139,12 +1187,12 @@ public class MainActivity extends Activity {
         if (query.length() < 2) return;
         if(!year.isEmpty() && !year.matches("\\d{4}")){statusText.setText(english?"Enter a four-digit year or leave it blank.":"Bitte ein vierstelliges Jahr eingeben oder das Feld leeren.");return;}
         if (setupActive && !setupReady()) { updateSetup(); return; }
-        if (credential.isEmpty()) { askForKey(); return; }
-        final String key = credential;
+        if (activeTmdbAccess().isEmpty()) { showTmdbAccessMenu(); return; }
+        final String key = activeTmdbAccess();
         statusText.setText(english ? "Searching…" : "Suche läuft…");
         network.execute(() -> {
             try {
-                List<JSONObject> results = new TmdbClient(key).search(query, language, year);
+                List<JSONObject> results = activeTmdbClient(key).search(query, language, year);
                 handler.post(() -> {
                     if (generation != requestGeneration) return;
                     statusText.setText(results.isEmpty()
@@ -1159,7 +1207,7 @@ public class MainActivity extends Activity {
 
     private void renderSuggestions(List<JSONObject> results) {
         suggestions.removeAllViews();
-        final String key = credential; final boolean language=english;
+        final String key = activeTmdbAccess(); final boolean language=english;
         for (JSONObject entry : results) {
                         String date = entry.optString("first_air_date");
                         TextView result = row(entry.optString("name") +
@@ -1179,7 +1227,7 @@ public class MainActivity extends Activity {
         statusText.setText(english ? "Loading series…" : "Serie wird geladen…");
         network.execute(() -> {
             try {
-                JSONObject detail = new TmdbClient(key).details(id, language);
+                JSONObject detail = activeTmdbClient(key).details(id, language);
                 handler.post(() -> {
                     if (generation != requestGeneration) return;
                     selectedTmdbId = id; updateTmdbReference(); selectedArchiveEntry=null; selectedDetail=detail;
@@ -1198,6 +1246,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         try {
+            centralTmdb=getPreferences(0).getBoolean("centralTmdb",false);
             english=getPreferences(0).getBoolean("english",false);
             dark=getPreferences(0).getBoolean("dark",true); setPalette();
             preferLandscape_();
@@ -1475,7 +1524,7 @@ public class MainActivity extends Activity {
                 if(resettingSearch)return;
                 requestGeneration++;
                 if (pendingSearch != null) handler.removeCallbacks(pendingSearch);
-                if (!credential.isEmpty()) {
+                if (!activeTmdbAccess().isEmpty()) {
                     pendingSearch = () -> searchNow();
                     handler.postDelayed(pendingSearch, 450);
                 }
@@ -1588,7 +1637,7 @@ public class MainActivity extends Activity {
         renderSuggestions(displayedResults);
         refreshLocalCopy();
         if (selectedTmdbId>0 && previousPoster==null) showPoster(selectedTmdbId, selectedDetail==null ? null : selectedDetail.optString("poster_path"));
-        else if (selectedTmdbId==0 && displayedResults.isEmpty() && previousQuery.length()>=2 && !credential.isEmpty()) searchNow();
+        else if (selectedTmdbId==0 && displayedResults.isEmpty() && previousQuery.length()>=2 && !activeTmdbAccess().isEmpty()) searchNow();
     }
 
     private Button footerButton(String label){
@@ -1599,8 +1648,8 @@ public class MainActivity extends Activity {
         if(english==en)return;
         english=en;getPreferences(0).edit().putBoolean("english",english).apply();buildScreen();
         if(selectedArchiveEntry!=null)showArchiveEntry(selectedArchiveEntry);
-        else if(selectedTmdbId>0){try{selectSeries(new JSONObject().put("id",selectedTmdbId).put("name",selectedName.getText().toString()),credential,english);}catch(Exception ignored){}}
-        else if(queryField.getText().length()>=2 && !credential.isEmpty())searchNow();
+        else if(selectedTmdbId>0){try{selectSeries(new JSONObject().put("id",selectedTmdbId).put("name",selectedName.getText().toString()),activeTmdbAccess(),english);}catch(Exception ignored){}}
+        else if(queryField.getText().length()>=2 && !activeTmdbAccess().isEmpty())searchNow();
     }
 
     private void styleTopButton_(Button button) {

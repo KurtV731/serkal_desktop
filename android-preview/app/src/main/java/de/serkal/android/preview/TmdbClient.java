@@ -17,16 +17,41 @@ import java.util.Locale;
 /** Network calls must run off the UI thread. Credentials are never logged. */
 class TmdbClient {
     private final String credential;
-    TmdbClient(String credential) { this.credential = credential.trim(); }
+    private final boolean central;
+
+    TmdbClient(String credential) { this(credential, false); }
+
+    private TmdbClient(String credential, boolean central) {
+        this.credential = credential.trim();
+        this.central = central;
+    }
+
+    static TmdbClient central() { return new TmdbClient("", true); }
+
+    private URL centralUrl(String path, String parameters) throws Exception {
+        String route;
+        if (path.equals("search/tv")) {
+            route = "search";
+        } else if (path.matches("tv/[0-9]+(?:/season/[0-9]+)?")) {
+            String[] parts = path.split("/");
+            route = (parts.length == 2 ? "series" : "season") + "&id=" + parts[1];
+            if (parts.length == 4) route += "&season=" + parts[3];
+        } else {
+            throw new Exception("Unsupported SerKal TMDB route");
+        }
+        return new URL("https://serkal.de/serkal-tmdb.php?route=" + route + "&" + parameters);
+    }
 
     JSONObject get(String path, String parameters) throws Exception {
         String auth = credential.matches("[a-fA-F0-9]{32}")
             ? "&api_key=" + URLEncoder.encode(credential, "UTF-8") : "";
-        HttpURLConnection connection = (HttpURLConnection) new URL(
-            "https://api.themoviedb.org/3/" + path + "?" + parameters + auth).openConnection();
+        URL url = central ? centralUrl(path, parameters)
+            : new URL("https://api.themoviedb.org/3/" + path + "?" + parameters + auth);
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(15000);
-        if (auth.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + credential);
+        if (!central && auth.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + credential);
         try {
             int status = connection.getResponseCode();
             if (status == 401 || status == 403) throw new Exception("KEY");
@@ -40,7 +65,13 @@ class TmdbClient {
         } finally { connection.disconnect(); }
     }
 
-    void validate() throws Exception { get("configuration", ""); }
+    void validate() throws Exception {
+        if (!central) {
+            get("configuration", "");
+        } else if (get("search/tv", "query=The+White+Lotus").optJSONArray("results") == null) {
+            throw new Exception("Invalid SerKal TMDB response");
+        }
+    }
     JSONObject details(int id, boolean english) throws Exception {
         JSONObject detail=get("tv/" + id, "language=" + (english ? "en-US" : "de-DE") + "&append_to_response=translations,alternative_titles");
         detail.put("name",TmdbTitle.resolve(detail,english));
@@ -77,6 +108,8 @@ class TmdbClient {
             if (results != null) for (int i = 0; i < results.length(); i++) {
                 JSONObject entry = results.getJSONObject(i);
                 int id = entry.optInt("id");
+                if (central && firstAirDateYear != null && !firstAirDateYear.trim().isEmpty()
+                    && !entry.optString("first_air_date").startsWith(firstAirDateYear.trim() + "-")) continue;
                 if (id > 0) unique.put(id, entry);
             }
             if (page >= response.optInt("total_pages", 1)) break;
