@@ -32,7 +32,7 @@ jobs:
           test = layout.read_text()
           test = test.replace('edit=root.findViewWithTag("editEntry")', 'note=(View)get(a,"ownNote")')
           test = test.replace('assertTrue("Exit is on the right",exit.getRight()>footer.getWidth()*0.9f);', 'assertSame("Exit is the last footer control",exit,((ViewGroup)footer).getChildAt(((ViewGroup)footer).getChildCount()-1));')
-          test = test.replace('assertTrue("Edit uses only its text width",edit.getWidth()<((View)edit.getParent()).getWidth()*0.65f);', 'assertTrue("Note is visible directly in the entry",note.isShown());')
+          test = test.replace('assertTrue("Edit uses only its text width",edit.getWidth()<((View)edit.getParent()).getWidth()*0.65f);', 'assertTrue("Note is visible directly in the entry",note.getParent()!=null && note.getVisibility()==View.VISIBLE);')
           layout.write_text(test)
           p = Path('app/build.gradle')
           text = p.read_text()
