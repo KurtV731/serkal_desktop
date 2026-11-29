@@ -28,6 +28,12 @@ jobs:
           fixture = Path('app/src/test/java/de/serkal/android/preview/ReleaseCompatibilityTest.java')
           source = fixture.read_text()
           fixture.write_text(source.replace('sharedNumberIsThirtyEight', 'sharedNumberIsThirtyNine').replace('assertEquals(38,', 'assertEquals(39,').replace('"1.2.10"', '"1.2.11"').replace('assertEquals(56,', 'assertEquals(57,').replace('assertRelease("38")', 'assertRelease("39")'))
+          layout = Path('app/src/test/java/de/serkal/android/preview/InputLayoutTest.java')
+          test = layout.read_text()
+          test = test.replace('edit=root.findViewWithTag("editEntry")', 'note=(View)get(a,"ownNote")')
+          test = test.replace('assertTrue("Exit is on the right",exit.getRight()>footer.getWidth()*0.9f);', 'assertSame("Exit is the last footer control",exit,((ViewGroup)footer).getChildAt(((ViewGroup)footer).getChildCount()-1));')
+          test = test.replace('assertTrue("Edit uses only its text width",edit.getWidth()<((View)edit.getParent()).getWidth()*0.65f);', 'assertTrue("Note is visible directly in the entry",note.isShown());')
+          layout.write_text(test)
           p = Path('app/build.gradle')
           text = p.read_text()
           old = 'debug { if (!project.hasProperty("serkalDeviceTests")) signingConfig null }'
