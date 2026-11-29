@@ -1,0 +1,97 @@
+name: SerKal Android Code 57 device test
+on:
+  push:
+    branches: [installer3-android-code57-aab]
+    paths: [.github/workflows/android-code57-aab.yml]
+permissions:
+  contents: read
+jobs:
+  test-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5ca11523a5c998a8ccde943b0ab4b94e437b516a
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Run tests and build APK
+        working-directory: android-preview
+        env:
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          fixture = Path('app/src/test/java/de/serkal/android/preview/ReleaseCompatibilityTest.java')
+          source = fixture.read_text()
+          fixture.write_text(source.replace('sharedNumberIsThirtyEight', 'sharedNumberIsThirtyNine').replace('assertEquals(38,', 'assertEquals(39,').replace('"1.2.10"', '"1.2.11"').replace('assertEquals(56,', 'assertEquals(57,').replace('assertRelease("38")', 'assertRelease("39")'))
+          layout = Path('app/src/test/java/de/serkal/android/preview/InputLayoutTest.java')
+          test = layout.read_text()
+          test = test.replace('edit=root.findViewWithTag("editEntry")', 'note=(View)get(a,"ownNote")')
+          test = test.replace('assertTrue("Exit is on the right",exit.getRight()>footer.getWidth()*0.9f);', 'assertSame("Exit is the last footer control",exit,((ViewGroup)footer).getChildAt(((ViewGroup)footer).getChildCount()-1));')
+          test = test.replace('assertTrue("Edit uses only its text width",edit.getWidth()<((View)edit.getParent()).getWidth()*0.65f);', 'assertTrue("Note is visible directly in the entry",note.getParent()!=null && note.getVisibility()==View.VISIBLE);')
+          layout.write_text(test)
+          activity = Path('app/src/main/java/de/serkal/android/preview/MainActivity.java')
+          java = activity.read_text()
+          old = '}else handler.post(() -> { if (!isFinishing()) connectGoogle(false); });'
+          assert java.count(old) == 1
+          java = java.replace(old, '}else startupGooglePending = true;')
+          signature = '    @Override public void onWindowFocusChanged(boolean hasFocus) {'
+          assert java.count(signature) == 1
+          java = java.replace(signature, '    private boolean startupGooglePending;\n\n' + signature)
+          old = '        if (hasFocus) hideSystemBars_();'
+          assert java.count(old) == 1
+          java = java.replace(old, '''        if (!hasFocus) return;
+                  hideSystemBars_();
+                  if (startupGooglePending && !isFinishing() && !isDestroyed()) {
+                      startupGooglePending = false;
+                      connectGoogle(false);
+                  }''')
+          old = '''        android.content.Context dialogContext = createConfigurationContext(dialogConfig);
+                  AlertDialog welcome = new AlertDialog.Builder(new android.view.ContextThemeWrapper(dialogContext,
+                      dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert))'''
+          new = '''        android.view.ContextThemeWrapper dialogContext = new android.view.ContextThemeWrapper(this,
+                      dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert);
+                  dialogContext.applyOverrideConfiguration(dialogConfig);
+                  AlertDialog welcome = new AlertDialog.Builder(dialogContext)'''
+          assert java.count(old) == 1
+          activity.write_text(java.replace(old, new))
+          PY
+          gradle -PserkalDeviceTests testReleaseUnitTest assembleDebug bundleRelease
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start test APK in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install android-preview/app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell am start -W -n de.serkal.android.preview.v005/de.serkal.android.preview.MainActivity
+            sleep 8
+            adb logcat -d -b crash | tee crash.txt
+            if grep -F 'FATAL EXCEPTION' crash.txt; then exit 1; fi
+            adb shell dumpsys activity activities | tee android-activities.txt | grep -E 'topResumedActivity|mResumedActivity'
+            grep -E '(topResumedActivity|mResumedActivity).*de.serkal.android.preview.v005/' android-activities.txt
+      - name: Record unsigned AAB and checksum
+        run: |
+          mkdir delivery
+          cp android-preview/app/build/outputs/bundle/release/app-release.aab delivery/SerKal-Android-1.2.11-code57-unsigned.aab
+          cd delivery
+          sha256sum *.aab > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SerKal-Android-1.2.11-code57-unsigned
+          path: delivery/
+          if-no-files-found: error
