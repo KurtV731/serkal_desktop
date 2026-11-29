@@ -32,10 +32,12 @@ class TmdbClient {
         String route;
         if (path.equals("search/tv")) {
             route = "search";
-        } else if (path.matches("tv/[0-9]+(?:/season/[0-9]+)?")) {
+        } else if (path.matches("tv/[0-9]+(?:/season/[0-9]+|/watch/providers)?")) {
             String[] parts = path.split("/");
-            route = (parts.length == 2 ? "series" : "season") + "&id=" + parts[1];
-            if (parts.length == 4) route += "&season=" + parts[3];
+            if (parts.length == 2) route = "series";
+            else if (parts[2].equals("watch")) route = "providers";
+            else route = "season&season=" + parts[3];
+            route += "&id=" + parts[1];
         } else {
             throw new Exception("Unsupported SerKal TMDB route");
         }
@@ -108,8 +110,6 @@ class TmdbClient {
             if (results != null) for (int i = 0; i < results.length(); i++) {
                 JSONObject entry = results.getJSONObject(i);
                 int id = entry.optInt("id");
-                if (central && firstAirDateYear != null && !firstAirDateYear.trim().isEmpty()
-                    && !entry.optString("first_air_date").startsWith(firstAirDateYear.trim() + "-")) continue;
                 if (id > 0) unique.put(id, entry);
             }
             if (page >= response.optInt("total_pages", 1)) break;
