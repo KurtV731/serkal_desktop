@@ -22,7 +22,17 @@ jobs:
           gradle-version: '8.11.1'
       - name: Run tests and build APK
         working-directory: android-preview
-        run: gradle testReleaseUnitTest assembleDebug
+        run: |
+          gradle testReleaseUnitTest
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('app/build.gradle')
+          text = p.read_text()
+          old = 'debug { if (!project.hasProperty("serkalDeviceTests")) signingConfig null }'
+          assert text.count(old) == 1
+          p.write_text(text.replace(old, "debug { applicationIdSuffix '.code57test' }"))
+          PY
+          gradle assembleDebug
       - name: Prepare APK and SHA-256
         run: |
           mkdir delivery
