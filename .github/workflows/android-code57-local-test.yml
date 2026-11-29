@@ -22,6 +22,8 @@ jobs:
           gradle-version: '8.11.1'
       - name: Run tests and build APK
         working-directory: android-preview
+        env:
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
         run: |
           python - <<'PY'
           from pathlib import Path
