@@ -1207,11 +1207,11 @@ function parseSeason_(value) {
 }
 
 function parseIdMode_(value) {
-    const m = String(value || "").trim().match(/^(?:#\s*)?(\d{5,8})\s*(?:[,;\s]+(?:S)?\s*0*([1-9]\d*))?\s*$/i);
+    const m = String(value || "").trim().match(/^(?:#\s*(\d{1,10})|(\d{5,8}))\s*(?:[,;\s]+(?:S)?\s*0*([1-9]\d*))?\s*$/i);
     if (!m) return null;
-    const id = Number(m[1]);
+    const id = Number(m[1] || m[2]);
     if (!Number.isFinite(id) || id <= 0) return null;
-    const season = m[2] ? Number(m[2]) : null;
+    const season = m[3] ? Number(m[3]) : null;
     return { id, season:(season && Number.isFinite(season) && season > 0) ? season : null };
 }
 
