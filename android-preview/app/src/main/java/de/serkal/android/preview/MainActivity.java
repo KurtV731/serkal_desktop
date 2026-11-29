@@ -490,7 +490,7 @@ public class MainActivity extends Activity {
                     if(accountChanged){
                         requestGeneration++; clearPoster(); selectedDetail=null; selectedArchiveEntry=null; displayedResults.clear();
                         credential=""; archiveSnapshot=null; archiveGeneration++; archiveBusy=false; archiveError="";
-                        selectedTmdbId=0;updateTmdbReference(); selectedInfo.setText(""); selectedName.setText(english ? "Select a series" : "Serie auswählen"); suggestions.removeAllViews();
+                        selectedTmdbId=0;updateTmdbReference(); selectedInfo.setText(""); if (ownNote != null) ownNote.setText("—"); selectedName.setText(english ? "Select a series" : "Serie auswählen"); suggestions.removeAllViews();
                     }
                     googleAccessToken=accessToken; archiveObserver=new SharedArchiveClient(accessToken);
                     googleUser = user;
@@ -721,6 +721,7 @@ public class MainActivity extends Activity {
         if(!archiveCopy.message().isEmpty())label=(archiveCopy.hasChanges()?(english?"Changes will be saved to Google when exiting\n":"Änderungen werden beim Beenden bei Google gespeichert\n"):"")+(english?"Google error · working locally\n":"Google-Fehler · lokale Arbeit möglich\n")+archiveCopy.status()+(english?" · Full response: Log":" · Vollständige Antwort: Log");
         if(archiveCopy.calendarIncomplete())label=(english?"Archive saved · Calendar update pending at exit":"Archiv gespeichert · Kalenderabgleich beim Beenden noch offen")+(archiveCopy.message().isEmpty()?"":(english?" · Full response: Log":" · Vollständige Antwort: Log"));
         if(copySyncStatus!=null){copySyncStatus.setText(label);copySyncStatus.setContentDescription(label);}
+        if (exitStatus != null) exitStatus.setTextColor(archiveCopy.busy() ? 0xfff1c40f : (archiveCopy.hasChanges() || archiveCopy.calendarIncomplete() || !archiveCopy.message().isEmpty() ? RED : 0xff2ecc71));
         if(copySyncButton!=null){copySyncButton.setEnabled(!archiveCopy.busy());copySyncButton.setVisibility(archiveCopy.status().equals("loading")||!archiveCopy.message().isEmpty()?View.VISIBLE:View.GONE);}
         if(authorityButton!=null){boolean available=archiveCopy.canMakeAuthoritative();authorityButton.setVisibility(available?View.VISIBLE:View.GONE);authorityButton.setEnabled(available);}
     }
@@ -838,7 +839,8 @@ public class MainActivity extends Activity {
                 if(!providers.isEmpty())detail.append("\n\n").append(providers);
                 detail.append(archiveText("DATES"));
                 for(int j=0;j<dates.length();j++) detail.append(dates.optString(j)).append("\n");
-                if(!e.optString("note").isEmpty()) detail.append(archiveText("NOTES")).append(e.optString("note"));
+                String note = e.optString("note");
+                if (ownNote != null) ownNote.setText(note.trim().isEmpty() ? "—" : note);
                 selectedDetail=null; selectedInfo.setText(detail.toString());
                 showPoster(selectedTmdbId,null);
     }
@@ -876,7 +878,7 @@ public class MainActivity extends Activity {
         finally {resettingSearch=false;}
         suggestions.removeAllViews();displayedResults.clear();selectedDetail=null;selectedArchiveEntry=null;
         selectedTmdbId=0;updateTmdbReference();clearPoster();
-        selectedName.setText(english?"Select a series":"Serie auswählen");selectedInfo.setText("");
+        selectedName.setText(english?"Select a series":"Serie auswählen");selectedInfo.setText(""); if (ownNote != null) ownNote.setText("—");
         statusText.setText(english?"Ready.":"Bereit.");
         queryField.requestFocus();queryField.setSelection(0);
     }
@@ -884,8 +886,8 @@ public class MainActivity extends Activity {
     private void showHelp() {
         dialogBuilder().setTitle(english?"SerKal help":"SerKal-Hilfe")
             .setMessage((english
-                ? "Enter a series title; year and season are optional. Choose a result, then Add to archive. After saving, the fields are cleared for the next series.\n\nTap an archive entry to view it. Edit opens notes, watched status and deletion. Google and TMDB settings are in the archive menu."
-                : "Serientitel eingeben; Jahr und Staffel sind optional. Einen Treffer auswählen und mit Ins Archiv übernehmen. Nach dem Speichern sind die Felder für die nächste Serie wieder leer.\n\nEinen Archiveintrag zum Anzeigen antippen. Bearbeiten öffnet Notizen, Gesehen-Status und Löschen. Google- und TMDB-Einstellungen stehen im Archivmenü.")
+                ? "Enter a series title; year and season are optional. Choose a result, then Add to archive. After saving, the fields are cleared for the next series.\n\nTap an archive entry to view it. Tap the note to edit it, use the archive marker to toggle watched, or use Delete in the footer. Google and TMDB settings are in the archive menu."
+                : "Serientitel eingeben; Jahr und Staffel sind optional. Einen Treffer auswählen und mit Ins Archiv übernehmen. Nach dem Speichern sind die Felder für die nächste Serie wieder leer.\n\nEinen Archiveintrag zum Anzeigen antippen. Tippe zum Bearbeiten auf die Notiz. Gesehen schaltest du über die Markierung im Archiv um. Löschen findest du in der Fußzeile. Google- und TMDB-Einstellungen stehen im Archivmenü.")
                 + "\n\n" + (english ? "Credits · Series data and images: The Movie Database (TMDB)." : "Quellen · Seriendaten und Bilder: The Movie Database (TMDB).")
                 + "\nThis product uses the TMDB API but is not endorsed or certified by TMDB.")
             .setNeutralButton(english?"Privacy policy":"Datenschutz",(d,w)->openPrivacy())
@@ -951,7 +953,7 @@ public class MainActivity extends Activity {
     }
     private void showArchiveMenu(){
         archiveDialogOpen=true;dialogBuilder().setTitle(english?"Archive actions":"Archivaktionen")
-            .setItems(english?new String[]{"TMDB (Google)","Google account","Sync now","Reload archive","Maintenance","Last maintenance results","Log"}:new String[]{"TMDB (Google)","Google-Konto","Jetzt synchronisieren","Archiv neu laden","Wartung","Letztes Wartungsergebnis","Log"},(d,which)->handler.post(()->runArchiveMenuAction(which)))
+            .setItems(english?new String[]{"TMDB (Google)","Google account","Sync now","Reload archive","Maintenance","Last maintenance results"}:new String[]{"TMDB (Google)","Google-Konto","Jetzt synchronisieren","Archiv neu laden","Wartung","Letztes Wartungsergebnis"},(d,which)->handler.post(()->runArchiveMenuAction(which)))
             .setNegativeButton(english?"Close":"Schließen",null).setOnDismissListener(d->archiveDialogOpen=false).show();
     }
     private void runArchiveMenuAction(int which){
@@ -997,6 +999,9 @@ public class MainActivity extends Activity {
                 });
             }).setNegativeButton(english ? "Cancel" : "Abbrechen",null).setOnDismissListener(_closedDialog -> archiveDialogOpen=false).show();
     }
+    private TextView ownNote;
+    private Button exitStatus;
+
     private void editArchiveNotes() {
         if(!writeReady() || selectedArchiveEntry==null)return;
         final JSONObject entry=selectedArchiveEntry;EditText input=new EditText(new android.view.ContextThemeWrapper(this, dark ? android.R.style.Theme_Material : android.R.style.Theme_Material_Light));input.setTextColor(TEXT);input.setText(entry.optString("note"));
@@ -1183,7 +1188,7 @@ public class MainActivity extends Activity {
         suggestions.removeAllViews(); displayedResults.clear(); selectedDetail=null; selectedArchiveEntry=null; selectedTmdbId=0; updateTmdbReference(); clearPoster();
         selectedTmdbId = 0; selectedArchiveEntry=null;
         selectedName.setText(english ? "Select a series" : "Serie auswählen");
-        selectedInfo.setText("");
+        selectedInfo.setText(""); if (ownNote != null) ownNote.setText("—");
         if (query.length() < 2) return;
         if(!year.isEmpty() && !year.matches("\\d{4}")){statusText.setText(english?"Enter a four-digit year or leave it blank.":"Bitte ein vierstelliges Jahr eingeben oder das Feld leeren.");return;}
         if (setupActive && !setupReady()) { updateSetup(); return; }
@@ -1560,13 +1565,23 @@ public class MainActivity extends Activity {
         detailBody.addView(selectedInfo,new LinearLayout.LayoutParams(0,-2,1));
         detailScroll.addView(detailBody);
         middle.addView(detailScroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        LinearLayout editBar=new LinearLayout(this);editBar.setOrientation(LinearLayout.HORIZONTAL);
-        Button edit=button(english ? "Edit ▾" : "Bearbeiten ▾");
-        edit.setTag("editEntry");edit.setMinWidth(0);edit.setMinimumWidth(0);
-        edit.setPadding(dp(8),0,dp(8),0);edit.setLayoutParams(new LinearLayout.LayoutParams(-2,dp(30)));
-        edit.setOnClickListener(v->{archiveDialogOpen=true;dialogBuilder().setTitle(english?"Selected series":"Ausgewählte Serie")
-            .setItems(english?new String[]{"Edit notes / offset / provider","Toggle watched","Delete complete series"}:new String[]{"Notiz / Offset / Anbieter ändern","Gesehen umschalten","Ganze Serie löschen"},(d,which)->handler.post(()->{if(which==0)editArchiveNotes();else if(which==1 && selectedArchiveEntry!=null)toggleArchiveSeen(selectedArchiveEntry);else if(which==2)deleteArchiveSeries();}))
-            .setNegativeButton(english?"Close":"Schließen",null).setOnDismissListener(d->archiveDialogOpen=false).show();});editBar.addView(edit);middle.addView(editBar);
+        LinearLayout noteHeader = new LinearLayout(this);
+        noteHeader.setGravity(Gravity.CENTER_VERTICAL);
+        noteHeader.addView(heading(english ? "Own note" : "Eigene Notiz"), new LinearLayout.LayoutParams(0, -2, 1));
+        Button noteHelp = footerButton("?");
+        noteHelp.setContentDescription(english ? "Note help" : "Hilfe zur Notiz");
+        noteHelp.setOnClickListener(v -> dialogBuilder().setTitle(english ? "Own note" : "Eigene Notiz")
+            .setMessage(english ? "Tap the note to edit it. Existing provider and offset lines can be edited there." :
+                "Tippe auf die Notiz, um sie zu bearbeiten. Anbieter- und Offset-Zeilen kannst du dort ebenfalls bearbeiten.")
+            .setPositiveButton("OK", null).show());
+        noteHeader.addView(noteHelp);
+        middle.addView(noteHeader);
+        ownNote = text("—", 12, TEXT);
+        ownNote.setBackgroundColor(CARD);
+        ownNote.setPadding(dp(8), dp(4), dp(8), dp(4));
+        ownNote.setMaxLines(2);
+        ownNote.setOnClickListener(v -> editArchiveNotes());
+        middle.addView(ownNote);
         middle.setTag("panelEntry");adaptivePanels.add(middle);columns.addView(middle);
 
         LinearLayout right = panel(28);
@@ -1601,7 +1616,22 @@ public class MainActivity extends Activity {
         theme.setTag("themeToggle");theme.setMinWidth(0);theme.setMinimumWidth(0);theme.setPadding(dp(8),0,dp(8),0);footer.addView(theme,new LinearLayout.LayoutParams(-2,dp(32)));
         Button calendarButton=footerButton(english?"Open calendar":"Kalender öffnen");calendarButton.setTag("openCalendar");calendarButton.setOnClickListener(v->openCalendar());footer.addView(calendarButton);
         Button help=footerButton(english?"Help":"Hilfe");help.setTag("help");help.setOnClickListener(v->showHelp());footer.addView(help);
-        footer.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
+        Button deleteButton = footerButton(english ? "Delete" : "Löschen");
+        deleteButton.setOnClickListener(v -> deleteArchiveSeries());
+        footer.addView(deleteButton);
+        Button logButton = footerButton("Log");
+        logButton.setOnClickListener(v -> runArchiveMenuAction(6));
+        footer.addView(logButton);
+        exitStatus = footerButton("●");
+        exitStatus.setTextColor(MUTED);
+        exitStatus.setContentDescription(english ? "Exit status" : "Hinweis zum Ende");
+        exitStatus.setOnClickListener(v -> {
+            String message = copySyncStatus == null ? "" : copySyncStatus.getText().toString();
+            dialogBuilder().setTitle(english ? "Exit status" : "Hinweis zum Ende")
+                .setMessage(message.isEmpty() ? (english ? "No pending transfer status." : "Kein offener Übertragungsstatus.") : message)
+                .setPositiveButton("OK", null).show();
+        });
+        footer.addView(exitStatus);
         Button quitButton=footerButton(english?"Exit SerKal":"SerKal beenden");quitButton.setTag("exitSerKal");quitButton.setOnClickListener(v->exitSerKal());footer.addView(quitButton);
         View footerBar=scrollBar_(footer);
         root.addView(footerBar,new LinearLayout.LayoutParams(-1,dp(36)));
@@ -1631,6 +1661,10 @@ public class MainActivity extends Activity {
         setContentView(root);ViewCompat.requestApplyInsets(root);root.post(this::adaptPanels_);
         if (!previousName.toString().isEmpty()) selectedName.setText(previousName);
         selectedInfo.setText(previousInfo);
+        if (selectedArchiveEntry != null) {
+            String note = selectedArchiveEntry.optString("note");
+            ownNote.setText(note.trim().isEmpty() ? "—" : note);
+        }
         if (!previousStatus.toString().isEmpty()) statusText.setText(previousStatus);
         if (googleBusy) statusText.setText(english ? "Connecting to Google…" : "Google wird verbunden…");
         selectedPoster=previousPoster;selectedPosterPath=previousPath;posterImage.setImageBitmap(previousPoster);
