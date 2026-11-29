@@ -52,7 +52,15 @@ jobs:
                       startupGooglePending = false;
                       connectGoogle(false);
                   }''')
-          activity.write_text(java)
+          old = '''        android.content.Context dialogContext = createConfigurationContext(dialogConfig);
+                  AlertDialog welcome = new AlertDialog.Builder(new android.view.ContextThemeWrapper(dialogContext,
+                      dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert))'''
+          new = '''        android.view.ContextThemeWrapper dialogContext = new android.view.ContextThemeWrapper(this,
+                      dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert);
+                  dialogContext.applyOverrideConfiguration(dialogConfig);
+                  AlertDialog welcome = new AlertDialog.Builder(dialogContext)'''
+          assert java.count(old) == 1
+          activity.write_text(java.replace(old, new))
           p = Path('app/build.gradle')
           text = p.read_text()
           old = 'debug { if (!project.hasProperty("serkalDeviceTests")) signingConfig null }'
