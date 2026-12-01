@@ -48,7 +48,7 @@ final class Maintenance {
                         }
                     }
                     String startDate = firstEpisode.isEmpty() ? start : firstEpisode;
-                    if (startDate.matches("\\d{4}-\\d{2}-\\d{2}") && startDate.compareTo(today) >= 0) {
+                    if (SeasonInput.isUpcomingPremiere(startDate, today, plan.optBoolean("announcementOnly") && (e == null || e.optBoolean("announcementOnly")))) {
                         outlook.put(new JSONObject().put("title", title).put("season", n)
                             .put("date", startDate).put("confirmed", !firstEpisode.isEmpty())
                             .put("tmdbId", id));

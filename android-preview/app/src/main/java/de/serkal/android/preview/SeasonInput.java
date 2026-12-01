@@ -13,6 +13,10 @@ import java.nio.charset.StandardCharsets;
 final class SeasonInput {
     static final String RULES = "season-plan-1";
 
+    static boolean isUpcomingPremiere(String date, String today, boolean announced) throws Exception {
+        return Context.toBoolean(callPolicy("isUpcomingPremiere", 1, date, today, announced));
+    }
+
     static int firstAutomaticSeason(JSONArray entries) throws Exception {
         return (int) Context.toNumber(callPolicy("serkalFirstAutomaticSeasonForAndroid", entries.toString()));
     }

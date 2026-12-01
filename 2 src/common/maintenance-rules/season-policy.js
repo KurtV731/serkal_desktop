@@ -49,9 +49,15 @@ function serkalFirstAutomaticSeasonForAndroid(entriesJson) {
     return firstAutomaticSeason(JSON.parse(entriesJson));
 }
 
+function isUpcomingPremiere(episode, date, today, announced) {
+    if (Number(episode) !== 1) return false;
+    return validDate(date) ? date >= today : announced === true && date === "";
+}
+
 var serkalSeasonPolicy = { RULES: RULES, validDate: validDate, evaluate: evaluate,
     protectsDates: protectsDates, protectsEpisodeCount: protectsEpisodeCount, canUpdateExisting: canUpdateExisting,
-    firstAutomaticSeason: firstAutomaticSeason };
+    firstAutomaticSeason: firstAutomaticSeason,
+    isUpcomingPremiere: isUpcomingPremiere };
 if (typeof module !== "undefined" && module.exports) module.exports = serkalSeasonPolicy;
 
 function serkalSeasonForAndroid(seasonJson, metadataJson, archiveCount, flags) {
