@@ -1,5 +1,6 @@
 'use strict';
 const { validDate, evaluate } = require('./season-policy');
+const { isUpcomingPremiere } = require('./maintenance-rules/season-policy');
 function build(groups,snapshot,today=new Date().toISOString().slice(0,10)) {
     const items=[];
     for(const group of groups){
@@ -41,8 +42,7 @@ function outlook(group, record, today = new Date().toISOString().slice(0, 10)) {
     const rows = new Map();
     function add(kind, season, date, episode = 0) {
         if (!Number.isInteger(season) || season < floor || season < 1) return;
-        if (date && (!validDate(date) || date < today)) return;
-        if (!date && kind !== 'season') return;
+        if (!isUpcomingPremiere(kind === 'season' ? 1 : episode, date, today, kind === 'season')) return;
         rows.set([kind, season, episode].join(':'), {
             kind, tmdbId:group.tmdbId, title, season, episode, date
         });
