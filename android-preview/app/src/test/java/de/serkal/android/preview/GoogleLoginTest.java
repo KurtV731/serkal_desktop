@@ -46,13 +46,14 @@ public class GoogleLoginTest {
             String log=GoogleHttpFailure.readLog(a);assertTrue(log.contains("TIMEOUT"));assertTrue(log.contains("authorize"));
         }finally{c.destroy();}
     }
-    @Test public void helpOpensPrivacyWithoutGoogleLogin()throws Exception{
+    @Test public void helpOpensAppHelpWithoutGoogleLogin()throws Exception{
         ActivityController<MainActivity> c=Robolectric.buildActivity(MainActivity.class).create();MainActivity a=c.get();
         try{
             call(a,"showHelp",new Class<?>[]{});
-            ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
             Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
-            assertEquals("https://serkal.de/privacy.html",Shadows.shadowOf(a).getNextStartedActivity().getDataString());
+            android.content.Intent help = Shadows.shadowOf(a).getNextStartedActivity();
+            assertNotNull(help);
+            assertEquals("https://serkal.de/serkal-app-hilfe.html", help.getDataString());
             assertFalse((Boolean)get(a,"googleBusy"));
         }finally{c.destroy();}
     }

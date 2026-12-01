@@ -1720,6 +1720,7 @@ public class MainActivity extends Activity {
         Button logButton = footerButton("Log");
         logButton.setOnClickListener(v -> runArchiveMenuAction(6));
         footer.addView(logButton);
+        footer.addView(new android.widget.Space(this), new LinearLayout.LayoutParams(0, 0, 1));
         exitStatus = footerButton("●");
         exitStatus.setTextColor(MUTED);
         exitStatus.setContentDescription(english ? "Exit status" : "Hinweis zum Ende");

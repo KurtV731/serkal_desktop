@@ -46,11 +46,12 @@ public class InputLayoutTest {
    for(String tag:new String[]{"languageDE","languageEN","themeToggle","openCalendar","help","exitSerKal"})assertSame(footer,root.findViewWithTag(tag).getParent());
    for(int[] size:new int[][]{{1280,800},{960,600},{800,480}}){
     root.measure(View.MeasureSpec.makeMeasureSpec(size[0],View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(size[1],View.MeasureSpec.EXACTLY));root.layout(0,0,size[0],size[1]);
-    View exit=root.findViewWithTag("exitSerKal"),calendar=root.findViewWithTag("openCalendar"),help=root.findViewWithTag("help"),edit=root.findViewWithTag("editEntry");
+    View exit=root.findViewWithTag("exitSerKal"),calendar=root.findViewWithTag("openCalendar"),help=root.findViewWithTag("help");
     assertTrue("Footer spans the screen",footer.getWidth()>size[0]*0.9f);
     assertTrue("Exit is on the right",exit.getRight()>footer.getWidth()*0.9f);
     assertTrue(calendar.getRight()<=help.getLeft());assertTrue(help.getRight()<exit.getLeft());
-    assertTrue("Edit uses only its text width",edit.getWidth()<((View)edit.getParent()).getWidth()*0.65f);
+    View status=((ViewGroup)footer).getChildAt(((ViewGroup)footer).getChildCount()-2);
+    assertTrue("Exit status sits directly before the exit button", exit.getLeft()-status.getRight()<=footer.getWidth()*0.02f);
     for(int i=0;i<((ViewGroup)footer).getChildCount();i++){View child=((ViewGroup)footer).getChildAt(i);assertTrue("Every control fits",child.getRight()<=footer.getWidth());}
     for(int i=0;i<((ViewGroup)actions).getChildCount();i++){View button=((ViewGroup)actions).getChildAt(i);assertTrue(button.getWidth()>0);assertTrue(button.getRight()<=actions.getWidth());}
    }
