@@ -1,0 +1,93 @@
+name: SerKal Android Code 57 device test
+on:
+  push:
+    branches: [installer3-wartung-local-1201]
+    paths: [.github/workflows/android-code57-local-test.yml]
+permissions:
+  contents: read
+jobs:
+  test-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 401338ce461b8a8c8859a37743be2ea206e5a14a
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Run tests and build APK
+        working-directory: android-preview
+        env:
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          activity = Path('app/src/main/java/de/serkal/android/preview/MainActivity.java')
+          java = activity.read_text()
+          old = '}else handler.post(() -> { if (!isFinishing()) connectGoogle(false); });'
+          assert java.count(old) == 1
+          java = java.replace(old, '}else startupGooglePending = true;')
+          signature = '    @Override public void onWindowFocusChanged(boolean hasFocus) {'
+          assert java.count(signature) == 1
+          java = java.replace(signature, '    private boolean startupGooglePending;\n\n' + signature)
+          old = '        if (hasFocus) hideSystemBars_();'
+          assert java.count(old) == 1
+          java = java.replace(old, '''        if (!hasFocus) return;
+                  hideSystemBars_();
+                  if (startupGooglePending && !isFinishing() && !isDestroyed()) {
+                      startupGooglePending = false;
+                      connectGoogle(false);
+                  }''')
+          old = '''        android.content.Context dialogContext = createConfigurationContext(dialogConfig);
+                  AlertDialog welcome = new AlertDialog.Builder(new android.view.ContextThemeWrapper(dialogContext,
+                      dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert))'''
+          new = '''        android.view.ContextThemeWrapper dialogContext = new android.view.ContextThemeWrapper(this,
+                      dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert);
+                  dialogContext.applyOverrideConfiguration(dialogConfig);
+                  AlertDialog welcome = new AlertDialog.Builder(dialogContext)'''
+          assert java.count(old) == 1
+          activity.write_text(java.replace(old, new))
+          p = Path('app/build.gradle')
+          text = p.read_text()
+          old = 'debug { if (!project.hasProperty("serkalDeviceTests")) signingConfig null }'
+          assert text.count(old) == 1
+          p.write_text(text.replace(old, "debug { applicationIdSuffix '.wartungtest1201' }"))
+          PY
+          gradle testReleaseUnitTest assembleDebug
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start test APK in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install android-preview/app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell am start -W -n de.serkal.android.preview.v005.wartungtest1201/de.serkal.android.preview.MainActivity
+            sleep 8
+            adb logcat -d -b crash | tee crash.txt
+            if grep -F 'FATAL EXCEPTION' crash.txt; then exit 1; fi
+            adb shell dumpsys activity activities | tee android-activities.txt | grep -E 'topResumedActivity|mResumedActivity'
+            grep -E '(topResumedActivity|mResumedActivity).*de.serkal.android.preview.v005.wartungtest1201/' android-activities.txt
+      - name: Prepare APK and SHA-256
+        run: |
+          mkdir delivery
+          cp android-preview/app/build/outputs/apk/debug/app-debug.apk delivery/SerKal-Android-1.2.11-Code57-Wartung-Test.apk
+          cd delivery
+          sha256sum *.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SerKal-Android-1.2.11-Code57-Wartung-Test
+          path: delivery/
+          if-no-files-found: error
