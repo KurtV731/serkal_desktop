@@ -5933,8 +5933,14 @@ function showMaintenanceReport_(result, initialView = 'changes') {
     const statuses = new Map([...series].map(([key,entries])=>[key,archiveContinuation_(entries)]));
     let items = view === 'changes' ? selected.report : (selected.outlook || []).filter(item=>{
       const info = statuses.get(String(item.tmdbId));
-      return !(info?.confirmed && ['A','E'].includes(info.code));
+      const isStart = item.kind === 'season' || (item.kind === 'episode' && Number(item.episode) === 1);
+      return isStart && !(info?.confirmed && ['A','E'].includes(info.code));
     });
+    if (view === 'outlook') {
+      const confirmedStarts = new Set(items.filter(item=>item.kind === 'episode')
+        .map(item=>String(item.tmdbId) + ':' + item.season));
+      items = items.filter(item=>item.kind !== 'season' || !confirmedStarts.has(String(item.tmdbId) + ':' + item.season));
+    }
     if (view === 'outlook' && selected === result) {
       const present = new Set(items.map(item=>String(item.tmdbId) + ':' + item.season));
       for (const [key,entries] of series) {
