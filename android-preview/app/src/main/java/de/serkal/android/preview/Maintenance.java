@@ -27,13 +27,14 @@ final class Maintenance {
                     patches.put(metadata);
                 }
                 int max=tv.optInt("number_of_seasons");if(max<0 || max>999)throw new Exception("MAINT_INVALID_SEASONS");
-                int first=Integer.MAX_VALUE,last=0;for(int number:existing.keySet())if(number>0){first=Math.min(first,number);last=Math.max(last,number);}
-                boolean follow=existing.containsKey(last) && existing.get(last).optInt("seen")==1;
+                int first=Integer.MAX_VALUE;for(int number:existing.keySet())if(number>0)first=Math.min(first,number);
+                int firstAutomaticSeason = SeasonInput.firstAutomaticSeason(new JSONArray(group.getValue()));
                 JSONArray announcements=new JSONArray();for(JSONObject item:group.getValue())if(item.optJSONArray("announcements")!=null && item.getJSONArray("announcements").length()>announcements.length())announcements=new JSONArray(item.getJSONArray("announcements").toString());
                 String today=now.substring(0,10);
                 for(int n=first;n<=max;n++){
                     if(Thread.currentThread().isInterrupted())throw new InterruptedException();
                     JSONObject e=existing.get(n),season;
+                    boolean follow = firstAutomaticSeason >= 0 && n >= firstAutomaticSeason;
                     try{season=source.get("tv/"+id+"/season/"+n,language);}catch(Exception error){errors.put(new JSONObject().put("tmdbId",id).put("season",n));season=new JSONObject();}
                     JSONArray episodes=season.optJSONArray("episodes");if(episodes==null)episodes=new JSONArray();JSONArray dates=new JSONArray();JSONObject plan=SeasonInput.schedule(tv,season,n,e==null?0:e.optInt("eps"),e==null?0:e.optInt("manualFlags"));boolean complete=!plan.optBoolean("announcementOnly");
                     String start=plan.optString("announcedStart");if(complete && plan.getJSONArray("termindaten").length()>0)start=plan.getJSONArray("termindaten").optString(0);
@@ -53,8 +54,8 @@ final class Maintenance {
                             .put("tmdbId", id));
                     }
                     if(e==null && (!start.isEmpty() && start.compareTo(today)<=0))report.put(new JSONObject().put("kind","missing-season").put("title",title).put("season",n).put("date",start));
-                    if(e==null && (start.isEmpty() || start.compareTo(today)>0) && !(n>last && follow))report.put(new JSONObject().put("kind","announced-season").put("title",title).put("season",n).put("date",start));
-                    if(e==null && n>last && follow){JSONObject change=SeasonAnnouncements.update(announcements,n,start,title,english,today);if(change!=null)report.put(change);}
+                    if(e==null && (start.isEmpty() || start.compareTo(today)>0) && !follow)report.put(new JSONObject().put("kind","announced-season").put("title",title).put("season",n).put("date",start));
+                    if(e==null && follow){JSONObject change=SeasonAnnouncements.update(announcements,n,start,title,english,today);if(change!=null)report.put(change);}
                     // Continue following already recorded announcements even after a season is archived.
                     else for(int ai=0;ai<announcements.length();ai++)if(announcements.getJSONObject(ai).optInt("season")==n){JSONObject change=SeasonAnnouncements.update(announcements,n,start,title,english,today);if(change!=null)report.put(change);break;}
                     for(int j=0;j<episodes.length();j++){JSONObject ep=episodes.getJSONObject(j);String date=SeasonAnnouncements.date(ep,"air_date");int number=ep.optInt("episode_number",j+1);
@@ -64,7 +65,7 @@ final class Maintenance {
                     }
                     if(complete)dates=plan.getJSONArray("termindaten");
                     if(e!=null && episodes.length()<e.optInt("eps"))complete=false;
-                    if(e==null && n>last && follow){
+                    if(e==null && follow){
                         JSONObject payload=new JSONObject(plan.toString()).put("tmdbId",id).put("titel",title).put("jahr",group.getValue().get(0).getString("year")).put("staffelNummer",n).put(english?"titleEN":"titleDE",title).put("calendarLanguage",english?"en":"de");
                         patches.put(new JSONObject().put("tmdbId",id).put("seasonLabel",String.format(Locale.ROOT,"S%02d",n)).put("insertPayload",payload));
                         report.put(new JSONObject().put("kind",complete?"added-season":"announced-season").put("title",title).put("season",n).put("date",start));

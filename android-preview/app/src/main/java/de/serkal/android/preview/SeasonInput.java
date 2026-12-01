@@ -13,6 +13,10 @@ import java.nio.charset.StandardCharsets;
 final class SeasonInput {
     static final String RULES = "season-plan-1";
 
+    static int firstAutomaticSeason(JSONArray entries) throws Exception {
+        return (int) Context.toNumber(callPolicy("serkalFirstAutomaticSeasonForAndroid", entries.toString()));
+    }
+
     static JSONObject schedule(JSONObject tv, JSONObject season, int number) throws Exception {
         return schedule(tv, season, number, 0, 0);
     }
@@ -30,23 +34,26 @@ final class SeasonInput {
             }
         }
 
+        Object result = callPolicy("serkalSeasonForAndroid", season.toString(), metadata.toString(), archiveCount, flags);
+        JSONObject policy = new JSONObject(Context.toString(result));
+        JSONObject plan = new JSONObject().put("rules", policy.getString("rules"))
+            .put("episoden", policy.getInt("episodeCount"))
+            .put("termindaten", policy.getJSONArray("episodeDates"))
+            .put("announcementOnly", policy.getBoolean("announcementOnly"))
+            .put("canUpdateExisting", policy.getBoolean("canUpdateExisting"));
+        if (policy.getBoolean("announcementOnly")) plan.put("announcedStart", policy.getString("announcedStart"));
+        return plan;
+    }
+
+    private static Object callPolicy(String functionName, Object... arguments) throws Exception {
         Context context = Context.enter();
         try (InputStream source = SeasonInput.class.getResourceAsStream("/season-policy.js")) {
             if (source == null) throw new IllegalStateException("Shared season policy missing");
             context.setOptimizationLevel(-1);
             Scriptable scope = context.initSafeStandardObjects();
             context.evaluateReader(scope, new InputStreamReader(source, StandardCharsets.UTF_8), "season-policy.js", 1, null);
-            Function evaluate = (Function) scope.get("serkalSeasonForAndroid", scope);
-            Object result = evaluate.call(context, scope, scope,
-                new Object[] {season.toString(), metadata.toString(), archiveCount, flags});
-            JSONObject policy = new JSONObject(Context.toString(result));
-            JSONObject plan = new JSONObject().put("rules", policy.getString("rules"))
-                .put("episoden", policy.getInt("episodeCount"))
-                .put("termindaten", policy.getJSONArray("episodeDates"))
-                .put("announcementOnly", policy.getBoolean("announcementOnly"))
-                .put("canUpdateExisting", policy.getBoolean("canUpdateExisting"));
-            if (policy.getBoolean("announcementOnly")) plan.put("announcedStart", policy.getString("announcedStart"));
-            return plan;
+            Function function = (Function) scope.get(functionName, scope);
+            return function.call(context, scope, scope, arguments);
         } finally {
             Context.exit();
         }
