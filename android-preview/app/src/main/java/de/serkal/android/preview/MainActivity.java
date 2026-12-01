@@ -804,24 +804,7 @@ public class MainActivity extends Activity {
         tmdbReference.setEnabled(selectedTmdbId>0);
     }
     private void showTmdbLinks() {
-        if(selectedTmdbId<=0)return;
-        final int id=selectedTmdbId; final boolean lang=english;
-        archiveDialogOpen=true;
-        dialogBuilder().setTitle("TMDB #"+id)
-            .setItems(lang?new String[]{"Open series on TMDB","Open season…","Share series link…"}:new String[]{"Serie auf TMDB öffnen","Staffel öffnen…","Serienlink teilen…"},(d,which)->{
-                if(which==0)openPublicLink(PublicLinks.series(id,0,lang));
-                else if(which==1)handler.post(()->askTmdbSeason(id,lang));
-                else {android.content.Intent share=new android.content.Intent(android.content.Intent.ACTION_SEND);share.setType("text/plain");share.putExtra(android.content.Intent.EXTRA_TEXT,PublicLinks.series(id,0,lang));startActivity(android.content.Intent.createChooser(share,lang?"Share TMDB link":"TMDB-Link teilen"));}
-            }).setNegativeButton(lang?"Close":"Schließen",null).setOnDismissListener(d->archiveDialogOpen=false).show();
-    }
-    private void askTmdbSeason(int id,boolean lang) {
-        EditText input=new EditText(new android.view.ContextThemeWrapper(this,dark?android.R.style.Theme_Material:android.R.style.Theme_Material_Light));
-        input.setInputType(InputType.TYPE_CLASS_NUMBER);input.setSingleLine(true);
-        String season=selectedArchiveEntry==null?"1":selectedArchiveEntry.optString("seasonLabel").replaceAll("[^0-9]","");input.setText(season);
-        archiveDialogOpen=true;
-        dialogBuilder().setTitle(lang?"TMDB season number":"TMDB-Staffelnummer").setView(input)
-            .setPositiveButton(lang?"Open":"Öffnen",(d,w)->{try{int n=Integer.parseInt(input.getText().toString());if(n<1 || n>999)throw new IllegalArgumentException();openPublicLink(PublicLinks.series(id,n,lang));}catch(Exception error){statusText.setText(lang?"Enter a season number from 1 to 999.":"Bitte Staffelnummer von 1 bis 999 eingeben.");}})
-            .setNegativeButton(lang?"Cancel":"Abbrechen",null).setOnDismissListener(d->archiveDialogOpen=false).show();
+        if (selectedTmdbId > 0) openPublicLink(PublicLinks.series(selectedTmdbId, 0, english));
     }
 
     private void showArchiveEntry(JSONObject e) {
@@ -884,15 +867,7 @@ public class MainActivity extends Activity {
     }
 
     private void showHelp() {
-        dialogBuilder().setTitle(english?"SerKal help":"SerKal-Hilfe")
-            .setMessage((english
-                ? "Enter a series title; year and season are optional. Choose a result, then Add to archive. After saving, the fields are cleared for the next series.\n\nTap an archive entry to view it. Tap the note to edit it, use the archive marker to toggle watched, or use Delete in the footer. Google and TMDB settings are in the archive menu."
-                : "Serientitel eingeben; Jahr und Staffel sind optional. Einen Treffer auswählen und mit Ins Archiv übernehmen. Nach dem Speichern sind die Felder für die nächste Serie wieder leer.\n\nEinen Archiveintrag zum Anzeigen antippen. Tippe zum Bearbeiten auf die Notiz. Gesehen schaltest du über die Markierung im Archiv um. Löschen findest du in der Fußzeile. Google- und TMDB-Einstellungen stehen im Archivmenü.")
-                + "\n\n" + (english ? "Credits · Series data and images: The Movie Database (TMDB)." : "Quellen · Seriendaten und Bilder: The Movie Database (TMDB).")
-                + "\nThis product uses the TMDB API but is not endorsed or certified by TMDB.")
-            .setNeutralButton(english?"Privacy policy":"Datenschutz",(d,w)->openPrivacy())
-            .setNegativeButton(english?"Setup guide":"SerKal einfach erklärt",(d,w)->openIntroduction())
-            .setPositiveButton(english?"Close":"Schließen",null).show();
+        openPublicLink(english ? "https://serkal.de/serkal-app-help.html" : "https://serkal.de/serkal-app-hilfe.html");
     }
 
     private void checkPendingRequest() { refreshLocalCopy(); }
@@ -968,36 +943,45 @@ public class MainActivity extends Activity {
         }catch(Exception error){statusText.setText(english?"Log unavailable":"Log nicht verfügbar");}
     }
 
-    private void askForSeason() {
-        if(!writeReady() || selectedTmdbId<=0)return;
-        EditText input=new EditText(new android.view.ContextThemeWrapper(this, dark ? android.R.style.Theme_Material : android.R.style.Theme_Material_Light));
-        String preferred=seasonField==null?"":seasonField.getText().toString().trim();input.setText(preferred.isEmpty()?"1":preferred);input.setTextColor(TEXT);input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        archiveDialogOpen=true;
-        dialogBuilder().setTitle(english ? "Season number" : "Staffelnummer").setView(input)
-            .setPositiveButton(english ? "Prepare" : "Vorbereiten",(d,w)->{
-                int season;try{season=Integer.parseInt(input.getText().toString());}catch(Exception e){return;}
-                if(season<1 || season>999)return;
-                final int id=selectedTmdbId,generation=googleGeneration;final String key=activeTmdbAccess();final boolean language=english;
-                network.execute(() -> {
-                    try{
-                        TmdbClient tmdb=activeTmdbClient(key);JSONObject de=tmdb.details(id,false),en=tmdb.details(id,true);
-                        JSONObject detail=language?en:de;
-                        JSONObject episodeData=tmdb.get("tv/"+id+"/season/"+season,"language="+(language?"en-US":"de-DE"));
-                        JSONObject payload=SeasonInput.schedule(detail,episodeData,season);
-                        String first=detail.optString("first_air_date");if(first.length()<4)throw new Exception("YEAR");
-                        payload.put("tmdbId",id).put("titel",detail.getString("name")).put("jahr",first.substring(0,4))
-                            .put("staffelNummer",season)
-                            .put("descDE",de.optString("overview")).put("descEN",en.optString("overview"))
-                            .put("titleDE",de.optString("name")).put("titleEN",en.optString("name")).put("calendarLanguage",language?"en":"de");
-                        handler.post(() -> {if(generation!=googleGeneration || isFinishing())return;
-                            archiveDialogOpen=true;
+    private void prepareEntry() {
+        if (!writeReady() || selectedTmdbId <= 0) return;
+        String preferred = seasonField == null ? "" : seasonField.getText().toString().trim();
+        if (!preferred.isEmpty() && !preferred.matches("0*(?:[1-9][0-9]{0,2})")) {
+            seasonField.setError(english ? "Enter a season from 1 to 999." : "Bitte eine Staffel von 1 bis 999 eingeben.");
+            return;
+        }
+        final int requested = preferred.isEmpty() ? 0 : Integer.parseInt(preferred);
+        final int id=selectedTmdbId,generation=googleGeneration,selection=++requestGeneration;final String key=activeTmdbAccess();final boolean language=english;
+        network.execute(() -> {
+            try{
+                TmdbClient tmdb=activeTmdbClient(key);JSONObject de=tmdb.details(id,false),en=tmdb.details(id,true);
+                JSONObject detail=language?en:de;
+                int season = requested;
+                if (season == 0) {
+                    org.json.JSONArray seasons = detail.optJSONArray("seasons");
+                    if (seasons != null) for (int i = 0; i < seasons.length(); i++) {
+                        JSONObject item = seasons.optJSONObject(i);
+                        if (item != null) season = Math.max(season, item.optInt("season_number"));
+                    }
+                    if (season == 0) season = detail.optInt("number_of_seasons");
+                    if (season < 1) throw new Exception("SEASON");
+                }
+                final int chosenSeason = season;
+                JSONObject episodeData=tmdb.get("tv/"+id+"/season/"+season,"language="+(language?"en-US":"de-DE"));
+                JSONObject payload=SeasonInput.schedule(detail,episodeData,season);
+                String first=detail.optString("first_air_date");if(first.length()<4)throw new Exception("YEAR");
+                payload.put("tmdbId",id).put("titel",detail.getString("name")).put("jahr",first.substring(0,4))
+                    .put("staffelNummer",season)
+                    .put("descDE",de.optString("overview")).put("descEN",en.optString("overview"))
+                    .put("titleDE",de.optString("name")).put("titleEN",en.optString("name")).put("calendarLanguage",language?"en":"de");
+                handler.post(() -> {if(generation!=googleGeneration || selection!=requestGeneration || isFinishing())return;
+                    archiveDialogOpen=true;
         dialogBuilder().setTitle(english ? "Archive and calendar" : "Archiv und Kalender")
-                                .setMessage(detail.optString("name")+" · S"+season+" · "+payload.optInt("episoden")+(english ? " episodes. " : " Folgen. ")+(payload.optBoolean("announcementOnly")?(english?"Announced start: ":"Angekündigter Start: ")+payload.optString("announcedStart")+(english?". Episode dates remain unknown. ":". Folgentermine sind noch unbekannt. "):"")+(english?"Save on this device?":"Auf diesem Gerät speichern?"))
-                                .setPositiveButton(english ? "Send" : "Senden",(dialog,which)->sendRequest("insert",payload))
-                                .setNegativeButton(english ? "Cancel" : "Abbrechen",null).setOnDismissListener(_closedDialog -> archiveDialogOpen=false).show();});
-                    }catch(Exception e){handler.post(()->{if(generation==googleGeneration)statusText.setText(english ? "Season unavailable or episode dates incomplete. Nothing sent." : "Staffel nicht verfügbar oder Folgentermine unvollständig. Nichts gesendet.");});}
-                });
-            }).setNegativeButton(english ? "Cancel" : "Abbrechen",null).setOnDismissListener(_closedDialog -> archiveDialogOpen=false).show();
+                        .setMessage(detail.optString("name")+" · S"+chosenSeason+" · "+payload.optInt("episoden")+(english ? " episodes. " : " Folgen. ")+(payload.optBoolean("announcementOnly")?(english?"Announced start: ":"Angekündigter Start: ")+payload.optString("announcedStart")+(english?". Episode dates remain unknown. ":". Folgentermine sind noch unbekannt. "):"")+(english?"Save on this device?":"Auf diesem Gerät speichern?"))
+                        .setPositiveButton(english ? "Send" : "Senden",(dialog,which)->sendRequest("insert",payload))
+                        .setNegativeButton(english ? "Cancel" : "Abbrechen",null).setOnDismissListener(_closedDialog -> archiveDialogOpen=false).show();});
+            }catch(Exception e){handler.post(()->{if(generation==googleGeneration)statusText.setText(english ? "Season unavailable or episode dates incomplete. Nothing sent." : "Staffel nicht verfügbar oder Folgentermine unvollständig. Nichts gesendet.");});}
+        });
     }
     private TextView ownNote;
     private Button exitStatus;
@@ -1241,7 +1225,7 @@ public class MainActivity extends Activity {
                     selectedName.setText(detail.optString("name", entry.optString("name")));
                     selectedInfo.setText("TMDB " + id + " · " + detail.optInt("number_of_seasons") +
                         (english ? " seasons" : " Staffeln") + "\n" + detail.optString("overview"));
-                    statusText.setText(english ? "Series loaded. Choose Add to archive." : "Serie geladen. Mit Ins Archiv übernehmen.");
+                    statusText.setText(english ? "Series loaded. Choose Add entry." : "Serie geladen. Mit Eintrag übernehmen.");
                 });
             } catch (Exception error) { showNetworkError(generation, error); }
         });
@@ -1540,7 +1524,7 @@ public class MainActivity extends Activity {
         leftButtons.setTag("searchActions");
         Button reset=button("Reset");reset.setTag("resetSearch");reset.setOnClickListener(v->resetSearch());leftButtons.addView(reset);
         Button search=button(english?"Search":"Suchen");search.setTag("submitSearch");search.setOnClickListener(v->searchExplicitly_());leftButtons.addView(search);
-        Button add=button(english?"Add to archive":"Ins Archiv");add.setTag("addToArchive");add.setOnClickListener(v->askForSeason());leftButtons.addView(add);
+        Button add=button(english?"Add entry":"Eintrag");add.setTag("addToArchive");add.setOnClickListener(v->prepareEntry());leftButtons.addView(add);
         left.addView(leftButtons,2);
         left.setTag("panelSearch");adaptivePanels.add(left);columns.addView(left);
 
