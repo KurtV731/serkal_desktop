@@ -21,6 +21,7 @@ import android.os.Looper;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONObject;
+import org.json.JSONArray;
 import java.util.List;
 import android.graphics.Color;
 import android.graphics.Bitmap;
@@ -897,30 +898,143 @@ public class MainActivity extends Activity {
                 JSONObject result=Maintenance.run(initial.getJSONArray("entries"),client::get,country,language,now);
                 if(Thread.currentThread().isInterrupted())return;
                 // This checks the local epoch under the same lock as every local edit.
-                try{target.maintenance(initial.getLong("epoch"),result.getJSONArray("patches"));result.put("applied",true);}catch(Exception changed){result.put("applied",false).put("applyError",String.valueOf(changed.getMessage()));}
+                try {
+                    synchronized (target) {
+                        target.maintenance(initial.getLong("epoch"),result.getJSONArray("patches"));
+                        result.put("applied",true);
+                        result.put("appliedChanges", maintenanceChanges(initial.getJSONArray("entries"),
+                            target.snapshot().getJSONArray("entries"), language));
+                    }
+                }catch(Exception changed){result.put("applied",false).put("applyError",String.valueOf(changed.getMessage()));}
                 org.json.JSONArray datePatches=result.getJSONArray("patches");
                 for(int pi=0;pi<datePatches.length();pi++){JSONObject patch=datePatches.getJSONObject(pi);if(patch.has("applyError"))result.getJSONArray("errors").put(new JSONObject().put("kind","date-preserved").put("fileName",patch.optString("fileName")).put("seasonLabel",patch.optString("seasonLabel")).put("code",patch.optString("applyError")));}
                 result.remove("patches");
                 handler.post(()->{maintenanceBusy=false;if(generation!=googleGeneration || target!=archiveCopy || isFinishing())return;
-                    getPreferences(0).edit().putString("maintenanceReport",result.toString()).apply();refreshLocalCopy();showMaintenanceReport(result);
+                    android.content.SharedPreferences prefs = getPreferences(0);
+                    prefs.edit().putString("maintenancePrevious", prefs.getString("maintenanceReport", ""))
+                        .putString("maintenanceReport",result.toString()).apply();
+                    refreshLocalCopy();showMaintenanceReport(result);
                     statusText.setText(english?"Maintenance checked. See results and Google transfer status.":"Wartung geprüft. Ergebnis und Google-Übertragungsstatus beachten.");});
             }catch(Exception error){handler.post(()->{maintenanceBusy=false;if(generation==googleGeneration)statusText.setText(english?"Maintenance stopped. Local archive preserved.":"Wartung angehalten. Lokales Archiv bleibt erhalten.");});}
         });
     }
-    private void showMaintenanceReport(JSONObject result){
-        StringBuilder b=new StringBuilder();b.append(result.optString("checkedAt")).append(" · ").append(result.optString("country"));
-        b.append(english?"\nNew seasons of watched series are added automatically; incomplete dates remain announcements.\n":"\nNeue Staffeln geschauter Serien werden automatisch übernommen; unvollständige Termine bleiben Ankündigungen.\n");
-        if(result.has("applied") && !result.optBoolean("applied"))b.append(english?"\nNOT APPLIED: archive changed or currently read-only. Nothing was overwritten. Reason: ":"\nNICHT ÜBERNOMMEN: Archiv geändert oder derzeit nur lesbar. Nichts wurde überschrieben. Grund: ");
-        if(result.has("applied") && !result.optBoolean("applied"))b.append(result.optString("applyError")).append("\n");
-        org.json.JSONArray rows=result.optJSONArray("report");if(rows!=null)for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);String kind=row.optString("kind");
-            String label=kind.equals("added-season")?(english?"Season added":"Staffel übernommen"):kind.equals("announced-season")?(english?"Announced season":"Angekündigte Staffel"):kind.equals("announcement-changed")?(english?"Announced start changed":"Angekündigter Start geändert"):kind.equals("missing-season")?(english?"Missing season":"Fehlende Staffel"):kind.equals("upcoming-episode")?(english?"Upcoming episode":"Anstehende Episode"):kind.equals("new-episode")?(english?"New episode":"Neue Episode"):(english?"Changed date":"Termin geändert");
-            b.append("\n").append(row.optString("title")).append(" · S").append(row.optInt("season"));if(row.has("episode"))b.append("E").append(row.optInt("episode"));b.append(" · ").append(row.optString("date").matches("\\d{4}-\\d{2}-\\d{2}")?row.optString("date"):(english?"Date unknown":"Termin unbekannt")).append(" · ").append(label).append('\n');}
-        if(rows==null || rows.length()==0)b.append(english?"\nNo new seasons or episode changes found.\n":"\nKeine neuen Staffeln oder Episodenänderungen gefunden.\n");
-        b.append(english?"\nProvider information is available in each archive entry.\n":"\nAnbieterangaben findest du direkt beim jeweiligen Archiveintrag.\n");
-        org.json.JSONArray errors=result.optJSONArray("errors");if(errors!=null && errors.length()>0)b.append(english?"\nIncomplete checks: ":"\nUnvollständige Prüfungen: ").append(errors.length());
-        if(errors!=null)for(int ei=0;ei<errors.length();ei++){JSONObject problem=errors.optJSONObject(ei);if(problem!=null && problem.optString("kind").equals("date-preserved"))b.append("\n").append(problem.optString("fileName")).append(" · ").append(problem.optString("seasonLabel")).append(english?" · Dates preserved; note/date format needs review: ":" · Termine unverändert; Notiz-/Datumsformat prüfen: ").append(problem.optString("code"));}
-        TextView text=text(b.toString(),12,TEXT);text.setTextIsSelectable(true);ScrollView scroll=new ScrollView(this);scroll.addView(text);
-        archiveDialogOpen=true;dialogBuilder().setTitle(english?"Maintenance results":"Wartungsergebnis").setView(scroll).setPositiveButton(english?"Close":"Schließen",null).setOnDismissListener(d->archiveDialogOpen=false).show();
+    private static String maintenanceEntryKey(JSONObject entry) {
+        return entry.optInt("tmdbId") + ":" + entry.optString("seasonLabel");
+    }
+
+    private static JSONArray maintenanceChanges(JSONArray before, JSONArray after, boolean en) throws Exception {
+        java.util.Map<String, JSONObject> oldEntries = new java.util.HashMap<>();
+        for (int i = 0; i < before.length(); i++) {
+            JSONObject entry = before.getJSONObject(i);
+            oldEntries.put(maintenanceEntryKey(entry), entry);
+        }
+        JSONArray changes = new JSONArray();
+        for (int i = 0; i < after.length(); i++) {
+            JSONObject entry = after.getJSONObject(i);
+            JSONObject old = oldEntries.get(maintenanceEntryKey(entry));
+            String title = entry.optString(en ? "titleEN" : "titleDE");
+            if (title.isEmpty()) title = entry.optString("title");
+            java.util.List<String> reasons = new java.util.ArrayList<>();
+            if (old == null) reasons.add(en ? "Season added" : "Staffel übernommen");
+            else {
+                if (!entry.optString(en ? "titleEN" : "titleDE").equals(old.optString(en ? "titleEN" : "titleDE")))
+                    reasons.add(en ? "Title corrected" : "Titel korrigiert");
+                if (!entry.optString("datesOriginal").equals(old.optString("datesOriginal")))
+                    reasons.add(en ? "Episode dates updated" : "Folgentermine aktualisiert");
+                if (entry.optInt("eps") != old.optInt("eps"))
+                    reasons.add(en ? "Episode count updated" : "Folgenzahl aktualisiert");
+                if (!entry.optString("announcements").equals(old.optString("announcements")))
+                    reasons.add(en ? "Announcements updated" : "Ankündigungen aktualisiert");
+            }
+            if (!reasons.isEmpty()) changes.put(new JSONObject()
+                .put("title", title).put("season", entry.optString("seasonLabel"))
+                .put("reason", android.text.TextUtils.join(" · ", reasons)));
+        }
+        return changes;
+    }
+
+    private void showMaintenanceReport(JSONObject result) {
+        JSONObject previous = new JSONObject();
+        try { previous = new JSONObject(getPreferences(0).getString("maintenancePrevious", "{}")); }
+        catch (org.json.JSONException ignored) {}
+        final JSONObject prior = previous;
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(16), dp(8), dp(16), dp(8));
+        LinearLayout runs = new LinearLayout(this);
+        LinearLayout modes = new LinearLayout(this);
+        Button currentButton = button((english ? "Current maintenance" : "Aktuelle Wartung") + "\n" + result.optString("checkedAt"));
+        Button previousButton = button((english ? "Previous maintenance" : "Vorherige Wartung") + "\n" + prior.optString("checkedAt"));
+        Button changesButton = button(english ? "Changes applied" : "Bei dieser Wartung geändert");
+        Button outlookButton = button(english ? "What’s next?" : "Wann geht’s weiter?");
+        previousButton.setEnabled(prior.has("checkedAt"));
+        runs.addView(currentButton);
+        runs.addView(previousButton);
+        modes.addView(changesButton);
+        modes.addView(outlookButton);
+        content.addView(scrollBar_(runs));
+        content.addView(scrollBar_(modes));
+        TextView rows = text("", 13, TEXT);
+        rows.setTextIsSelectable(true);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(rows);
+        content.addView(scroll, new LinearLayout.LayoutParams(-1, dp(165)));
+
+        final JSONObject[] selected = {result};
+        final boolean[] outlookMode = {false};
+        Runnable render = () -> {
+            boolean future = outlookMode[0];
+            JSONObject run = selected[0];
+            currentButton.setSelected(run == result);
+            previousButton.setSelected(run == prior);
+            changesButton.setSelected(!future);
+            outlookButton.setSelected(future);
+            StringBuilder body = new StringBuilder();
+            if (future) {
+                JSONArray dates = run.optJSONArray("outlook");
+                java.util.List<JSONObject> ordered = new java.util.ArrayList<>();
+                if (dates != null) for (int n = 0; n < dates.length(); n++) {
+                    JSONObject row = dates.optJSONObject(n);
+                    if (row != null) ordered.add(row);
+                }
+                ordered.sort(java.util.Comparator.comparing(row -> row.optString("date")));
+                for (JSONObject row : ordered) {
+                    body.append(row.optString("title")).append(" · ")
+                        .append(String.format(java.util.Locale.ROOT, "S%02d", row.optInt("season")))
+                        .append(row.optBoolean("confirmed") ? "E01" : "").append("\n")
+                        .append(row.optString("date")).append("\n\n");
+                }
+            } else if (!run.optBoolean("applied")) {
+                body.append(english ? "Changes were not applied." : "Die Änderungen wurden nicht übernommen.");
+                if (!run.optString("applyError").isEmpty()) body.append("\n").append(run.optString("applyError"));
+            } else {
+                JSONArray changes = run.optJSONArray("appliedChanges");
+                if (changes == null) body.append(english ? "No verified change list for this run." : "Für diesen Lauf liegt keine geprüfte Änderungsliste vor.");
+                else for (int n = 0; n < changes.length(); n++) {
+                    JSONObject row = changes.optJSONObject(n);
+                    if (row == null) continue;
+                    body.append(row.optString("title")).append(" · ").append(row.optString("season")).append("\n")
+                        .append(row.optString("reason")).append("\n\n");
+                }
+            }
+            if (body.length() == 0) body.append(future
+                ? (english ? "No upcoming season starts." : "Keine kommenden Staffelstarts.")
+                : (english ? "No changes applied." : "Keine Änderungen übernommen."));
+            JSONArray errors = run.optJSONArray("errors");
+            if (!future && errors != null && errors.length() > 0) body.append("\n")
+                .append(english ? "Incomplete checks: " : "Unvollständige Prüfungen: ").append(errors.length());
+            rows.setText(body.toString());
+            scroll.scrollTo(0, 0);
+        };
+        currentButton.setOnClickListener(v -> { selected[0] = result; render.run(); });
+        previousButton.setOnClickListener(v -> { selected[0] = prior; render.run(); });
+        changesButton.setOnClickListener(v -> { outlookMode[0] = false; render.run(); });
+        outlookButton.setOnClickListener(v -> { outlookMode[0] = true; render.run(); });
+        render.run();
+        archiveDialogOpen = true;
+        dialogBuilder().setTitle(english ? "Maintenance results" : "Ergebnis der Wartung").setView(content)
+            .setPositiveButton(english ? "Close" : "Schließen", null)
+            .setOnDismissListener(d -> archiveDialogOpen = false).show();
     }
 
     private void toggleArchiveSeen(JSONObject entry){

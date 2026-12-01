@@ -8,7 +8,7 @@ final class Maintenance {
     interface Source {JSONObject get(String path,String query) throws Exception;}
     static JSONObject run(JSONArray entries,Source source,String country,boolean english,String now) throws Exception {
         if(!country.matches("[A-Z]{2}"))throw new Exception("PROVIDER_COUNTRY_INVALID");
-        JSONArray patches=new JSONArray(),report=new JSONArray(),providers=new JSONArray(),errors=new JSONArray();
+        JSONArray patches=new JSONArray(),report=new JSONArray(),providers=new JSONArray(),errors=new JSONArray(),outlook=new JSONArray();
         LinkedHashMap<Integer,List<JSONObject>> groups=new LinkedHashMap<>();
         for(int i=0;i<entries.length();i++){JSONObject e=entries.getJSONObject(i);int id=e.optInt("tmdbId");if(id>0)groups.computeIfAbsent(id,k->new ArrayList<>()).add(e);}
         for(Map.Entry<Integer,List<JSONObject>> group:groups.entrySet()){
@@ -38,6 +38,20 @@ final class Maintenance {
                     JSONArray episodes=season.optJSONArray("episodes");if(episodes==null)episodes=new JSONArray();JSONArray dates=new JSONArray();JSONObject plan=SeasonInput.schedule(tv,season,n);boolean complete=!plan.optBoolean("announcementOnly");
                     String start=plan.optString("announcedStart");if(complete && plan.getJSONArray("termindaten").length()>0)start=plan.getJSONArray("termindaten").optString(0);
                     if(start.isEmpty() && e!=null)start=e.optString("startOriginal");
+                    String firstEpisode = "";
+                    for (int j = 0; j < episodes.length(); j++) {
+                        JSONObject episode = episodes.optJSONObject(j);
+                        if (episode != null && episode.optInt("episode_number") == 1) {
+                            firstEpisode = SeasonAnnouncements.date(episode, "air_date");
+                            break;
+                        }
+                    }
+                    String startDate = firstEpisode.isEmpty() ? start : firstEpisode;
+                    if (startDate.matches("\\d{4}-\\d{2}-\\d{2}") && startDate.compareTo(today) >= 0) {
+                        outlook.put(new JSONObject().put("title", title).put("season", n)
+                            .put("date", startDate).put("confirmed", !firstEpisode.isEmpty())
+                            .put("tmdbId", id));
+                    }
                     if(e==null && (!start.isEmpty() && start.compareTo(today)<=0))report.put(new JSONObject().put("kind","missing-season").put("title",title).put("season",n).put("date",start));
                     if(e==null && (start.isEmpty() || start.compareTo(today)>0) && !(n>last && follow))report.put(new JSONObject().put("kind","announced-season").put("title",title).put("season",n).put("date",start));
                     if(e==null && n>last && follow){JSONObject change=SeasonAnnouncements.update(announcements,n,start,title,english,today);if(change!=null)report.put(change);}
@@ -64,7 +78,7 @@ final class Maintenance {
                 for(JSONObject e:group.getValue())if(offers!=null && ArchiveCodec.number(e.getString("seasonLabel").replaceAll("\\D",""))>max)patches.put(new JSONObject().put("tmdbId",id).put("seasonLabel",e.getString("seasonLabel")).put("watchProviders",offers));
             }catch(InterruptedException interrupted){throw interrupted;}catch(Exception error){errors.put(new JSONObject().put("tmdbId",id).put("kind","series"));}
         }
-        return new JSONObject().put("country",country).put("checkedAt",now).put("patches",patches).put("report",report).put("providers",providers).put("errors",errors);
+        return new JSONObject().put("country",country).put("checkedAt",now).put("patches",patches).put("report",report).put("providers",providers).put("errors",errors).put("outlook",outlook);
     }
 }
 
