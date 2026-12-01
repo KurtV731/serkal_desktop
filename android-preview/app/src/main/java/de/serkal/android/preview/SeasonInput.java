@@ -1,31 +1,54 @@
 package de.serkal.android.preview;
 
-import org.json.*;
-import java.util.*;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.mozilla.javascript.Context;
+import org.mozilla.javascript.Function;
+import org.mozilla.javascript.Scriptable;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
-/** season-plan-1: shared with Desktop season-policy.js and the common fixtures. */
+/** Adapter for the same season policy used by Desktop. */
 final class SeasonInput {
-    static final String RULES="season-plan-1";
+    static final String RULES = "season-plan-1";
+
     static JSONObject schedule(JSONObject tv, JSONObject season, int number) throws Exception {
-        JSONArray episodes=season.optJSONArray("episodes"), dates=new JSONArray();
-        if(episodes==null)episodes=new JSONArray();
-        int count=episodes.length();String start=SeasonAnnouncements.date(season,"air_date");
-        JSONArray seasons=tv.optJSONArray("seasons");
-        if(seasons!=null)for(int i=0;i<seasons.length();i++){
-            JSONObject s=seasons.getJSONObject(i);if(s.optInt("season_number")!=number)continue;
-            count=Math.max(count,s.optInt("episode_count"));
-            if(start.isEmpty())start=SeasonAnnouncements.date(s,"air_date");
+        return schedule(tv, season, number, 0, 0);
+    }
+
+    static JSONObject schedule(JSONObject tv, JSONObject season, int number, int archiveCount, int flags) throws Exception {
+        JSONObject metadata = new JSONObject();
+        JSONArray seasons = tv.optJSONArray("seasons");
+        if (seasons != null) {
+            for (int i = 0; i < seasons.length(); i++) {
+                JSONObject row = seasons.optJSONObject(i);
+                if (row != null && row.optInt("season_number") == number) {
+                    metadata = row;
+                    break;
+                }
+            }
         }
-        Map<Integer,String> ordered=new TreeMap<>();boolean complete=count>1 && episodes.length()==count;
-        for(int i=0;i<episodes.length();i++){
-            JSONObject e=episodes.getJSONObject(i);int n=e.optInt("episode_number");String date=SeasonAnnouncements.date(e,"air_date");
-            if(n==1 && start.isEmpty())start=date;
-            if(n<1 || ordered.containsKey(n) || date.isEmpty())complete=false;
-            else {try{ArchiveCodec.dateShift(date,0);}catch(Exception invalid){complete=false;}ordered.put(n,date);}
+
+        Context context = Context.enter();
+        try (InputStream source = SeasonInput.class.getResourceAsStream("/season-policy.js")) {
+            if (source == null) throw new IllegalStateException("Shared season policy missing");
+            context.setOptimizationLevel(-1);
+            Scriptable scope = context.initSafeStandardObjects();
+            context.evaluateReader(scope, new InputStreamReader(source, StandardCharsets.UTF_8), "season-policy.js", 1, null);
+            Function evaluate = (Function) scope.get("serkalSeasonForAndroid", scope);
+            Object result = evaluate.call(context, scope, scope,
+                new Object[] {season.toString(), metadata.toString(), archiveCount, flags});
+            JSONObject policy = new JSONObject(Context.toString(result));
+            JSONObject plan = new JSONObject().put("rules", policy.getString("rules"))
+                .put("episoden", policy.getInt("episodeCount"))
+                .put("termindaten", policy.getJSONArray("episodeDates"))
+                .put("announcementOnly", policy.getBoolean("announcementOnly"))
+                .put("canUpdateExisting", policy.getBoolean("canUpdateExisting"));
+            if (policy.getBoolean("announcementOnly")) plan.put("announcedStart", policy.getString("announcedStart"));
+            return plan;
+        } finally {
+            Context.exit();
         }
-        for(int n=1;n<=count;n++){if(!ordered.containsKey(n))complete=false;else dates.put(ordered.get(n));}
-        if(complete)return new JSONObject().put("rules",RULES).put("episoden",count).put("termindaten",dates).put("announcementOnly",false);
-        if(!start.isEmpty())try{ArchiveCodec.dateShift(start,0);}catch(Exception invalid){start="";}
-        return new JSONObject().put("rules",RULES).put("episoden",count).put("termindaten",new JSONArray()).put("announcementOnly",true).put("announcedStart",start);
     }
 }

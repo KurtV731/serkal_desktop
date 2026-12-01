@@ -35,7 +35,7 @@ final class Maintenance {
                     if(Thread.currentThread().isInterrupted())throw new InterruptedException();
                     JSONObject e=existing.get(n),season;
                     try{season=source.get("tv/"+id+"/season/"+n,language);}catch(Exception error){errors.put(new JSONObject().put("tmdbId",id).put("season",n));season=new JSONObject();}
-                    JSONArray episodes=season.optJSONArray("episodes");if(episodes==null)episodes=new JSONArray();JSONArray dates=new JSONArray();JSONObject plan=SeasonInput.schedule(tv,season,n);boolean complete=!plan.optBoolean("announcementOnly");
+                    JSONArray episodes=season.optJSONArray("episodes");if(episodes==null)episodes=new JSONArray();JSONArray dates=new JSONArray();JSONObject plan=SeasonInput.schedule(tv,season,n,e==null?0:e.optInt("eps"),e==null?0:e.optInt("manualFlags"));boolean complete=!plan.optBoolean("announcementOnly");
                     String start=plan.optString("announcedStart");if(complete && plan.getJSONArray("termindaten").length()>0)start=plan.getJSONArray("termindaten").optString(0);
                     if(start.isEmpty() && e!=null)start=e.optString("startOriginal");
                     String firstEpisode = "";
@@ -70,7 +70,7 @@ final class Maintenance {
                         report.put(new JSONObject().put("kind",complete?"added-season":"announced-season").put("title",title).put("season",n).put("date",start));
                     }
                     if(e!=null){JSONObject patch=new JSONObject().put("tmdbId",id).put("seasonLabel",e.getString("seasonLabel"));if(offers!=null)patch.put("watchProviders",offers);
-                        int flags=e.optInt("manualFlags");if(complete && (flags&56)==0)patch.put("termindaten",dates).put("episoden",episodes.length());
+                        if(complete && plan.optBoolean("canUpdateExisting"))patch.put("termindaten",dates).put("episoden",episodes.length());
                         patches.put(patch);}
                 }
                 for(JSONObject item:group.getValue())if(!announcements.toString().equals(item.optJSONArray("announcements")==null?"[]":item.getJSONArray("announcements").toString()))patches.put(new JSONObject().put("tmdbId",id).put("seasonLabel",item.getString("seasonLabel")).put("announcements",announcements));

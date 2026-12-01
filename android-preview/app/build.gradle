@@ -18,6 +18,7 @@ android {
         buildConfigField 'int', 'SERKAL_RELEASE', releaseInfo.number.toString()
         resValue 'string', 'app_name', previewVersion + ' - SerKal Android'
     }
+    sourceSets.main.resources.srcDir rootProject.file('../2 src/common/maintenance-rules')
     buildFeatures { buildConfig true }
     testOptions { unitTests.includeAndroidResources = true }
     // CI produces an unsigned APK. CE signs it with the privately retained key.
@@ -25,6 +26,7 @@ android {
 }
 
 dependencies {
+    implementation 'org.mozilla:rhino:1.7.15'
     implementation 'androidx.core:core:1.17.0'
     androidTestImplementation 'androidx.test:runner:1.7.0'
     androidTestImplementation 'androidx.test:core:1.7.0'
