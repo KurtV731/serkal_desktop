@@ -3127,7 +3127,8 @@ function maintenanceBuildOperations_(groups, snapshot, findings) {
         const analysed = analyseSeason_(seasonRecord.data,(record.tv.seasons||[]).find(s=>Number(s.season_number)===seasonNumber)||{});
         if (!maintenanceSeasonIsComplete_(analysed)) continue;
         const existing = group.entries.find(entry => maintenanceSeasonNumber_(entry) === seasonNumber) || null;
-        if(existing && analysed.episodeCount<Number(existing.episoden||existing.eps||0))continue;
+        if (existing && !require("../common/season-policy").canUpdateExisting(
+            analysed, existing.episoden || existing.eps, existing.manualFlags)) continue;
         const base = existing || group.entries[0];
         if (!base) continue;
         if(!existing && !require(path.join(__dirname,"../common/maintenance-follow")).eligible(group.entries,seasonNumber))continue;
