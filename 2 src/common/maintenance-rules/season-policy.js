@@ -34,8 +34,24 @@ function canUpdateExisting(plan, archiveCount, flags) {
         !protectsDates(flags) && !protectsEpisodeCount(flags);
 }
 
+function archivedSeasonNumber(entry) {
+    return Number(String(entry.seasonLabel || entry.staffelLabel || "").replace(/\D/g, ""));
+}
+function firstAutomaticSeason(entries) {
+    var last = Math.max.apply(null, entries.map(archivedSeasonNumber));
+    var watched = entries.some(function(entry) {
+        return archivedSeasonNumber(entry) === last &&
+            Number(entry.seen == null ? entry.buttonPressed : entry.seen) === 1;
+    });
+    return watched ? last + 1 : -1;
+}
+function serkalFirstAutomaticSeasonForAndroid(entriesJson) {
+    return firstAutomaticSeason(JSON.parse(entriesJson));
+}
+
 var serkalSeasonPolicy = { RULES: RULES, validDate: validDate, evaluate: evaluate,
-    protectsDates: protectsDates, protectsEpisodeCount: protectsEpisodeCount, canUpdateExisting: canUpdateExisting };
+    protectsDates: protectsDates, protectsEpisodeCount: protectsEpisodeCount, canUpdateExisting: canUpdateExisting,
+    firstAutomaticSeason: firstAutomaticSeason };
 if (typeof module !== "undefined" && module.exports) module.exports = serkalSeasonPolicy;
 
 function serkalSeasonForAndroid(seasonJson, metadataJson, archiveCount, flags) {
