@@ -2049,7 +2049,9 @@ async function copyCalendarSync_(record,prepareOnly=false,prepared=false,scopes=
     const eventById=new Map(events.map(event=>[event.id,event]));
     const operationGroup=op=>protocol.group(op.body||eventById.get(op.id)||{});
     const remaining=new Map();for(const op of operations){const k=operationGroup(op);remaining.set(k,(remaining.get(k)||0)+1);}
-    logWrite_("INFO","SYNC","Calendar plan",{scope:scopes===null?"full-target":"changed-series",scopes:scopes===null?null:scopes.length,create:operations.filter(o=>o.method==="POST").length,update:operations.filter(o=>o.method==="PUT").length,delete:operations.filter(o=>o.method==="DELETE").length});
+    const planSummary = {scope:scopes===null?"full-target":"changed-series",scopes:scopes===null?null:scopes.length,create:operations.filter(o=>o.method==="POST").length,update:operations.filter(o=>o.method==="PUT").length,delete:operations.filter(o=>o.method==="DELETE").length};
+    logWrite_("INFO","SYNC","Calendar plan",planSummary);
+    let descriptionOnly = 0;
     onRemaining([...remaining.keys()]);
     let completed=0;manager.report("calendar-write",0,operations.length);
     const execute=async op=>{
@@ -2068,9 +2070,11 @@ async function copyCalendarSync_(record,prepareOnly=false,prepared=false,scopes=
         const changedFields=previous&&target?['summary','description','start','end'].filter(k=>JSON.stringify(previous[k])!==JSON.stringify(target[k])):[];
         logWrite_("TRACE","SYNC","Calendar operation",{method:op.method,scope:operationGroup(op),reason:op.method==='POST'?'missing':op.method==='DELETE'?'removed-or-duplicate':'changed-fields',changedFields});
         await execute(op);
+        if (op.method === 'PUT' && changedFields.length === 1 && changedFields[0] === 'description') descriptionOnly++;
         const k=operationGroup(op),left=remaining.get(k)-1;if(left)remaining.set(k,left);else{remaining.delete(k);onRemaining([...remaining.keys()]);}
         manager.report("calendar-write",++completed,operations.length);
     }
+    logWrite_("INFO","SYNC","Calendar completed",{...planSummary,completed,descriptionOnly});
 }
 
 
