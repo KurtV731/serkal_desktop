@@ -1,4 +1,4 @@
-sourceCommit=d89ce7517c86b24a722aec06b7e9b584ace03e70
+sourceCommit=9fdd165a449db0ddf402e5626e5a5d449049296d
 versionName=1.2.10
 versionCode=56
 applicationId=de.serkal.android.preview.v005
