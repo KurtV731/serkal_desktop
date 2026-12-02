@@ -3,10 +3,7 @@ name: Test and build SerKal Android
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'android-preview/**'
-      - 'serkal-release.json'
-      - '.github/workflows/android-preview.yml'
+    branches: [installer3-android-code58-aab]
 
 permissions:
   contents: write
