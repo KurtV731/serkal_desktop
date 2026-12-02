@@ -867,6 +867,19 @@ public class MainActivity extends Activity {
             statusText.setText(english ? "Saved locally. Google transfer runs in the background." : "Lokal gespeichert. Google-Übertragung läuft im Hintergrund.");
         }catch(Exception error){statusText.setText(english ? "Could not save locally. Nothing confirmed." : "Lokal konnte nicht gespeichert werden. Nichts bestätigt.");}
     }
+    private void confirmSearchReset() {
+        if (displayedResults.isEmpty()) {
+            resetSearch();
+            return;
+        }
+        archiveDialogOpen = true;
+        dialogBuilder().setTitle(english ? "Clear search?" : "Suche zurücksetzen?")
+            .setNegativeButton(english ? "Cancel" : "Abbrechen", null)
+            .setPositiveButton(english ? "Clear" : "Zurücksetzen", (dialog, which) -> resetSearch())
+            .setOnDismissListener(dialog -> archiveDialogOpen = false)
+            .show();
+    }
+
     private void resetSearch() {
         // Invalidate in-flight searches before clearing anything they could refill.
         requestGeneration++;
@@ -1690,7 +1703,7 @@ public class MainActivity extends Activity {
         });
         LinearLayout leftButtons = new LinearLayout(this);leftButtons.setOrientation(LinearLayout.HORIZONTAL);
         leftButtons.setTag("searchActions");
-        Button reset=button("Reset");reset.setTag("resetSearch");reset.setOnClickListener(v->resetSearch());leftButtons.addView(reset);
+        Button reset=button("Reset");reset.setTag("resetSearch");reset.setOnClickListener(v -> confirmSearchReset());leftButtons.addView(reset);
         Button search=button(english?"Search":"Suchen");search.setTag("submitSearch");search.setOnClickListener(v->searchExplicitly_());leftButtons.addView(search);
         Button add=button(english?"Add entry":"Eintrag");add.setTag("addToArchive");add.setOnClickListener(v->prepareEntry());leftButtons.addView(add);
         left.addView(leftButtons,2);
