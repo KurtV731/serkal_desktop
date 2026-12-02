@@ -65,6 +65,23 @@ public class InputLayoutTest {
    a.findViewById(android.R.id.content).findViewWithTag("languageDE").performClick();assertEquals(false,get(a,"english"));
   }finally{c.destroy();}
  }
+ @Test public void cancellingResetPreservesVisibleSearchResults()throws Exception{
+  ActivityController<MainActivity> controller=Robolectric.buildActivity(MainActivity.class).create();
+  MainActivity activity=controller.get();
+  try{
+   seed(activity);
+   set(activity,"displayedResults",new java.util.ArrayList<>(java.util.Collections.singletonList(new JSONObject().put("id",42))));
+   activity.findViewById(android.R.id.content).findViewWithTag("resetSearch").performClick();
+   android.app.AlertDialog dialog=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+   assertNotNull(dialog);
+   assertTrue(dialog.isShowing());
+   dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).performClick();
+   Shadows.shadowOf(Looper.getMainLooper()).idle();
+   assertEquals("Silo",((EditText)get(activity,"queryField")).getText().toString());
+   assertEquals(1,((LinearLayout)get(activity,"suggestions")).getChildCount());
+   assertEquals(1,((java.util.List<?>)get(activity,"displayedResults")).size());
+  }finally{controller.destroy();}
+ }
  @Test public void resetClearsFieldsCancelsPendingSearchAndRestoresFocus()throws Exception{
   ActivityController<MainActivity> c=Robolectric.buildActivity(MainActivity.class).create();MainActivity a=c.get();
   try{
