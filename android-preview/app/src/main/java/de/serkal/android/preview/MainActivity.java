@@ -94,8 +94,13 @@ public class MainActivity extends Activity {
                 .setNeutralButton(english ? "Help" : "Hilfe",null)
                 .setNegativeButton(english ? "Exit" : "Beenden",(d,w)->exitSerKal()).create();
             setupDialog.show();
-            setupDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->openIntroduction());
         } else setupDialog.setMessage(message);
+        Button support = setupDialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+        boolean showDiagnostics = !setupIssue.isEmpty() && !checking;
+        support.setText(showDiagnostics ? "Log" : (english ? "Help" : "Hilfe"));
+        support.setOnClickListener(v -> {
+            if (showDiagnostics) runArchiveMenuAction(6); else openIntroduction();
+        });
         Button next = setupDialog.getButton(AlertDialog.BUTTON_POSITIVE);
         boolean keyStep = connected && drive && calendarChecked && !centralTmdb && !keyChecked;
         next.setText(keyStep ? (english ? "Choose TMDB access" : "TMDB-Zugang wählen") :
@@ -414,6 +419,15 @@ public class MainActivity extends Activity {
         if (pendingGoogleGeneration != googleGeneration || !googleBusy){googleTrace("LATE_RESULT_IGNORED");return;}
         googleTrace("ACTIVITY_RESULT_"+resultCode+(data==null?"_NO_DATA":""));
         if (resultCode != RESULT_OK || data == null) {
+            if (data != null) {
+                try {
+                    Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data);
+                } catch (ApiException error) {
+                    googleTrace("AUTHORIZATION_RESULT_STATUS_" + error.getStatusCode());
+                } catch (RuntimeException error) {
+                    googleTrace("AUTHORIZATION_RESULT_UNREADABLE");
+                }
+            }
             cancelGoogleConnection();
             return;
         }
@@ -555,8 +569,8 @@ public class MainActivity extends Activity {
         String code = error.getMessage() == null ? "" : error.getMessage();
         String message;
         if(code.contains("GOOGLE_AUTHORIZATION_TIMEOUT"))message=english
-            ? "Google connection timed out. Open Menu > Google account to retry. Details are in Log."
-            : "Zeitüberschreitung bei der Google-Verbindung. Erneut versuchen über Menü > Google-Konto. Details stehen im Log.";
+            ? "Google connection timed out. Choose Connect Google to retry or Log for details."
+            : "Zeitüberschreitung bei der Google-Verbindung. Wähle Google verbinden für einen neuen Versuch oder Log für Details.";
         else if(code.contains("GOOGLE_PERMISSION_MISSING"))message=english
             ? "Required Google permissions are missing. Open Menu > Google account and grant SerKal access to its app data and calendars."
             : "Erforderliche Google-Berechtigungen fehlen. Öffne Menü > Google-Konto und erlaube SerKal den Zugriff auf seine App-Daten und Kalender.";

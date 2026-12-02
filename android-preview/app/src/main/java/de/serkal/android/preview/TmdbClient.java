@@ -85,6 +85,23 @@ class TmdbClient {
     }
 
     List<JSONObject> search(String query, boolean english, String firstAirDateYear) throws Exception {
+        String input = query.trim();
+        if (input.matches("[0-9]+")) {
+            int id;
+            try {
+                id = Integer.parseInt(input);
+            } catch (NumberFormatException ignored) {
+                id = 0;
+            }
+            if (id > 0) {
+                try {
+                    return Collections.singletonList(details(id, english));
+                } catch (Exception error) {
+                    if (!"HTTP 404".equals(error.getMessage())) throw error;
+                    // A numeric title can still match the normal title search.
+                }
+            }
+        }
         LinkedHashMap<Integer, JSONObject> unique = new LinkedHashMap<>();
         collect(query, english, firstAirDateYear, unique);
         if (unique.size() <= 1 && query.trim().matches(".*\\s+.*"))

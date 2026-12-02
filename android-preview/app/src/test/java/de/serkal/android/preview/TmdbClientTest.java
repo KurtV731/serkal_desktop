@@ -15,6 +15,30 @@ public class TmdbClientTest {
             return new JSONObject(response);
         }
     }
+    @Test public void numericQueryUsesExistingSeriesDetailsRoute() throws Exception {
+        TmdbClient client = new TmdbClient("unused") {
+            @Override JSONObject get(String path, String parameters) throws Exception {
+                assertEquals("tv/79744", path);
+                assertTrue(parameters.contains("language=de-DE"));
+                return new JSONObject().put("id", 79744).put("name", "Example");
+            }
+        };
+        List<JSONObject> results = client.search(" 79744 ", false);
+        assertEquals(1, results.size());
+        assertEquals(79744, results.get(0).getInt("id"));
+    }
+    @Test public void unknownNumericIdFallsBackToTitleSearch() throws Exception {
+        TmdbClient client = new TmdbClient("unused") {
+            @Override JSONObject get(String path, String parameters) throws Exception {
+                if (path.equals("tv/24")) throw new Exception("HTTP 404");
+                assertEquals("search/tv", path);
+                assertTrue(parameters.contains("query=24"));
+                return new JSONObject().put("results", new org.json.JSONArray()
+                    .put(new JSONObject().put("id", 1973).put("name", "24")));
+            }
+        };
+        assertEquals(1973, client.search("24", false).get(0).getInt("id"));
+    }
     @Test public void exactTitlePrecedesNewerUnrelatedTitleAndDuplicatesCollapse() throws Exception {
         FakeClient client = new FakeClient("{\"total_pages\":1,\"results\":["
             + "{\"id\":1,\"name\":\"Yellowstone\",\"first_air_date\":\"2018-01-01\"},"
