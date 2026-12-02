@@ -2,7 +2,10 @@ name: SerKal Android Code 57 device test
 on:
   push:
     branches: [installer3-wartung-local-1201]
-    paths: [.github/workflows/android-code57-local-test.yml]
+    paths:
+      - '.github/workflows/android-code57-local-test.yml'
+      - 'android-preview/**'
+      - '2 src/common/maintenance-rules/**'
 permissions:
   contents: read
 jobs:
