@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
         boolean showDiagnostics = !setupIssue.isEmpty() && !checking;
         support.setText(showDiagnostics ? "Log" : (english ? "Help" : "Hilfe"));
         support.setOnClickListener(v -> {
-            if (showDiagnostics) runArchiveMenuAction(6); else openIntroduction();
+            if (showDiagnostics) showLog(); else openIntroduction();
         });
         Button next = setupDialog.getButton(AlertDialog.BUTTON_POSITIVE);
         boolean keyStep = connected && drive && calendarChecked && !centralTmdb && !keyChecked;
@@ -732,7 +732,7 @@ public class MainActivity extends Activity {
         else if(code.equals("COPY_CONNECT"))label=english ? "Local copy · connect Google to transfer" : "Lokale Kopie · zum Übertragen Google verbinden";
         else if(code.equals("COPY_ACCOUNT_CHANGED"))label=english ? "Google account does not match archive" : "Google-Konto passt nicht zum Archiv";
         else if(code.equals("loading"))label=english ? "Loading archive…" : "Archiv wird geladen…";
-        else label=english ? "Transfer pending · local copy preserved · retry Sync now" : "Übertragung ausstehend · lokale Kopie bleibt erhalten · Jetzt synchronisieren versuchen";
+        else label=english ? "Transfer pending · local copy preserved" : "Übertragung ausstehend · lokale Kopie bleibt erhalten";
         if(!archiveCopy.message().isEmpty())label=(archiveCopy.hasChanges()?(english?"Changes will be saved to Google when exiting\n":"Änderungen werden beim Beenden bei Google gespeichert\n"):"")+(english?"Google error · working locally\n":"Google-Fehler · lokale Arbeit möglich\n")+archiveCopy.status()+(english?" · Full response: Log":" · Vollständige Antwort: Log");
         if(archiveCopy.calendarIncomplete())label=(english?"Archive saved · Calendar update pending at exit":"Archiv gespeichert · Kalenderabgleich beim Beenden noch offen")+(archiveCopy.message().isEmpty()?"":(english?" · Full response: Log":" · Vollständige Antwort: Log"));
         if(copySyncStatus!=null){copySyncStatus.setText(label);copySyncStatus.setContentDescription(label);}
@@ -927,7 +927,7 @@ public class MainActivity extends Activity {
                     android.content.SharedPreferences prefs = getPreferences(0);
                     prefs.edit().putString("maintenancePrevious", prefs.getString("maintenanceReport", ""))
                         .putString("maintenanceReport",result.toString()).apply();
-                    refreshLocalCopy();showMaintenanceReport(result);
+                    refreshLocalCopy();showMaintenanceReport(result, false);
                     statusText.setText(english?"Maintenance checked. See results and Google transfer status.":"Wartung geprüft. Ergebnis und Google-Übertragungsstatus beachten.");});
             }catch(Exception error){handler.post(()->{maintenanceBusy=false;if(generation==googleGeneration)statusText.setText(english?"Maintenance stopped. Local archive preserved.":"Wartung angehalten. Lokales Archiv bleibt erhalten.");});}
         });
@@ -967,7 +967,7 @@ public class MainActivity extends Activity {
         return changes;
     }
 
-    private void showMaintenanceReport(JSONObject result) {
+    private void showMaintenanceReport(JSONObject result, boolean openOutlook) {
         JSONObject previous = new JSONObject();
         try { previous = new JSONObject(getPreferences(0).getString("maintenancePrevious", "{}")); }
         catch (org.json.JSONException ignored) {}
@@ -995,7 +995,7 @@ public class MainActivity extends Activity {
         content.addView(scroll, new LinearLayout.LayoutParams(-1, dp(165)));
 
         final JSONObject[] selected = {result};
-        final boolean[] outlookMode = {false};
+        final boolean[] outlookMode = {openOutlook};
         Runnable render = () -> {
             boolean future = outlookMode[0];
             JSONObject run = selected[0];
@@ -1054,18 +1054,54 @@ public class MainActivity extends Activity {
     private void toggleArchiveSeen(JSONObject entry){
         try{sendRequest("seen",new JSONObject().put("tmdbId",entry.getInt("tmdbId")).put("seasonLabel",entry.getString("seasonLabel")).put("seen",entry.optInt("seen")!=1));}catch(Exception ignored){}
     }
-    private void showArchiveMenu(){
-        archiveDialogOpen=true;dialogBuilder().setTitle(english?"Archive actions":"Archivaktionen")
-            .setItems(english?new String[]{"TMDB (Google)","Google account","Sync now","Reload archive","Maintenance","Last maintenance results"}:new String[]{"TMDB (Google)","Google-Konto","Jetzt synchronisieren","Archiv neu laden","Wartung","Letztes Wartungsergebnis"},(d,which)->handler.post(()->runArchiveMenuAction(which)))
-            .setNegativeButton(english?"Close":"Schließen",null).setOnDismissListener(d->archiveDialogOpen=false).show();
+    private void showArchiveMenu() {
+        LinearLayout items = new LinearLayout(this);
+        items.setOrientation(LinearLayout.VERTICAL);
+        items.setPadding(dp(16), dp(8), dp(16), dp(8));
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(items);
+        archiveDialogOpen = true;
+        AlertDialog menu = dialogBuilder().setTitle("SerKal · " + (english ? "Menu" : "Menü"))
+            .setView(scroll).setNegativeButton(english ? "Close" : "Schließen", null)
+            .setOnDismissListener(d -> archiveDialogOpen = false).create();
+        addArchiveMenuButton(items, menu, english ? "Reload" : "Neu laden", () -> {
+            loadArchive();
+            checkPendingRequest();
+        });
+        addArchiveMenuButton(items, menu, english ? "Maintenance" : "Wartung", this::askMaintenanceCountry);
+        addArchiveMenuButton(items, menu, english ? "Maintenance results" : "Ergebnis der Wartung", () -> openMaintenanceReport(false));
+        addArchiveMenuButton(items, menu, english ? "What’s next?" : "Wann geht’s weiter?", () -> openMaintenanceReport(true));
+        String access = centralTmdb ? "SerKal" : credential.isEmpty() ? "—" : (english ? "personal" : "persönlich");
+        addArchiveMenuButton(items, menu, (english ? "API key (active: " : "API-Key (aktiv: ") + access + ")", this::showTmdbAccessMenu);
+        addArchiveMenuButton(items, menu, english ? "Reconnect Google" : "Google-Verbindung erneuern", this::googleMenu);
+        menu.show();
     }
-    private void runArchiveMenuAction(int which){
-        if(which==0){showTmdbAccessMenu();return;}
-        if(which==1){googleMenu();return;}
-        if(which==2){if(archiveCopy!=null && !archiveCopy.busy())archiveCopy.schedule(0);return;}
-        if(which==3){loadArchive();checkPendingRequest();return;}
-        if(which==4){askMaintenanceCountry();return;}
-        if(which==5){try{String result=getPreferences(0).getString("maintenanceReport","");if(!result.isEmpty())showMaintenanceReport(new JSONObject(result));else statusText.setText(english?"No maintenance results yet.":"Noch kein Wartungsergebnis vorhanden.");}catch(Exception ignored){}return;}
+
+    private void addArchiveMenuButton(LinearLayout items, AlertDialog menu, String label, Runnable action) {
+        Button item = button(label);
+        item.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        item.setPadding(dp(12), 0, dp(12), 0);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(42));
+        params.bottomMargin = dp(4);
+        items.addView(item, params);
+        item.setOnClickListener(v -> {
+            menu.dismiss();
+            handler.post(action);
+        });
+    }
+
+    private void openMaintenanceReport(boolean outlook) {
+        try {
+            String result = getPreferences(0).getString("maintenanceReport", "");
+            if (!result.isEmpty()) {
+                showMaintenanceReport(new JSONObject(result), outlook);
+                return;
+            }
+        } catch (org.json.JSONException ignored) {}
+        statusText.setText(english ? "No maintenance results yet." : "Noch kein Wartungsergebnis vorhanden.");
+    }
+
+    private void showLog() {
         try{TextView lines=text((archiveCopy==null?"":archiveCopy.readLog())+GoogleHttpFailure.readLog(this),11,TEXT);lines.setTextIsSelectable(true);ScrollView scroll=new ScrollView(this);scroll.addView(lines);
             archiveDialogOpen=true;dialogBuilder().setTitle("SerKal Log").setView(scroll).setPositiveButton(english?"Close":"Schließen",null).setOnDismissListener(d->archiveDialogOpen=false).show();
         }catch(Exception error){statusText.setText(english?"Log unavailable":"Log nicht verfügbar");}
@@ -1736,7 +1772,7 @@ public class MainActivity extends Activity {
         deleteButton.setOnClickListener(v -> deleteArchiveSeries());
         footer.addView(deleteButton);
         Button logButton = footerButton("Log");
-        logButton.setOnClickListener(v -> runArchiveMenuAction(6));
+        logButton.setOnClickListener(v -> showLog());
         footer.addView(logButton);
         footer.addView(new android.widget.Space(this), new LinearLayout.LayoutParams(0, 0, 1));
         exitStatus = footerButton("●");
