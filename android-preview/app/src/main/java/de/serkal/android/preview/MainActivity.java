@@ -1536,7 +1536,7 @@ public class MainActivity extends Activity {
         Button headerSearch=footerButton(english?"Search":"Suchen");
         headerSearch.setTag("headerSearch");headerSearch.setVisibility(View.GONE);
         headerSearch.setOnClickListener(v->searchExplicitly_());
-        TextView preview = text(BuildConfig.VERSION_NAME, 7.5f, MUTED);
+        TextView preview = text("Wartungstest · " + BuildConfig.VERSION_NAME, 7.5f, MUTED);
         preview.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
         top.addView(preview, new LinearLayout.LayoutParams(-2, dp(31)));
         Button zoomOut = new Button(this);

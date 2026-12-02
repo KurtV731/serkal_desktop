@@ -16,7 +16,7 @@ android {
         versionCode releaseInfo.androidVersionCode as int
         versionName previewVersion
         buildConfigField 'int', 'SERKAL_RELEASE', releaseInfo.number.toString()
-        resValue 'string', 'app_name', previewVersion + ' - SerKal Android'
+        resValue 'string', 'app_name', 'SerKal Wartungstest'
     }
     sourceSets.main.resources.srcDir rootProject.file('../2 src/common/maintenance-rules')
     buildFeatures { buildConfig true }
