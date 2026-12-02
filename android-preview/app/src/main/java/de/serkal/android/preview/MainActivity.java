@@ -1103,9 +1103,13 @@ public class MainActivity extends Activity {
                     .put("descDE",de.optString("overview")).put("descEN",en.optString("overview"))
                     .put("titleDE",de.optString("name")).put("titleEN",en.optString("name")).put("calendarLanguage",language?"en":"de");
                 handler.post(() -> {if(generation!=googleGeneration || selection!=requestGeneration || isFinishing())return;
-                    archiveDialogOpen=true;
-        dialogBuilder().setTitle(english ? "Archive and calendar" : "Archiv und Kalender")
-                        .setMessage(detail.optString("name")+" · S"+chosenSeason+" · "+payload.optInt("episoden")+(english ? " episodes." : " Folgen.")+(payload.optBoolean("announcementOnly")?(english?" Announced start: ":" Angekündigter Start: ")+payload.optString("announcedStart")+(english?". Episode dates remain unknown.":". Folgentermine sind noch unbekannt."):""))
+                    if (payload.optBoolean("announcementOnly")) {
+                        sendRequest("insert", payload);
+                        return;
+                    }
+                    archiveDialogOpen = true;
+                    dialogBuilder().setTitle(english ? "Archive and calendar" : "Archiv und Kalender")
+                        .setMessage(detail.optString("name")+" · S"+chosenSeason+" · "+payload.optInt("episoden")+(english ? " episodes." : " Folgen."))
                         .setPositiveButton(english ? "Send" : "Senden",(dialog,which)->sendRequest("insert",payload))
                         .setNegativeButton(english ? "Cancel" : "Abbrechen",null).setOnDismissListener(_closedDialog -> archiveDialogOpen=false).show();});
             }catch(Exception e){handler.post(()->{if(generation==googleGeneration)statusText.setText(english ? "Season unavailable or episode dates incomplete. Nothing sent." : "Staffel nicht verfügbar oder Folgentermine unvollständig. Nichts gesendet.");});}
