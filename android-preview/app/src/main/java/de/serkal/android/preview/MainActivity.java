@@ -1315,7 +1315,7 @@ public class MainActivity extends Activity {
                     statusText.setText(results.isEmpty()
                         ? (english ? "No results found." : "Keine Ergebnisse gefunden.")
                         : (english ? "Tap a series." : "Serie antippen."));
-                    displayedResults = results;
+                    displayedResults = new java.util.ArrayList<>(results);
                     renderSuggestions(results);
                 });
             } catch (Exception error) { showNetworkError(generation, error); }
