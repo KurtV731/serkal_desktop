@@ -145,9 +145,10 @@ public class MainActivity extends Activity {
         android.content.res.Configuration dialogConfig =
             new android.content.res.Configuration(getResources().getConfiguration());
         dialogConfig.fontScale = Math.min(dialogConfig.fontScale, 1.15f);
-        android.content.Context dialogContext = createConfigurationContext(dialogConfig);
-        AlertDialog welcome = new AlertDialog.Builder(new android.view.ContextThemeWrapper(dialogContext,
-            dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert))
+        android.view.ContextThemeWrapper dialogContext = new android.view.ContextThemeWrapper(this,
+            dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert);
+        dialogContext.applyOverrideConfiguration(dialogConfig);
+        AlertDialog welcome = new AlertDialog.Builder(dialogContext)
             .setTitle(english?"Welcome to SerKal":"Willkommen bei SerKal")
             .setMessage(english
                 ? "SerKal connects to your Google account to use your own archive and calendar.\n\nGoogle Drive: stores your SerKal archive and API key in SerKal's hidden app-data area for use on your devices. This permission does not grant access to your other Drive documents.\n\nGoogle Calendar: reads your calendar list and creates and updates calendars and series events created by SerKal.\n\nYour account ID and email associate the archive with your account. You grant access directly to the app on this device. For series searches, choose SerKal access or your own TMDB API key."
@@ -1429,15 +1430,22 @@ public class MainActivity extends Activity {
                 getPreferences(0).edit().putBoolean("googleAttemptPending",false).apply();
                 restoreLocalArchive();
                 statusText.setText(english?"Previous Google connection did not finish. Retry through Menu > Google account. Details are in Log.":"Die letzte Google-Verbindung wurde nicht abgeschlossen. Erneut versuchen über Menü > Google-Konto. Details stehen im Log.");
-            }else handler.post(() -> { if (!isFinishing()) connectGoogle(false); });
+            }else startupGooglePending = true;
         } catch (Throwable error) {
             showStartupError_(error);
         }
     }
 
+    private boolean startupGooglePending;
+
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideSystemBars_();
+        if (!hasFocus) return;
+        hideSystemBars_();
+        if (startupGooglePending && !isFinishing() && !isDestroyed()) {
+            startupGooglePending = false;
+            connectGoogle(false);
+        }
     }
 
     private void preferLandscape_() {
