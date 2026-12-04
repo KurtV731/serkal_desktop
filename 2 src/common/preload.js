@@ -66,6 +66,7 @@ contextBridge.exposeInMainWorld("serkal", {
         deleteSeries:(payload)=>ipcRenderer.invoke("serkal:archive:deleteSeries",payload||{})
     },
     log:{
+        diagnose:()=>ipcRenderer.invoke("serkal:log:diagnose"),
         write:(level,tag,text,object)=>ipcRenderer.invoke("serkal:log:write",level,tag,text,object),
         read:(maxLines,day)=>ipcRenderer.invoke("serkal:log:read",maxLines,day),
         saveText:(day,text)=>ipcRenderer.invoke("serkal:log:saveText",day,text),

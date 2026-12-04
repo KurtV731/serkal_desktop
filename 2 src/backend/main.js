@@ -22,6 +22,24 @@ const sharedArchive = require(path.join(__dirname, "../common/shared-archive.js"
 const sharedKey = require(path.join(__dirname, "../common/shared-key.js"));
 
 let activeLanguage_ = "de";
+let sessionDiagnostics_;
+let rendererInterrupted_ = false;
+const diagnosticTags_ = new Set(["SYSTEM", "SYNC", "KAL", "TMDB", "WARTUNG", "EXIT", "PIPELINE"]);
+async function openDiagnosticMail_(previous) {
+    const en = activeLanguage_ === "en";
+    const report = sessionDiagnostics_.report(previous);
+    const result = await dialog.showSaveDialog({
+        title: en ? "Save SerKal diagnostic report" : "SerKal-Diagnosebericht speichern",
+        defaultPath: "SerKal-Diagnose.txt", filters:[{name:"Text", extensions:["txt"]}]
+    });
+    if (result.canceled) return { ok:false, canceled:true };
+    fs.writeFileSync(result.filePath, report, "utf8");
+    const subject = encodeURIComponent("SerKal Desktop – Diagnosebericht");
+    const body = encodeURIComponent((en ? "Please attach the saved diagnostic report:" :
+        "Bitte den gespeicherten Diagnosebericht anhängen:") + "\n" + result.filePath);
+    await shell.openExternal("mailto:kp.vogelsaenger@gmail.com?subject=" + subject + "&body=" + body);
+    return { ok:true };
+}
 function bt_(key, values, language) {
     return backendI18n.text(language || activeLanguage_, key, values);
 }
@@ -331,6 +349,8 @@ function logSafeObject_(value) {
 }
 
 function logWrite_(level, tag, text, object) {
+    if (diagnosticTags_.has(tag) && ["TRACE","DEBUG","INFO","WARN","ERROR"].includes(level))
+        sessionDiagnostics_?.record(tag, level);
     try {
         const now = new Date();
         const record = {
@@ -3991,6 +4011,7 @@ function installIpc_() {
     ipcMain.handle("serkal:log:write", (_event, level, tag, text, object) => logWrite_(level, tag, text, object));
     ipcMain.handle("serkal:log:read", (_event, maxLines, day) => logRead_(maxLines, day));
     ipcMain.handle("serkal:log:saveText", (_event, day, text) => logSaveText_(day, text));
+    ipcMain.handle("serkal:log:diagnose", () => openDiagnosticMail_(false));
     ipcMain.handle("serkal:log:clear", (_event, day) => logClear_(day));
     archiveWriteHandler_("serkal:calendar:insertSeason", async (_event, payload) => {
         logWrite_("TRACE", "PIPELINE", bt_("IPC_CALENDAR_RECEIVED"), {
@@ -4424,6 +4445,11 @@ function erstelleHauptfenster() {
           .finally(()=>{closeChecking=false;});
     });
 
+    hauptfenster.webContents.on("render-process-gone", (_event, details) => {
+        if (details.reason === "clean-exit") return;
+        rendererInterrupted_ = true;
+        sessionDiagnostics_?.record("RENDER_PROCESS_GONE", "ERROR");
+    });
     hauptfenster.on("closed", () => {
         if (serkalMainWindow_ === hauptfenster) serkalMainWindow_ = null;
     });
@@ -4467,10 +4493,24 @@ if (!serkalHasSingleInstanceLock_) {
             app.quit();
             return;
         }
+        sessionDiagnostics_ = require("../common/session-diagnostics")
+            .createSessionDiagnostics(app.getPath("userData"), app.getVersion());
+        const interrupted = sessionDiagnostics_.start();
         restorePilotAccess_();
         maintainSerkalProtocol_();
         installIpc_();
         erstelleHauptfenster();
+        if (interrupted) {
+            const en = activeLanguage_ === "en";
+            dialog.showMessageBox({
+                type:"warning", title:"SerKal",
+                message: en ? "The previous SerKal session did not close normally." :
+                    "Der vorige SerKal-Lauf wurde nicht regulär beendet.",
+                buttons: en ? ["Later", "Prepare diagnostic email"] : ["Später", "Diagnosemail vorbereiten"],
+                defaultId:0, cancelId:0
+            }).then(({response}) => response === 1 && openDiagnosticMail_(true))
+                .catch(() => {});
+        }
         if(copyLocalMode_)setTimeout(()=>copyManager_().sync(),100);
         else {
             setTimeout(archiveRequestsPoll_,5000);
@@ -4483,6 +4523,9 @@ if (!serkalHasSingleInstanceLock_) {
         });
     });
 
+    app.on("will-quit", () => {
+        if (!rendererInterrupted_) sessionDiagnostics_?.end();
+    });
     app.on("window-all-closed",()=>{ if (process.platform!=="darwin") app.quit(); });
 }
 

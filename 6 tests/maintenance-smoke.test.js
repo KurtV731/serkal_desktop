@@ -43,7 +43,7 @@ const context = {
         if(id === "../../serkal-session-test.json")return {enabled:false};
         if (id === "electron") return { app, BrowserWindow:function(){}, ipcMain, shell:{ openExternal:async()=>{} } };
         if (id === "electron-squirrel-startup") return false;
-        return require(id);
+        return require("node:module").createRequire(mainPath)(id);
     },
     __dirname:path.dirname(mainPath),
     process,

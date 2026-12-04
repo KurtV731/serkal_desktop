@@ -2011,6 +2011,7 @@
           <button id="btnLogCopy" class="btnSmall" type="button" title="">📋 Kopieren</button>
           <button id="btnLogDeleteSelection" class="btnSmall" type="button" title="">✂ Markiertes</button>
           <button id="btnLogClearView" class="btnSmall" type="button" title="">🧹 Log leeren</button>
+          <button id="btnLogDiagnose" class="btnSmall" type="button"></button>
           <button id="btnLogRefresh" class="btnSmall" type="button" title="">↻ Neu laden</button>
           <button id="btnLogHelp" class="btnSmall" type="button" title="" aria-label="">?</button>
           <button id="btnLogClose" class="btnSmall" type="button" title="">✖</button>
@@ -3916,6 +3917,7 @@ const I18N = {
     PRESS_LOADING: "Serienjunkies wird geprüft: {done} von {total} Listen",
     PRESS_RESULT: "{matched} Serien gefunden. {saved} Archiveinträge aktualisiert.",
     PRESS_FAILED: "{failed} von {checked} Listen konnten nicht gelesen werden. Die bisherigen Vermerke bleiben erhalten.",
+    LOG_DIAGNOSTIC_EMAIL: 'Diagnosemail vorbereiten',
     PRESS_SAVE_FIRST: "Bitte zuerst die offenen Archivänderungen speichern.",
     PRESS_EDIT: "Fortsetzungsvermerk bearbeiten",
     MAINT_PRESS_APPLY: "Übernehmen",
@@ -4167,6 +4169,7 @@ const I18N = {
     PRESS_LOADING: "Checking Serienjunkies: {done} of {total} lists",
     PRESS_RESULT: "Found {matched} series. Updated {saved} archive entries.",
     PRESS_FAILED: "Could not read {failed} of {checked} lists. Existing reports were kept.",
+    LOG_DIAGNOSTIC_EMAIL: 'Prepare diagnostic email',
     PRESS_SAVE_FIRST: "Please save pending archive changes first.",
     PRESS_EDIT: "Edit renewal or cancellation",
     MAINT_PRESS_APPLY: "Apply",
@@ -5594,6 +5597,7 @@ function refreshTexts_() {
           }
           if (document.getElementById('logPanelTitle')) document.getElementById('logPanelTitle').textContent = t('LOG_PANEL_TITLE');
           if (btnLogRefresh) btnLogRefresh.textContent = t('LOG_REFRESH');
+          if ($('btnLogDiagnose')) $('btnLogDiagnose').textContent = t('LOG_DIAGNOSTIC_EMAIL');
           updateSaveUi_();
         } catch (_eBtn) {}
 
@@ -9621,6 +9625,7 @@ var skFanalCloseBtn_ = document.getElementById('skFanalCloseBtn');
 if (skFanalCloseBtn_) skFanalCloseBtn_.addEventListener('click', function(){ closeFanalAnalyseOverlay_(); });
 if (btnLogDock) btnLogDock.addEventListener('click', function(){ try { uiLogAction_(t('LOG_OPENED'), {}); } catch (_eAction) {} openLogFromDock_(); });
 initLogPanelResize_();
+$('btnLogDiagnose')?.addEventListener('click', () => window.serkal.log.diagnose().catch(() => uiStatus(t('SAVE_FAILED'), {kind:'error'})));
 if (btnLogRefresh) btnLogRefresh.addEventListener('click', function(){ try { uiLogAction_(t('LOG_RELOADED'), {}); } catch (_eAction) {} loadLogPanel_(false); });
 if (btnLogHelp) btnLogHelp.addEventListener('click', function(){ try { uiLogAction_(t('LOG_HELP_OPENED'), {}); } catch (_eAction) {} showLogHelp_(); });
 if (btnLogClose) btnLogClose.addEventListener('click', function(){ closeLogPanel_(); });
