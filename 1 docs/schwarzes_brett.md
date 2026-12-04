@@ -4,6 +4,14 @@ Stand: 21.11.2026 · gekürzter Arbeitsstand auf Kurts Auftrag.
 
 ## 1. Start hier
 
+### CE SerKal · Übergabe vorbereiten · 04.12.2026
+
+- **Verbindliche Schutzregel von Kurt:** Als geschützt oder „heilig“ markierte Abschnitte nur auf ausdrücklichen Auftrag von Kurt ändern. Das gilt auch für Aufräumen, Refactoring und Umbauten nebenan. Markierungen im betroffenen Quellstand vor Änderungen prüfen. Bewährte Funktionen über ihre vorhandenen Schnittstellen anbinden und ihre Bedienwege nach der Integration erneut testen. Das bestehende Desktop-Log ist geschützt; neue Diagnostik nur daran anbinden. Der Fehler in 1.2.13 entstand beim Initialisieren des neuen Diagnoseknopfs und blockierte nachfolgende UI-Bindings. Syntaxprüfung allein reichte dafür nicht.
+- **Desktop 1.2.13:** [Korrigierter Quellstand 9e6cfd3](https://github.com/KurtV731/serkal_desktop/commit/9e6cfd352a102f97c4b453562f0133afae52f8ec). Nachweis am Windows-Paket prüfen: Hell/Dunkel, Log öffnen/schließen, regulär beenden bei grüner Ampel und Speichern vor Wartung. Installer baut und liefert, CE prüft Code und Bedienabläufe.
+- **Android 1.2.13 (Code 59):** [Quellstand a438f36](https://github.com/KurtV731/serkal_desktop/commit/a438f36a05418ce7f35595129e905386e50809ff). Diagnosehinweis nach Wegwischen auf Kurts Gerät bestätigt. Philipp: Kaltstart auf dem Gerät frühestens Dienstag gegenprüfen. Luise: feststellen, ob schon der Play-Zugang scheitert oder erst der Start. Ingrid: bestätigtes Problem nach Wegwischen. Offene Aufgabe ist, vorgemerkte Änderungen dauerhaft zu speichern und einen offenen Drive-/Kalenderabgleich nach Neustart fortzusetzen.
+- **Regressionstests vor Freigabe:** Eine allgemeine Korrektur ausarbeiten und sowohl den gemeldeten Fehlerpfad als auch funktionierende Zugänge abdecken. Für Android mindestens Neuinstallation und Update, bestehende Sitzung, Google-Konto mit Gmail und mit externer Adresse, Start/Anmeldung und Archivzugriff prüfen. Fehler beim Speichern oder Beenden dürfen bereits vorhandene Daten nicht gefährden. Gerätebelege und offene Fälle klar kennzeichnen.
+- Für die Einarbeitung reichen dieser Einstieg und die verlinkten Stände. Das alte Gespräch und das historische Archiv nur bei einer konkreten Rückfrage heranziehen.
+
 Dies ist die **einzige aktive Übergabestelle** für CE SerKal, CE HASA, Installer,
 Website, Anleitung und Hosting. Vor Projektarbeit dieses kurze Brett lesen.
 Danach ausschließlich die für den konkreten Auftrag benötigten Fachunterlagen öffnen.
