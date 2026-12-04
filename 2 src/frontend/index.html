@@ -5304,6 +5304,7 @@ function isActiveSearchToken_(tok) {
     const logPanel = document.getElementById('logPanel');
     const logPanelResizeHandle = document.getElementById('logPanelResizeHandle');
     const logPanelPre = document.getElementById('logPanelPre');
+    const btnLogDiagnose = document.getElementById('btnLogDiagnose');
     const btnLogRefresh = document.getElementById('btnLogRefresh');
     const btnLogHelp = document.getElementById('btnLogHelp');
     const btnLogClose = document.getElementById('btnLogClose');
@@ -5597,7 +5598,7 @@ function refreshTexts_() {
           }
           if (document.getElementById('logPanelTitle')) document.getElementById('logPanelTitle').textContent = t('LOG_PANEL_TITLE');
           if (btnLogRefresh) btnLogRefresh.textContent = t('LOG_REFRESH');
-          if ($('btnLogDiagnose')) $('btnLogDiagnose').textContent = t('LOG_DIAGNOSTIC_EMAIL');
+          if (btnLogDiagnose) btnLogDiagnose.textContent = t('LOG_DIAGNOSTIC_EMAIL');
           updateSaveUi_();
         } catch (_eBtn) {}
 
@@ -9625,7 +9626,7 @@ var skFanalCloseBtn_ = document.getElementById('skFanalCloseBtn');
 if (skFanalCloseBtn_) skFanalCloseBtn_.addEventListener('click', function(){ closeFanalAnalyseOverlay_(); });
 if (btnLogDock) btnLogDock.addEventListener('click', function(){ try { uiLogAction_(t('LOG_OPENED'), {}); } catch (_eAction) {} openLogFromDock_(); });
 initLogPanelResize_();
-$('btnLogDiagnose')?.addEventListener('click', () => window.serkal.log.diagnose().catch(() => uiStatus(t('SAVE_FAILED'), {kind:'error'})));
+btnLogDiagnose?.addEventListener('click', () => window.serkal.log.diagnose().catch(() => uiStatus(t('SAVE_FAILED'), {kind:'error'})));
 if (btnLogRefresh) btnLogRefresh.addEventListener('click', function(){ try { uiLogAction_(t('LOG_RELOADED'), {}); } catch (_eAction) {} loadLogPanel_(false); });
 if (btnLogHelp) btnLogHelp.addEventListener('click', function(){ try { uiLogAction_(t('LOG_HELP_OPENED'), {}); } catch (_eAction) {} showLogHelp_(); });
 if (btnLogClose) btnLogClose.addEventListener('click', function(){ closeLogPanel_(); });
