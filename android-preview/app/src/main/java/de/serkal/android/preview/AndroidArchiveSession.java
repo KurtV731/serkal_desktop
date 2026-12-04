@@ -25,9 +25,11 @@ final class AndroidArchiveSession {
     private final AtomicFile disk;
     private final AtomicFile pendingCalendar;
     private final File logFile;
+    private final Context diagnosticContext;
     private final Factory factory;
     AndroidArchiveSession(Context context,String owner,String token,Listener listener) throws Exception {this(context,owner,token,listener,SessionArchiveClient::new);}
     AndroidArchiveSession(Context context,String owner,String token,Listener listener,Factory factory) throws Exception {
+        diagnosticContext=context.getApplicationContext();
         this.owner=owner;this.token=token;this.listener=listener;this.factory=factory;
         disk=new AtomicFile(new File(context.getFilesDir(),"session-confirmed-"+ArchiveCodec.hash(owner)+".json"));
         pendingCalendar=new AtomicFile(new File(context.getFilesDir(),"session-calendar-pending-"+ArchiveCodec.hash(owner)+".json"));
@@ -83,7 +85,9 @@ final class AndroidArchiveSession {
         return label+(total>0?" · "+current+"/"+total:"")+" · "+seconds+" s";
     }
     synchronized int progressCurrent(){return current;}synchronized int progressTotal(){return total;}
-    synchronized void time(String step,long start,boolean ok){try(FileOutputStream out=new FileOutputStream(logFile,true)){
+    synchronized void time(String step,long start,boolean ok){
+        SessionDiagnostics.event(diagnosticContext, step.toUpperCase(Locale.ROOT).replace('-', '_') + (ok ? "_OK" : "_FAILED"));
+        try(FileOutputStream out=new FileOutputStream(logFile,true)){
         out.write((new JSONObject().put("time",now()).put("event","PHASE_END").put("phase",step).put("elapsedMs",Math.max(0,(System.nanoTime()-start)/1000000L)).put("ok",ok)+"\n").getBytes(StandardCharsets.UTF_8));}catch(Exception ignored){} }
     interface PhaseTask{void run()throws Exception;}
     private void runPhase(String step,PhaseTask task)throws Exception{report(step,0,0);long start=System.nanoTime();boolean ok=false;try{task.run();ok=true;}finally{time(step,start,ok);}}

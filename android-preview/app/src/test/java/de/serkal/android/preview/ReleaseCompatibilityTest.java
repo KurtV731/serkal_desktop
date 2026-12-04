@@ -5,7 +5,7 @@ import java.util.*;
 import static org.junit.Assert.*;
 
 public class ReleaseCompatibilityTest {
- @Test public void releaseIdentityMatchesCurrentAndroidVersion(){assertEquals(39,ArchiveCodec.RELEASE);assertEquals("1.2.11",BuildConfig.VERSION_NAME);assertEquals(57,BuildConfig.VERSION_CODE);}
+ @Test public void releaseIdentityMatchesCurrentAndroidVersion(){assertEquals(39,ArchiveCodec.RELEASE);assertEquals("1.2.13",BuildConfig.VERSION_NAME);assertEquals(59,BuildConfig.VERSION_CODE);}
  @Test public void matchingAndLegacyRecordsAreAccepted()throws Exception{
   JSONObject r=new ArchiveCopyTest().record();ArchiveCodec.validate(r,"123");r.put("releaseNumber",30);ArchiveCodec.validate(r,"123");
   ArchiveCodec.assertRelease("39");

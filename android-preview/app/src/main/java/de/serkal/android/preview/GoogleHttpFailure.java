@@ -21,6 +21,7 @@ final class GoogleHttpFailure extends Exception {
         return failure;
     }
     static synchronized void event(android.content.Context context,String event,int attempt,String step,long elapsed){
+        SessionDiagnostics.event(context, event.startsWith("ACTIVITY_RESULT_-1") ? event.replace("-1", "_OK") : event);
         try{
             File file=new File(context.getFilesDir(),"google-auth.jsonl");
             if(file.length()>262144){File previous=new File(context.getFilesDir(),"google-auth-previous.jsonl");

@@ -342,15 +342,20 @@ public class MainActivity extends Activity {
     private void refreshCloseProgress(){if(archiveCopy==null)return;String text=archiveCopy.progress(english);if(text.isEmpty()&&exitPending)text=(english?"Checking Google connection":"Google-Verbindung prüfen")+" · "+((System.nanoTime()-exitStarted)/1000000000L)+" s";if(!text.isEmpty()&&copySyncStatus!=null)copySyncStatus.setText(text);
         if(closeProgress!=null){closeProgress.setVisibility(exitPending?View.VISIBLE:View.GONE);int total=archiveCopy.progressTotal();closeProgress.setIndeterminate(total<=0);if(total>0){closeProgress.setMax(total);closeProgress.setProgress(archiveCopy.progressCurrent());}}
     }
+    private void finishNormally_() {
+        SessionDiagnostics.end(this);
+        finishAndRemoveTask();
+    }
+
     private void exitSerKal(){
         if(exitPending)return;
         if(maintenanceBusy){statusText.setText(english?"Please wait for maintenance to finish.":"Bitte den Wartungslauf abschließen lassen.");return;}
-        if(archiveCopy==null){finishAndRemoveTask();return;}
+        if(archiveCopy==null){finishNormally_();return;}
         if(archiveCopy.busy()){
             dialogBuilder().setMessage(english?"A transfer is running. Close without saving?":"Eine Übertragung läuft. Ohne Speichern beenden?")
-                .setPositiveButton(english?"Close":"Beenden",(d,w)->finishAndRemoveTask()).setNegativeButton(english?"Keep open":"Geöffnet lassen",null).show();return;
+                .setPositiveButton(english?"Close":"Beenden",(d,w)->finishNormally_()).setNegativeButton(english?"Keep open":"Geöffnet lassen",null).show();return;
         }
-        if(!archiveCopy.requiresFinish()){archiveCopy.finish(()->finishAndRemoveTask());return;}
+        if(!archiveCopy.requiresFinish()){archiveCopy.finish(()->finishNormally_());return;}
         exitPending=true;exitStarted=System.nanoTime();handler.post(closeProgressTicker);
         final java.util.concurrent.atomic.AtomicBoolean proceeding=new java.util.concurrent.atomic.AtomicBoolean();
         final long authStart=System.nanoTime();final java.util.concurrent.atomic.AtomicBoolean authorized=new java.util.concurrent.atomic.AtomicBoolean();
@@ -365,12 +370,15 @@ public class MainActivity extends Activity {
         }).addOnFailureListener(error->{archiveCopy.recordFailure(error);proceed.run();});
     }
     private void finishArchiveSession(){
+        SessionDiagnostics.event(this, "ARCHIVE_TRANSFER_STARTED");
         archiveCopy.finish(()->handler.post(()->{
             exitPending=false;handler.removeCallbacks(closeProgressTicker);if(isFinishing())return;refreshLocalCopy();
-            if(!archiveCopy.needsExitWarning()){finishAndRemoveTask();return;}
+            SessionDiagnostics.event(this, archiveCopy.calendarIncomplete() ? "CALENDAR_TRANSFER_PENDING"
+                : archiveCopy.needsExitWarning() ? "ARCHIVE_TRANSFER_WARNING" : "ARCHIVE_TRANSFER_FINISHED");
+            if(!archiveCopy.needsExitWarning()){finishNormally_();return;}
             TextView detail=text(archiveCopy.message(),12,TEXT);detail.setTextIsSelectable(true);ScrollView scroll=new ScrollView(this);scroll.addView(detail);
             dialogBuilder().setTitle(english?"Session closing report":"Abschluss der Sitzung").setView(scroll)
-                .setPositiveButton(archiveCopy.calendarIncomplete()?(english?"Close – archive saved":"Beenden – Archiv gespeichert"):(english?"Close":"Beenden"),(d,w)->finishAndRemoveTask())
+                .setPositiveButton(archiveCopy.calendarIncomplete()?(english?"Close – archive saved":"Beenden – Archiv gespeichert"):(english?"Close":"Beenden"),(d,w)->finishNormally_())
                 .setNegativeButton(english?"Keep open":"Geöffnet lassen",null).show();
         }));
     }
@@ -490,7 +498,9 @@ public class MainActivity extends Activity {
                         googleTrace("TMDB_VALIDATE_OK");
                     } catch(Exception failure) {
                         googleTrace("TMDB_VALIDATE_FAILED");
-                        if(issue.isEmpty()) issue = english ? "API key could not be verified." : "API-Key konnte nicht geprüft werden.";
+                        if (issue.isEmpty()) issue = "KEY".equals(failure.getMessage())
+                            ? (english ? "API key rejected. Check your key." : "API-Key abgelehnt. Bitte prüfen.")
+                            : (english ? "TMDB could not be reached. Please retry." : "TMDB konnte nicht erreicht werden. Bitte erneut versuchen.");
                     }
                 }
                 final String checkedKey = validKey;
@@ -858,7 +868,9 @@ public class MainActivity extends Activity {
     private void sendRequest(String action,JSONObject payload) {
         if(!writeReady())return;
         try {
-            archiveCopy.edit(action,payload);refreshLocalCopy();
+            archiveCopy.edit(action,payload);
+            SessionDiagnostics.event(this, "ARCHIVE_EDIT_STAGED");
+            refreshLocalCopy();
             if((action.equals("notes") || action.equals("seen")) && archiveSnapshot!=null){
                 org.json.JSONArray entries=archiveSnapshot.getJSONArray("entries");
                 for(int i=0;i<entries.length();i++){JSONObject entry=entries.getJSONObject(i);if(entry.optInt("tmdbId")==payload.getInt("tmdbId") && entry.optString("seasonLabel").equals(payload.getString("seasonLabel"))){showArchiveEntry(entry);break;}}
@@ -866,7 +878,7 @@ public class MainActivity extends Activity {
                 resetSearch();
             }
             statusText.setText(english ? "Saved locally. Google transfer runs in the background." : "Lokal gespeichert. Google-Übertragung läuft im Hintergrund.");
-        }catch(Exception error){statusText.setText(english ? "Could not save locally. Nothing confirmed." : "Lokal konnte nicht gespeichert werden. Nichts bestätigt.");}
+        }catch(Exception error){SessionDiagnostics.event(this, "ARCHIVE_SAVE_FAILED");statusText.setText(english ? "Could not save locally. Nothing confirmed." : "Lokal konnte nicht gespeichert werden. Nichts bestätigt.");}
     }
     private void confirmSearchReset() {
         if (displayedResults.isEmpty()) {
@@ -1115,9 +1127,20 @@ public class MainActivity extends Activity {
         statusText.setText(english ? "No maintenance results yet." : "Noch kein Wartungsergebnis vorhanden.");
     }
 
+    private void composeDiagnosticReport_(boolean previous) {
+        try {
+            SessionDiagnostics.compose(this, previous);
+        } catch (Exception error) {
+            android.widget.Toast.makeText(this, english ? "Could not open a diagnostic email." :
+                "Diagnosemail konnte nicht geöffnet werden.", android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
     private void showLog() {
         try{TextView lines=text((archiveCopy==null?"":archiveCopy.readLog())+GoogleHttpFailure.readLog(this),11,TEXT);lines.setTextIsSelectable(true);ScrollView scroll=new ScrollView(this);scroll.addView(lines);
-            archiveDialogOpen=true;dialogBuilder().setTitle("SerKal Log").setView(scroll).setPositiveButton(english?"Close":"Schließen",null).setOnDismissListener(d->archiveDialogOpen=false).show();
+            archiveDialogOpen=true;dialogBuilder().setTitle("SerKal Log").setView(scroll)
+                .setNeutralButton(english ? "Diagnostic email" : "Diagnosemail", (d,w) -> composeDiagnosticReport_(false))
+                .setPositiveButton(english?"Close":"Schließen",null).setOnDismissListener(d->archiveDialogOpen=false).show();
         }catch(Exception error){statusText.setText(english?"Log unavailable":"Log nicht verfügbar");}
     }
 
@@ -1416,6 +1439,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        previousSessionInterrupted = SessionDiagnostics.begin(this);
         try {
             centralTmdb=getPreferences(0).getBoolean("centralTmdb",false);
             english=getPreferences(0).getBoolean("english",false);
@@ -1432,16 +1456,28 @@ public class MainActivity extends Activity {
                 statusText.setText(english?"Previous Google connection did not finish. Retry through Menu > Google account. Details are in Log.":"Die letzte Google-Verbindung wurde nicht abgeschlossen. Erneut versuchen über Menü > Google-Konto. Details stehen im Log.");
             }else startupGooglePending = true;
         } catch (Throwable error) {
+            SessionDiagnostics.event(this, "STARTUP_FAILED");
             showStartupError_(error);
         }
     }
 
     private boolean startupGooglePending;
+    private boolean previousSessionInterrupted;
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (!hasFocus) return;
         hideSystemBars_();
+        if (previousSessionInterrupted && !isFinishing() && !isDestroyed()) {
+            previousSessionInterrupted = false;
+            dialogBuilder().setTitle("SerKal")
+                .setMessage(english ? "The previous SerKal session did not close normally." :
+                    "Der vorige SerKal-Lauf wurde nicht regulär beendet.")
+                .setNegativeButton(english ? "Later" : "Später", null)
+                .setPositiveButton(english ? "Diagnostic email" : "Diagnosemail", (d,w) -> composeDiagnosticReport_(true))
+                .show();
+            return;
+        }
         if (startupGooglePending && !isFinishing() && !isDestroyed()) {
             startupGooglePending = false;
             connectGoogle(false);
