@@ -5082,7 +5082,7 @@ function applyNoteAutofill_(ta, it) {
  * @loeschung nein
  */
 function saveDirtyChanges_(onComplete) {
-  const finish = ok => { if (typeof onComplete === "function") onComplete(ok); };
+  const finish = (ok, retryable = false) => { if (typeof onComplete === "function") onComplete(ok, retryable); };
   try {
     try { uiLogAction_('Speichern angefordert', { dirtyCount: state && state.dirtyCount || 0 }); } catch (_eAction) {}
     if (state.saveBusy) { finish(false); return; }
@@ -5142,7 +5142,7 @@ function saveDirtyChanges_(onComplete) {
         state.saveBusy = false;
         uiStatus(t('SAVE_FAILED'), { spinner:false, kind:'error', sound:true });
         updateSaveUi_();
-        finish(false);
+        finish(false, true);
       })
       .apiSpeichereArchivAenderungen(state.dirtyMap);
   } catch (_e) {
@@ -5999,7 +5999,25 @@ function showMaintenanceReport_(result, initialView = 'changes') {
   dialog.showModal();
 }
 
-function runMaintenance_(country) {
+async function saveBeforeMaintenance_() {
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const deadline = Date.now() + 5000;
+  while (state.saveBusy && Date.now() < deadline) await wait(100);
+  if (state.saveBusy) {
+    uiStatus(t('DIRTY_SAVING'), { spinner:true, kind:'info' });
+    return false;
+  }
+  for (let attempt = 0; state.isDirty && attempt < 3; attempt++) {
+    const saved = await new Promise(resolve =>
+      saveDirtyChanges_((ok, retryable) => resolve({ok, retryable})));
+    if (saved.ok && !state.isDirty) return true;
+    if (!saved.retryable || attempt === 2) return false;
+    await wait(300 * (attempt + 1));
+  }
+  return !state.isDirty;
+}
+
+async function runMaintenance_(country) {
   if(!country){
     const dialog=document.createElement('dialog'),form=document.createElement('form');form.method='dialog';
     const label=document.createElement('label');label.textContent=t('MAINT_EXTRA_12');
@@ -6011,9 +6029,12 @@ function runMaintenance_(country) {
   }
   try {
     try { uiLogAction_(t('LOG_MAINT_STARTED'), {}); } catch (_eAction) {}
-    if (guardDirtyBeforeAction_()) return;
-    if (state && state.busy) return;
+    if (state.busy) return;
     uiSetBusy_(true);
+    if (!await saveBeforeMaintenance_()) {
+      uiSetBusy_(false);
+      return;
+    }
     uiStatus(t('MAINT_RUNNING'), { spinner:true, kind:'info' });
     startMaintenanceStatusPolling_();
 
@@ -7207,11 +7228,11 @@ function showPressEditor_(entry, related, onApply) {
 
 async function runIntensiveAnalysis_() {
   if (state.busy) return;
-  if (state.isDirty) {
-    uiStatus(t('PRESS_SAVE_FIRST'),{kind:'info'});
+  uiSetBusy_(true);
+  if (!await saveBeforeMaintenance_()) {
+    uiSetBusy_(false);
     return;
   }
-  uiSetBusy_(true);
   const dialog = document.createElement('dialog');
   dialog.className = 'maintenanceReport';
   const heading = document.createElement('h2');
