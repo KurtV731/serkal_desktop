@@ -1,4 +1,4 @@
-sourceCommit=a438f36a05418ce7f35595129e905386e50809ff
+sourceCommit=f007b9af5266e46a3bc4b685fdbdde7c79cfa569
 versionName=1.2.13
 versionCode=59
 applicationId=de.serkal.android.preview.v005
