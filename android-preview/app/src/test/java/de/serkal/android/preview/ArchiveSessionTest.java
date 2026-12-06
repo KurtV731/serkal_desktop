@@ -34,7 +34,14 @@ public class ArchiveSessionTest {
         }finally{a.close();if(b!=null)b.close();}}
     @Test public void crashRestoresUnpublishedEditsAndTransfersOnExit()throws Exception{
         AndroidArchiveSession first=make();load(first);first.edit("insert",entry());assertEquals(0,writes);first.close();
-        AndroidArchiveSession second=make();try{load(second);assertEquals(1,second.snapshot().getJSONArray("entries").length());assertTrue(second.hasChanges());finish(second);assertEquals(1,writes);assertEquals(1,ArchiveCodec.entries(cloud).length());}finally{second.close();}}
+        AndroidArchiveSession second=make();try{
+            load(second);
+            assertEquals("restored entries; status="+second.status()+" message="+second.message(),1,second.snapshot().getJSONArray("entries").length());
+            assertTrue("restored session should be dirty; status="+second.status()+" message="+second.message(),second.hasChanges());
+            finish(second);
+            assertEquals("transfer write count; status="+second.status()+" message="+second.message(),1,writes);
+            assertEquals(1,ArchiveCodec.entries(cloud).length());
+        }finally{second.close();}}
     @Test public void networkFailureKeepsLocalChangesForNextStart()throws Exception{
         cloud=new ArchiveCopyTest().record();AndroidArchiveSession first=make();load(first);denied=true;
         first.edit("notes",new JSONObject().put("tmdbId",42).put("seasonLabel","S01").put("note","OffsetDE: +1D"));finish(first);assertTrue(first.needsExitWarning());first.close();
@@ -42,7 +49,14 @@ public class ArchiveSessionTest {
     @Test public void changedGoogleRevisionKeepsRecoveredWorkAndBlocksOverwrite()throws Exception{
         AndroidArchiveSession first=make();load(first);first.edit("insert",entry());first.close();
         cloud=AndroidArchiveSession.empty("123").put("revision","changed-on-another-device");
-        AndroidArchiveSession second=make();try{load(second);assertEquals(1,second.snapshot().getJSONArray("entries").length());assertEquals("COPY_CONFLICT",second.status());finish(second);assertEquals(0,writes);assertTrue(second.readLog().contains("WORKING_SESSION_RESTORED"));}finally{second.close();}}
+        AndroidArchiveSession second=make();try{
+            load(second);
+            assertEquals("conflict preserves local entry; status="+second.status()+" message="+second.message(),1,second.snapshot().getJSONArray("entries").length());
+            assertEquals("conflict should block upload; message="+second.message(),"COPY_CONFLICT",second.status());
+            finish(second);
+            assertEquals(0,writes);
+            assertTrue(second.readLog().contains("WORKING_SESSION_RESTORED"));
+        }finally{second.close();}}
     @Test public void google403DoesNotBlockLocalEditsAndKeepsCompleteLog()throws Exception{
         denied=true;AndroidArchiveSession s=make();try{load(s);assertTrue(s.writable());s.edit("insert",entry());finish(s);assertTrue(s.writable());assertTrue(s.needsExitWarning());assertTrue(s.readLog().contains("SERVICE_DISABLED"));assertTrue(s.readLog().contains("Full save error"));assertFalse(s.readLog().contains("Bearer token"));}finally{s.close();}}
     @Test public void calendarFailureDoesNotPreventArchiveSave()throws Exception{
