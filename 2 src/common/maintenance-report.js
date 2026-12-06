@@ -21,7 +21,10 @@ function build(groups,snapshot,today=new Date().toISOString().slice(0,10)) {
                 const knownCount = Math.max(dates.length, Number(entry?.episoden || entry?.eps || 0));
                 // The report is a change list, not a second copy of the calendar.
                 if (entry && !entry.announcementOnly && episode > 0 && old !== date) {
-                    items.push({kind:episode > knownCount ? 'new-episode' : old ? 'changed-episode' : 'dated-episode',
+                    // Corrections whose old and new dates are both past remain in the archive and calendar,
+                    // but do not clutter the visible maintenance report.
+                    const historicalCorrection = Boolean(old && old < today && date < today);
+                    if (!historicalCorrection) items.push({kind:episode > knownCount ? 'new-episode' : old ? 'changed-episode' : 'dated-episode',
                         tmdbId:group.tmdbId,title,season:Number(number),episode,date,previousDate:old || ''});
                 }
             }
@@ -42,7 +45,8 @@ function outlook(group, record, today = new Date().toISOString().slice(0, 10)) {
     const rows = new Map();
     function add(kind, season, date, episode = 0) {
         if (!Number.isInteger(season) || season < floor || season < 1) return;
-        if (!isUpcomingPremiere(kind === 'season' ? 1 : episode, date, today, kind === 'season')) return;
+        if (kind === 'season' && !isUpcomingPremiere(1, date, today, true)) return;
+        if (kind === 'episode' && (!validDate(date) || date < today)) return;
         rows.set([kind, season, episode].join(':'), {
             kind, tmdbId:group.tmdbId, title, season, episode, date
         });
