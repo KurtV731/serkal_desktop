@@ -8,15 +8,16 @@ android {
     compileSdk 36
 
     defaultConfig {
-        // Stable application identity throughout the 0.0.5 previews.
-        applicationId 'de.serkal.android.preview.v005'
+        // Separate install for the local R4 diagnostic test.
+        applicationId 'de.serkal.android.preview.diagnose'
+        buildConfigField 'boolean', 'DIAGNOSTICS_ONLY', 'true'
         minSdk 24
         targetSdk 36
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        versionCode releaseInfo.androidVersionCode as int
-        versionName previewVersion
+        versionCode 4
+        versionName previewVersion + '-diagnose-r4'
         buildConfigField 'int', 'SERKAL_RELEASE', releaseInfo.number.toString()
-        resValue 'string', 'app_name', previewVersion + ' - SerKal Android'
+        resValue 'string', 'app_name', 'SerKal Diagnose R4'
     }
     sourceSets.main.resources.srcDir rootProject.file('../2 src/common/maintenance-rules')
     buildFeatures { buildConfig true }

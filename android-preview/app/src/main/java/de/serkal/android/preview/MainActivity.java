@@ -1521,6 +1521,10 @@ public class MainActivity extends Activity {
             dark=getPreferences(0).getBoolean("dark",true); setPalette();
             preferLandscape_();
             configureFullscreen_();
+            if (BuildConfig.DIAGNOSTICS_ONLY) {
+                buildDiagnosticsTestScreen_();
+                return;
+            }
             buildScreen();
             boolean interrupted=getPreferences(0).getBoolean("googleAttemptPending",false);
             GoogleHttpFailure.event(this,"APP_START",0,"startup",0);
@@ -1534,6 +1538,26 @@ public class MainActivity extends Activity {
             SessionDiagnostics.event(this, "STARTUP_FAILED");
             showStartupError_(error);
         }
+    }
+
+    private void buildDiagnosticsTestScreen_() {
+        LinearLayout screen = new LinearLayout(this);
+        screen.setOrientation(LinearLayout.VERTICAL);
+        screen.setGravity(android.view.Gravity.CENTER);
+        screen.setPadding(dp(24), dp(24), dp(24), dp(24));
+        screen.setBackgroundColor(BG);
+        Button preview = new Button(this);
+        preview.setText(english ? "View diagnostic report" : "Diagnosebericht ansehen");
+        preview.setOnClickListener(view -> showDiagnosticPreview_());
+        screen.addView(preview);
+        Button close = new Button(this);
+        close.setText(english ? "Exit SerKal" : "SerKal beenden");
+        close.setOnClickListener(view -> {
+            SessionDiagnostics.end(this);
+            finishAndRemoveTask();
+        });
+        screen.addView(close);
+        setContentView(screen);
     }
 
     private boolean startupGooglePending;
