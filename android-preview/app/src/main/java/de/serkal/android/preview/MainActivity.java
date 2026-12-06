@@ -1127,19 +1127,94 @@ public class MainActivity extends Activity {
         statusText.setText(english ? "No maintenance results yet." : "Noch kein Wartungsergebnis vorhanden.");
     }
 
-    private void composeDiagnosticReport_(boolean previous) {
+    private void showDiagnosticPreview_() {
+        final String report;
         try {
-            SessionDiagnostics.compose(this, previous);
-        } catch (Exception error) {
-            android.widget.Toast.makeText(this, english ? "Could not open a diagnostic email." :
-                "Diagnosemail konnte nicht geöffnet werden.", android.widget.Toast.LENGTH_LONG).show();
+            report = SessionDiagnostics.report(this);
+        } catch (java.io.IOException error) {
+            android.widget.Toast.makeText(this, english ? "Diagnostic report unavailable." :
+                "Diagnosebericht nicht verfügbar.", android.widget.Toast.LENGTH_LONG).show();
+            return;
         }
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(16), dp(8), dp(16), dp(8));
+        content.addView(text((english ? "To: " : "An: ") + "support@serkal.de", 12, TEXT));
+        TextView preview = text(report, 11, TEXT);
+        preview.setTextIsSelectable(true);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(preview);
+        content.addView(scroll, new LinearLayout.LayoutParams(-1, dp(115)));
+        EditText comment = new EditText(this);
+        comment.setHint(english ? "What happened? (optional)" : "Was ist passiert? (freiwillig)");
+        comment.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(2000)});
+        comment.setMaxLines(2);
+        content.addView(comment);
+        EditText reply = new EditText(this);
+        reply.setHint(english ? "Email for replies (optional)" : "E-Mail für Rückfragen (freiwillig)");
+        reply.setSingleLine(true);
+        reply.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        reply.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(254)});
+        content.addView(reply);
+        android.widget.CheckBox attachment = new android.widget.CheckBox(this);
+        attachment.setText(english ? "Attach as text file" : "Als Textdatei anhängen");
+        boolean large = SessionDiagnostics.attachByDefault(report);
+        attachment.setChecked(large);
+        attachment.setEnabled(!large);
+        content.addView(attachment);
+        TextView status = text("", 11, TEXT);
+        content.addView(status);
+        ScrollView form = new ScrollView(this);
+        form.addView(content);
+        archiveDialogOpen = true;
+        AlertDialog dialog = dialogBuilder()
+            .setTitle(english ? "Diagnostic report" : "Diagnosebericht").setView(form)
+            .setPositiveButton(english ? "Send report" : "Bericht senden", null)
+            .setNegativeButton(english ? "Later" : "Später", null)
+            .setOnDismissListener(d -> archiveDialogOpen = false).show();
+        dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        Button send = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        Button later = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        send.setOnClickListener(v -> {
+            String address = reply.getText().toString().trim();
+            if (!address.isEmpty() && !android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
+                reply.setError(english ? "Check the email address." : "Bitte die E-Mail-Adresse prüfen.");
+                return;
+            }
+            String note = comment.getText().toString();
+            boolean asFile = attachment.isChecked();
+            send.setEnabled(false);
+            later.setEnabled(false);
+            dialog.setCancelable(false);
+            dialog.setCanceledOnTouchOutside(false);
+            status.setText(english ? "Sending…" : "Übertragung läuft…");
+            network.execute(() -> {
+                boolean accepted = false;
+                try { accepted = SessionDiagnostics.send(getApplicationContext(), report, note, address, asFile); }
+                catch (Exception ignored) {}
+                final boolean sent = accepted;
+                handler.post(() -> {
+                    if (!dialog.isShowing() || isDestroyed()) return;
+                    if (sent) {
+                        dialog.dismiss();
+                        android.widget.Toast.makeText(this, english ? "Report accepted by SerKal support." :
+                            "SerKal-Support hat den Bericht angenommen.", android.widget.Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    status.setText(english ? "Could not send. The report is saved." :
+                        "Senden fehlgeschlagen. Der Bericht bleibt gespeichert.");
+                    send.setEnabled(true);
+                    later.setEnabled(true);
+                    dialog.setCancelable(true);
+                });
+            });
+        });
     }
 
     private void showLog() {
         try{TextView lines=text((archiveCopy==null?"":archiveCopy.readLog())+GoogleHttpFailure.readLog(this),11,TEXT);lines.setTextIsSelectable(true);ScrollView scroll=new ScrollView(this);scroll.addView(lines);
             archiveDialogOpen=true;dialogBuilder().setTitle("SerKal Log").setView(scroll)
-                .setNeutralButton(english ? "Diagnostic email" : "Diagnosemail", (d,w) -> composeDiagnosticReport_(false))
+                .setNeutralButton(english ? "View diagnostic report" : "Diagnosebericht ansehen", (d,w) -> handler.post(this::showDiagnosticPreview_))
                 .setPositiveButton(english?"Close":"Schließen",null).setOnDismissListener(d->archiveDialogOpen=false).show();
         }catch(Exception error){statusText.setText(english?"Log unavailable":"Log nicht verfügbar");}
     }
@@ -1471,14 +1546,14 @@ public class MainActivity extends Activity {
         if (previousSessionInterrupted && !isFinishing() && !isDestroyed()) {
             previousSessionInterrupted = false;
             dialogBuilder().setTitle("SerKal")
-                .setMessage(english ? "The previous SerKal session did not close normally." :
-                    "Der vorige SerKal-Lauf wurde nicht regulär beendet.")
+                .setMessage(english ? "SerKal was interrupted. Would you like to view a diagnostic report for the developer?" :
+                    "SerKal wurde zuletzt unterbrochen. Möchtest du den Diagnosebericht für den Entwickler ansehen?")
                 .setNegativeButton(english ? "Later" : "Später", null)
-                .setPositiveButton(english ? "Diagnostic email" : "Diagnosemail", (d,w) -> composeDiagnosticReport_(true))
+                .setPositiveButton(english ? "View report" : "Bericht ansehen", (d,w) -> handler.post(this::showDiagnosticPreview_))
                 .show();
             return;
         }
-        if (startupGooglePending && !isFinishing() && !isDestroyed()) {
+        if (startupGooglePending && !archiveDialogOpen && !isFinishing() && !isDestroyed()) {
             startupGooglePending = false;
             connectGoogle(false);
         }

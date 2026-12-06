@@ -1,11 +1,6 @@
 package de.serkal.android.preview;
 
-import android.app.Activity;
-import android.content.ClipData;
 import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
-import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -24,7 +19,7 @@ final class SessionDiagnostics {
     static synchronized boolean begin(Context context) {
         if (active) return false;
         File current = current(context);
-        boolean interrupted = current.isFile();
+        boolean interrupted = current.isFile() && !previous(context).isFile();
         try {
             if (interrupted) copy(current, previous(context));
             try (FileOutputStream stream = new FileOutputStream(current)) {
@@ -52,27 +47,62 @@ final class SessionDiagnostics {
         if (active && current(context).delete()) active = false;
     }
 
-    static synchronized void compose(Activity activity, boolean interrupted) throws IOException {
-        File directory = new File(activity.getCacheDir(), "diagnostics");
-        if (!directory.exists() && !directory.mkdirs()) throw new IOException("diagnostics");
-        File report = File.createTempFile("SerKal-Diagnose-", ".txt", directory);
-        copy(interrupted ? previous(activity) : current(activity), report);
-        Uri uri = FileProvider.getUriForFile(activity, BuildConfig.APPLICATION_ID + ".diagnostics", report);
-        Intent mail = new Intent(Intent.ACTION_SEND).setType("text/plain")
-            .putExtra(Intent.EXTRA_EMAIL, new String[]{"kp.vogelsaenger@gmail.com"})
-            .putExtra(Intent.EXTRA_SUBJECT, "SerKal Android – Diagnosebericht")
-            .putExtra(Intent.EXTRA_STREAM, uri)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        mail.setClipData(ClipData.newRawUri("SerKal-Diagnose", uri));
-        activity.startActivity(Intent.createChooser(mail, "SerKal"));
-    }
-
-    private static void copy(File source, File destination) throws IOException {
-        try (FileInputStream input = new FileInputStream(source);
-             FileOutputStream output = new FileOutputStream(destination)) {
+    static synchronized String report(Context context) throws IOException {
+        File pending = previous(context);
+        if (!pending.isFile()) copy(current(context), pending);
+        try (FileInputStream input = new FileInputStream(pending);
+             java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192];
             int count;
             while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+            return output.toString("UTF-8");
+        }
+    }
+
+    static boolean attachByDefault(String report) {
+        return report.trim().split("\n", -1).length > 150
+            || report.getBytes(StandardCharsets.UTF_8).length > 12000;
+    }
+
+    static boolean send(Context context, String report, String comment, String reply, boolean attachment) throws Exception {
+        byte[] body = new org.json.JSONObject().put("platform", "Android").put("report", report)
+            .put("comment", comment).put("reply", reply).put("format", attachment ? "attachment" : "auto")
+            .toString().getBytes(StandardCharsets.UTF_8);
+        java.net.HttpURLConnection connection = (java.net.HttpURLConnection)
+            new java.net.URL("https://serkal.de/serkal-diagnose.php").openConnection();
+        connection.setInstanceFollowRedirects(false);
+        connection.setConnectTimeout(10000);
+        connection.setReadTimeout(15000);
+        connection.setRequestMethod("POST");
+        connection.setRequestProperty("Content-Type", "application/json");
+        connection.setDoOutput(true);
+        connection.setFixedLengthStreamingMode(body.length);
+        try {
+            try (java.io.OutputStream output = connection.getOutputStream()) { output.write(body); }
+            if (connection.getResponseCode() != 202) return false;
+            synchronized (SessionDiagnostics.class) {
+                try { if (report.equals(report(context))) previous(context).delete(); }
+                catch (IOException ignored) {}
+            }
+            return true;
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private static void copy(File source, File destination) throws IOException {
+        android.util.AtomicFile file = new android.util.AtomicFile(destination);
+        try (FileInputStream input = new FileInputStream(source)) {
+            FileOutputStream output = file.startWrite();
+            try {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                file.finishWrite(output);
+            } catch (IOException error) {
+                file.failWrite(output);
+                throw error;
+            }
         }
     }
 }
