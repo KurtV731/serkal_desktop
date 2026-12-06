@@ -37,6 +37,9 @@ final class AndroidArchiveSession {
         this.owner=owner;this.token=token;this.listener=listener;this.factory=factory;
         disk=new AtomicFile(new File(context.getFilesDir(),"session-confirmed-"+ArchiveCodec.hash(owner)+".json"));
         working=new AtomicFile(new File(context.getFilesDir(),"session-working-"+ArchiveCodec.hash(owner)+".json"));
+        pendingCalendar=new AtomicFile(new File(context.getFilesDir(),"session-calendar-pending-"+ArchiveCodec.hash(owner)+".json"));
+        try(InputStream in=pendingCalendar.openRead()){JSONObject flag=read(in);calendarPending=flag.optBoolean("pending");pendingScopes=CalendarScope.read(flag.optJSONArray("scopes"));}catch(FileNotFoundException absent){}
+        logFile=new File(context.getFilesDir(),"serkal-session-log-"+ArchiveCodec.hash(owner)+".jsonl");
         try(InputStream in=working.openRead()){
             JSONObject pending=read(in);
             if(!owner.equals(pending.optString("owner")))throw new Exception("COPY_ACCOUNT_CHANGED");
@@ -44,9 +47,6 @@ final class AndroidArchiveSession {
             recoveredWork=ArchiveCodec.validate(pending.getJSONObject("record"),owner);
         }catch(FileNotFoundException absent){}
         catch(Exception invalid){log("WORKING_CACHE_INVALID",invalid);}
-        pendingCalendar=new AtomicFile(new File(context.getFilesDir(),"session-calendar-pending-"+ArchiveCodec.hash(owner)+".json"));
-        try(InputStream in=pendingCalendar.openRead()){JSONObject flag=read(in);calendarPending=flag.optBoolean("pending");pendingScopes=CalendarScope.read(flag.optJSONArray("scopes"));}catch(FileNotFoundException absent){}
-        logFile=new File(context.getFilesDir(),"serkal-session-log-"+ArchiveCodec.hash(owner)+".jsonl");
         try(InputStream in=disk.openRead()){confirmed=ArchiveCodec.validate(read(in),owner);}catch(FileNotFoundException absent){}
         catch(Exception invalid){log("CACHE_INVALID",invalid);}
         if(confirmed==null){
