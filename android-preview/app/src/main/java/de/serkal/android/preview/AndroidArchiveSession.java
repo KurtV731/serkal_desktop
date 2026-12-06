@@ -54,6 +54,7 @@ final class AndroidArchiveSession {
             File legacy=new File(context.getFilesDir(),"archive-copy-"+ArchiveCodec.hash(owner)+".json");
             if(legacy.exists())try(InputStream in=new FileInputStream(legacy)){JSONObject old=read(in);if(old.has("record"))confirmed=ArchiveCodec.validate(old.getJSONObject("record"),owner);}catch(Exception invalid){log("LEGACY_CACHE_INVALID",invalid);}
         }
+        if(confirmed!=null)serverBaseRevision=confirmed.optString("revision","");
         record=confirmed==null?empty(owner):new JSONObject(confirmed.toString());baseline=digest(record);calendarBaseline=calendarKey(record);calendarProjection=new CalendarScope.Projection(record);
     }
     static String now(){SimpleDateFormat f=new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.ROOT);f.setTimeZone(TimeZone.getTimeZone("UTC"));return f.format(new Date());}
