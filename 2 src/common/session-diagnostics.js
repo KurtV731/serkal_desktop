@@ -23,7 +23,7 @@ function createSessionDiagnostics(directory, version) {
         start() {
             try {
                 fs.mkdirSync(directory, { recursive:true });
-                if (fs.existsSync(current)) {
+                if (fs.existsSync(current) && !fs.existsSync(previous)) {
                     fs.copyFileSync(current, previous);
                     interrupted = true;
                 }
@@ -41,8 +41,12 @@ function createSessionDiagnostics(directory, version) {
             try { fs.unlinkSync(current); } catch (_) {}
             active = false;
         },
-        report(usePrevious) {
-            return fs.readFileSync(usePrevious ? previous : current, "utf8");
+        report() {
+            if (!fs.existsSync(previous)) fs.copyFileSync(current, previous, fs.constants.COPYFILE_EXCL);
+            return fs.readFileSync(previous, "utf8");
+        },
+        clearReport(report) {
+            if (fs.existsSync(previous) && fs.readFileSync(previous, "utf8") === report) fs.unlinkSync(previous);
         }
     };
 }

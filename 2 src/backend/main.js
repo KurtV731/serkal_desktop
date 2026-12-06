@@ -25,20 +25,33 @@ let activeLanguage_ = "de";
 let sessionDiagnostics_;
 let rendererInterrupted_ = false;
 const diagnosticTags_ = new Set(["SYSTEM", "SYNC", "KAL", "TMDB", "WARTUNG", "EXIT", "PIPELINE"]);
-async function openDiagnosticMail_(previous) {
-    const en = activeLanguage_ === "en";
-    const report = sessionDiagnostics_.report(previous);
-    const result = await dialog.showSaveDialog({
-        title: en ? "Save SerKal diagnostic report" : "SerKal-Diagnosebericht speichern",
-        defaultPath: "SerKal-Diagnose.txt", filters:[{name:"Text", extensions:["txt"]}]
-    });
-    if (result.canceled) return { ok:false, canceled:true };
-    fs.writeFileSync(result.filePath, report, "utf8");
-    const subject = encodeURIComponent("SerKal Desktop – Diagnosebericht");
-    const body = encodeURIComponent((en ? "Please attach the saved diagnostic report:" :
-        "Bitte den gespeicherten Diagnosebericht anhängen:") + "\n" + result.filePath);
-    await shell.openExternal("mailto:kp.vogelsaenger@gmail.com?subject=" + subject + "&body=" + body);
-    return { ok:true };
+let diagnosticPrompt_ = false;
+let diagnosticSending_ = false;
+function diagnosticPreview_() {
+    const report = sessionDiagnostics_.report();
+    const fingerprint = require("node:crypto").createHash("sha256").update(report).digest("hex");
+    return {report, fingerprint};
+}
+async function sendDiagnosticReport_(options) {
+    if (diagnosticSending_) return {ok:false};
+    diagnosticSending_ = true;
+    try {
+        const { report, fingerprint } = diagnosticPreview_();
+        if (options.fingerprint !== fingerprint) return {ok:false};
+        const response = await fetch("https://serkal.de/serkal-diagnose.php", {
+            method:"POST", redirect:"error", signal:AbortSignal.timeout(25000),
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({platform:"Desktop", report, format:options.format,
+                comment:options.comment, reply:options.reply})
+        });
+        if (response.status !== 202 || (await response.json()).ok !== true) return {ok:false};
+        try { sessionDiagnostics_.clearReport(report); } catch (_) {}
+        return {ok:true};
+    } catch (_) {
+        return {ok:false};
+    } finally {
+        diagnosticSending_ = false;
+    }
 }
 function bt_(key, values, language) {
     return backendI18n.text(language || activeLanguage_, key, values);
@@ -4011,7 +4024,13 @@ function installIpc_() {
     ipcMain.handle("serkal:log:write", (_event, level, tag, text, object) => logWrite_(level, tag, text, object));
     ipcMain.handle("serkal:log:read", (_event, maxLines, day) => logRead_(maxLines, day));
     ipcMain.handle("serkal:log:saveText", (_event, day, text) => logSaveText_(day, text));
-    ipcMain.handle("serkal:log:diagnose", () => openDiagnosticMail_(false));
+    ipcMain.handle("serkal:diagnose:prompt", () => {
+        const show = diagnosticPrompt_;
+        diagnosticPrompt_ = false;
+        return show;
+    });
+    ipcMain.handle("serkal:diagnose:preview", () => diagnosticPreview_());
+    ipcMain.handle("serkal:diagnose:send", (_event, options) => sendDiagnosticReport_(options || {}));
     ipcMain.handle("serkal:log:clear", (_event, day) => logClear_(day));
     archiveWriteHandler_("serkal:calendar:insertSeason", async (_event, payload) => {
         logWrite_("TRACE", "PIPELINE", bt_("IPC_CALENDAR_RECEIVED"), {
@@ -4495,22 +4514,11 @@ if (!serkalHasSingleInstanceLock_) {
         }
         sessionDiagnostics_ = require("../common/session-diagnostics")
             .createSessionDiagnostics(app.getPath("userData"), app.getVersion());
-        const interrupted = sessionDiagnostics_.start();
+        diagnosticPrompt_ = sessionDiagnostics_.start();
         restorePilotAccess_();
         maintainSerkalProtocol_();
         installIpc_();
         erstelleHauptfenster();
-        if (interrupted) {
-            const en = activeLanguage_ === "en";
-            dialog.showMessageBox({
-                type:"warning", title:"SerKal",
-                message: en ? "The previous SerKal session did not close normally." :
-                    "Der vorige SerKal-Lauf wurde nicht regulär beendet.",
-                buttons: en ? ["Later", "Prepare diagnostic email"] : ["Später", "Diagnosemail vorbereiten"],
-                defaultId:0, cancelId:0
-            }).then(({response}) => response === 1 && openDiagnosticMail_(true))
-                .catch(() => {});
-        }
         if(copyLocalMode_)setTimeout(()=>copyManager_().sync(),100);
         else {
             setTimeout(archiveRequestsPoll_,5000);

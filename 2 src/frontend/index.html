@@ -3917,7 +3917,7 @@ const I18N = {
     PRESS_LOADING: "Serienjunkies wird geprüft: {done} von {total} Listen",
     PRESS_RESULT: "{matched} Serien gefunden. {saved} Archiveinträge aktualisiert.",
     PRESS_FAILED: "{failed} von {checked} Listen konnten nicht gelesen werden. Die bisherigen Vermerke bleiben erhalten.",
-    LOG_DIAGNOSTIC_EMAIL: 'Diagnosemail vorbereiten',
+    LOG_DIAGNOSTIC_EMAIL: 'Diagnosebericht ansehen',
     PRESS_SAVE_FIRST: "Bitte zuerst die offenen Archivänderungen speichern.",
     PRESS_EDIT: "Fortsetzungsvermerk bearbeiten",
     MAINT_PRESS_APPLY: "Übernehmen",
@@ -4169,7 +4169,7 @@ const I18N = {
     PRESS_LOADING: "Checking Serienjunkies: {done} of {total} lists",
     PRESS_RESULT: "Found {matched} series. Updated {saved} archive entries.",
     PRESS_FAILED: "Could not read {failed} of {checked} lists. Existing reports were kept.",
-    LOG_DIAGNOSTIC_EMAIL: 'Prepare diagnostic email',
+    LOG_DIAGNOSTIC_EMAIL: 'View diagnostic report',
     PRESS_SAVE_FIRST: "Please save pending archive changes first.",
     PRESS_EDIT: "Edit renewal or cancellation",
     MAINT_PRESS_APPLY: "Apply",
@@ -9626,7 +9626,92 @@ var skFanalCloseBtn_ = document.getElementById('skFanalCloseBtn');
 if (skFanalCloseBtn_) skFanalCloseBtn_.addEventListener('click', function(){ closeFanalAnalyseOverlay_(); });
 if (btnLogDock) btnLogDock.addEventListener('click', function(){ try { uiLogAction_(t('LOG_OPENED'), {}); } catch (_eAction) {} openLogFromDock_(); });
 initLogPanelResize_();
-btnLogDiagnose?.addEventListener('click', () => window.serkal.log.diagnose().catch(() => uiStatus(t('SAVE_FAILED'), {kind:'error'})));
+async function showDiagnosticPreview_() {
+  const en = getLang_() === 'en';
+  try {
+    const {report, fingerprint} = await window.serkal.diagnostics.preview();
+    const dialog = document.createElement('dialog');
+    dialog.className = 'maintenanceReport';
+    const title = document.createElement('h2');
+    title.textContent = en ? 'Diagnostic report' : 'Diagnosebericht';
+    const recipient = document.createElement('p');
+    recipient.textContent = en ? 'To: support@serkal.de' : 'An: support@serkal.de';
+    const contents = document.createElement('textarea');
+    contents.readOnly = true;
+    contents.rows = 10;
+    contents.value = report;
+    contents.setAttribute('aria-label', title.textContent);
+    const form = document.createElement('form');
+    const comment = document.createElement('textarea');
+    comment.placeholder = en ? 'What happened? (optional)' : 'Was ist passiert? (freiwillig)';
+    comment.setAttribute('aria-label', comment.placeholder);
+    comment.maxLength = 2000;
+    const reply = document.createElement('input');
+    reply.type = 'email';
+    reply.maxLength = 254;
+    reply.placeholder = en ? 'Email for replies (optional)' : 'E-Mail für Rückfragen (freiwillig)';
+    reply.setAttribute('aria-label', reply.placeholder);
+    const attachmentLabel = document.createElement('label');
+    const attachment = document.createElement('input');
+    attachment.type = 'checkbox';
+    const large = report.trimEnd().split('\n').length > 150 || new TextEncoder().encode(report).length > 12000;
+    attachment.checked = large;
+    attachment.disabled = large;
+    attachmentLabel.append(attachment, en ? ' Attach as text file' : ' Als Textdatei anhängen');
+    const status = document.createElement('p');
+    status.setAttribute('role','status');
+    const later = document.createElement('button');
+    later.type = 'button';
+    later.textContent = en ? 'Later' : 'Später';
+    later.onclick = () => dialog.close();
+    const send = document.createElement('button');
+    send.type = 'submit';
+    send.textContent = en ? 'Send report' : 'Bericht senden';
+    form.append(comment, reply, attachmentLabel, status, later, send);
+    let sending = false;
+    dialog.addEventListener('cancel', event => { if (sending) event.preventDefault(); });
+    form.onsubmit = async event => {
+      event.preventDefault();
+      sending = send.disabled = later.disabled = true;
+      status.textContent = en ? 'Sending…' : 'Übertragung läuft…';
+      try {
+        const result = await window.serkal.diagnostics.send({
+          format:attachment.checked ? 'attachment' : 'auto',
+          comment:comment.value, reply:reply.value.trim(), fingerprint
+        });
+        if (!result.ok) throw Error();
+        dialog.close();
+        uiStatus(en ? 'Report accepted by SerKal support.' : 'SerKal-Support hat den Bericht angenommen.', {kind:'info'});
+      } catch (_) {
+        status.textContent = en ? 'Could not send. The report is saved.' : 'Senden fehlgeschlagen. Der Bericht bleibt gespeichert.';
+      } finally { sending = send.disabled = later.disabled = false; }
+    };
+    dialog.append(title, recipient, contents, form);
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  } catch (_) { uiStatus(t('SAVE_FAILED'), {kind:'error'}); }
+}
+
+btnLogDiagnose?.addEventListener('click', showDiagnosticPreview_);
+window.serkal?.diagnostics?.prompt().then(show => {
+  if (!show) return;
+  const en = getLang_() === 'en';
+  const notice = document.createElement('dialog');
+  const message = document.createElement('p');
+  message.textContent = en ? 'SerKal was interrupted. Would you like to view a diagnostic report for the developer?' :
+    'SerKal wurde zuletzt unterbrochen. Möchtest du den Diagnosebericht für den Entwickler ansehen?';
+  const later = document.createElement('button');
+  later.textContent = en ? 'Later' : 'Später';
+  later.onclick = () => notice.close();
+  const view = document.createElement('button');
+  view.textContent = t('LOG_DIAGNOSTIC_EMAIL');
+  view.onclick = () => { notice.close(); showDiagnosticPreview_(); };
+  notice.append(message,later,view);
+  notice.onclose = () => notice.remove();
+  document.body.append(notice);
+  notice.showModal();
+}).catch(() => {});
 if (btnLogRefresh) btnLogRefresh.addEventListener('click', function(){ try { uiLogAction_(t('LOG_RELOADED'), {}); } catch (_eAction) {} loadLogPanel_(false); });
 if (btnLogHelp) btnLogHelp.addEventListener('click', function(){ try { uiLogAction_(t('LOG_HELP_OPENED'), {}); } catch (_eAction) {} showLogHelp_(); });
 if (btnLogClose) btnLogClose.addEventListener('click', function(){ closeLogPanel_(); });
