@@ -48,7 +48,7 @@ public class ArchiveSessionTest {
         denied=false;AndroidArchiveSession second=make();try{load(second);assertTrue(second.hasChanges());assertTrue(second.snapshot().getJSONArray("entries").length()>0);finish(second);assertEquals(1,writes);assertFalse(second.hasChanges());}finally{second.close();}}
     @Test public void changedGoogleRevisionKeepsRecoveredWorkAndBlocksOverwrite()throws Exception{
         AndroidArchiveSession first=make();load(first);first.edit("insert",entry());first.close();
-        cloud=AndroidArchiveSession.empty("123").put("revision","changed-on-another-device");
+        cloud=AndroidArchiveSession.empty("123").put("revision","11111111-2222-4333-8444-555555555555");
         AndroidArchiveSession second=make();try{
             load(second);
             assertEquals("conflict preserves local entry; status="+second.status()+" message="+second.message(),1,second.snapshot().getJSONArray("entries").length());
