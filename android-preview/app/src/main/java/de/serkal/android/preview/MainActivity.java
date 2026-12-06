@@ -97,6 +97,17 @@ public class MainActivity extends Activity {
         } else setupDialog.setMessage(message);
         Button support = setupDialog.getButton(AlertDialog.BUTTON_NEUTRAL);
         boolean showDiagnostics = !setupIssue.isEmpty() && !checking;
+        Button back = setupDialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        back.setText(showDiagnostics ? (english ? "Later" : "Später") : (english ? "Exit" : "Beenden"));
+        back.setOnClickListener(v -> {
+            if (showDiagnostics) {
+                setupActive = false;
+                setupDialog.dismiss();
+            } else {
+                setupDialog.dismiss();
+                exitSerKal();
+            }
+        });
         support.setText(showDiagnostics ? "Log" : (english ? "Help" : "Hilfe"));
         support.setOnClickListener(v -> {
             if (showDiagnostics) showLog(); else openIntroduction();
