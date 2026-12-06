@@ -27,8 +27,13 @@ public class ArchiveSessionTest {
         AndroidArchiveSession a=make(),b=null;try{load(a);a.edit("insert",entry());assertEquals(0,writes);assertEquals(1,reads);a.schedule(0);Thread.sleep(30);assertEquals(1,reads);
             finish(a);assertEquals(1,writes);b=make();load(b);assertEquals(a.snapshot().getJSONArray("entries").length(),b.snapshot().getJSONArray("entries").length());
         }finally{a.close();if(b!=null)b.close();}}
-    @Test public void crashDoesNotRestoreUnpublishedEdits()throws Exception{
-        AndroidArchiveSession a=make();load(a);a.edit("insert",entry());a.close();AndroidArchiveSession b=make();try{load(b);assertEquals(0,b.snapshot().getJSONArray("entries").length());assertEquals(0,writes);}finally{b.close();}}
+    @Test public void crashRestoresUnpublishedEditsAndTransfersOnExit()throws Exception{
+        AndroidArchiveSession first=make();load(first);first.edit("insert",entry());assertEquals(0,writes);first.close();
+        AndroidArchiveSession second=make();try{load(second);assertEquals(1,second.snapshot().getJSONArray("entries").length());assertTrue(second.hasChanges());finish(second);assertEquals(1,writes);assertEquals(1,ArchiveCodec.entries(cloud).length());}finally{second.close();}}
+    @Test public void networkFailureKeepsLocalChangesForNextStart()throws Exception{
+        cloud=new ArchiveCopyTest().record();AndroidArchiveSession first=make();load(first);denied=true;
+        first.edit("notes",new JSONObject().put("tmdbId",42).put("seasonLabel","S01").put("note","OffsetDE: +1D"));finish(first);assertTrue(first.needsExitWarning());first.close();
+        denied=false;AndroidArchiveSession second=make();try{load(second);assertTrue(second.hasChanges());assertTrue(second.snapshot().getJSONArray("entries").length()>0);finish(second);assertEquals(1,writes);assertFalse(second.hasChanges());}finally{second.close();}}
     @Test public void google403DoesNotBlockLocalEditsAndKeepsCompleteLog()throws Exception{
         denied=true;AndroidArchiveSession s=make();try{load(s);assertTrue(s.writable());s.edit("insert",entry());finish(s);assertTrue(s.writable());assertTrue(s.needsExitWarning());assertTrue(s.readLog().contains("SERVICE_DISABLED"));assertTrue(s.readLog().contains("Full save error"));assertFalse(s.readLog().contains("Bearer token"));}finally{s.close();}}
     @Test public void calendarFailureDoesNotPreventArchiveSave()throws Exception{
