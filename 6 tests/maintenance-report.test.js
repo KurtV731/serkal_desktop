@@ -8,10 +8,14 @@ assert.equal(report.some(r=>r.kind==='changed-episode' && r.episode===1),false);
 assert.ok(report.some(r=>r.kind==='new-episode' && r.episode===2));
 assert.equal(groups[0].entries.length,1);
 const historicalYellowstone=[{tmdbId:44,entries:[{title:'Yellowstone',seasonLabel:'S05',datesOriginal:['2023-12-31']}]}];
-const historicalDates=new Map([['44',{ok:true,tv:{name:'Yellowstone'},seasons:{'5':{ok:true,data:{episodes:[{episode_number:1,air_date:'2024-01-02'}]}}}]]);
+const historicalDates=new Map([
+    ['44',{ok:true,tv:{name:'Yellowstone'},seasons:{'5':{ok:true,data:{episodes:[{episode_number:1,air_date:'2024-01-02'}]}}}}]
+]);
 assert.equal(build(historicalYellowstone,historicalDates,'2026-12-06').some(row=>row.kind==='changed-episode'),false);
 const futureCorrection=[{tmdbId:45,entries:[{title:'Future',seasonLabel:'S01',datesOriginal:['2026-12-10']}]}];
-const futureDates=new Map([['45',{ok:true,tv:{name:'Future'},seasons:{'1':{ok:true,data:{episodes:[{episode_number:1,air_date:'2026-12-11'}]}}}]]);
+const futureDates=new Map([
+    ['45',{ok:true,tv:{name:'Future'},seasons:{'1':{ok:true,data:{episodes:[{episode_number:1,air_date:'2026-12-11'}]}}}}]
+]);
 assert.ok(build(futureCorrection,futureDates,'2026-12-06').some(row=>row.kind==='changed-episode' && row.previousDate==='2026-12-10'));
 const later=[{tmdbId:2,entries:[{title:'Later start',seasonLabel:'S07',datesOriginal:['2026-11-01']},{title:'Later start',seasonLabel:'S09',datesOriginal:['2026-12-01']}]}];
 const seasons={};for(let n=1;n<=10;n++)seasons[n]={ok:true,data:{episodes:[{episode_number:1,air_date:n===7?'2026-11-01':n===9?'2026-12-01':'2026-10-01'}]}};
