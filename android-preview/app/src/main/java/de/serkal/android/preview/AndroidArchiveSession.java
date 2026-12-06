@@ -23,7 +23,11 @@ final class AndroidArchiveSession {
     private Listener listener;
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final AtomicFile disk;
+    private final AtomicFile working;
     private final AtomicFile pendingCalendar;
+    private JSONObject recoveredWork;
+    private String recoveredBaseRevision="";
+    private boolean recoveryConflict;
     private final File logFile;
     private final Context diagnosticContext;
     private final Factory factory;
@@ -32,22 +36,48 @@ final class AndroidArchiveSession {
         diagnosticContext=context.getApplicationContext();
         this.owner=owner;this.token=token;this.listener=listener;this.factory=factory;
         disk=new AtomicFile(new File(context.getFilesDir(),"session-confirmed-"+ArchiveCodec.hash(owner)+".json"));
+        working=new AtomicFile(new File(context.getFilesDir(),"session-working-"+ArchiveCodec.hash(owner)+".json"));
+        try(InputStream in=working.openRead()){
+            JSONObject pending=read(in);
+            if(!owner.equals(pending.optString("owner")))throw new Exception("COPY_ACCOUNT_CHANGED");
+            recoveredBaseRevision=pending.optString("baseRevision","");
+            recoveredWork=ArchiveCodec.validate(pending.getJSONObject("record"),owner);
+        }catch(FileNotFoundException absent){}
+        catch(Exception invalid){log("WORKING_CACHE_INVALID",invalid);}
         pendingCalendar=new AtomicFile(new File(context.getFilesDir(),"session-calendar-pending-"+ArchiveCodec.hash(owner)+".json"));
         try(InputStream in=pendingCalendar.openRead()){JSONObject flag=read(in);calendarPending=flag.optBoolean("pending");pendingScopes=CalendarScope.read(flag.optJSONArray("scopes"));}catch(FileNotFoundException absent){}
         logFile=new File(context.getFilesDir(),"serkal-session-log-"+ArchiveCodec.hash(owner)+".jsonl");
         try(InputStream in=disk.openRead()){confirmed=ArchiveCodec.validate(read(in),owner);}catch(FileNotFoundException absent){}
         catch(Exception invalid){log("CACHE_INVALID",invalid);}
-        // A previous unsaved working record is never restored.
         if(confirmed==null){
             File legacy=new File(context.getFilesDir(),"archive-copy-"+ArchiveCodec.hash(owner)+".json");
             if(legacy.exists())try(InputStream in=new FileInputStream(legacy)){JSONObject old=read(in);if(old.has("record"))confirmed=ArchiveCodec.validate(old.getJSONObject("record"),owner);}catch(Exception invalid){log("LEGACY_CACHE_INVALID",invalid);}
         }
-        record=empty(owner);baseline=digest(record);calendarBaseline=calendarKey(record);calendarProjection=new CalendarScope.Projection(record);
+        record=confirmed==null?empty(owner):new JSONObject(confirmed.toString());baseline=digest(record);calendarBaseline=calendarKey(record);calendarProjection=new CalendarScope.Projection(record);
     }
     static String now(){SimpleDateFormat f=new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.ROOT);f.setTimeZone(TimeZone.getTimeZone("UTC"));return f.format(new Date());}
     static JSONObject empty(String owner) throws Exception{return new JSONObject().put("schema",2).put("releaseNumber",ArchiveCodec.RELEASE).put("owner",owner).put("revision",UUID.randomUUID().toString()).put("parent","").put("generatedAt",now()).put("files",new JSONArray()).put("calendar",new JSONObject().put("mode","google").put("id",""));}
     private static JSONObject read(InputStream in) throws Exception {ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>ArchiveCodec.LIMIT)throw new Exception("COPY_TOO_LARGE");}return new JSONObject(out.toString("UTF-8"));}
-    private void saveConfirmed() throws Exception {FileOutputStream out=null;try{out=disk.startWrite();out.write(record.toString().getBytes(StandardCharsets.UTF_8));disk.finishWrite(out);confirmed=new JSONObject(record.toString());}catch(Exception e){if(out!=null)disk.failWrite(out);throw e;}}
+    private void saveConfirmed() throws Exception {saveConfirmed(record);}
+    private void saveConfirmed(JSONObject value) throws Exception {FileOutputStream out=null;try{out=disk.startWrite();out.write(value.toString().getBytes(StandardCharsets.UTF_8));disk.finishWrite(out);confirmed=new JSONObject(value.toString());}catch(Exception e){if(out!=null)disk.failWrite(out);throw e;}}
+    private void saveWorking(JSONObject value) throws Exception {
+        FileOutputStream out=null;
+        try{
+            JSONObject pending=new JSONObject().put("owner",owner).put("baseRevision",confirmed==null?"":confirmed.optString("revision","")).put("record",value);
+            out=working.startWrite();out.write(pending.toString().getBytes(StandardCharsets.UTF_8));working.finishWrite(out);
+            recoveredWork=new JSONObject(value.toString());recoveredBaseRevision=confirmed==null?"":confirmed.optString("revision","");recoveryConflict=false;
+        }catch(Exception failure){if(out!=null)working.failWrite(out);throw failure;}
+    }
+    private void clearWorking(){working.delete();recoveredWork=null;recoveredBaseRevision="";recoveryConflict=false;}
+    private void restoreWorking(JSONObject base,String baseRevision) throws Exception {
+        recoveryConflict=false;
+        if(recoveredWork==null){record=new JSONObject(base.toString());return;}
+        if(!recoveredBaseRevision.equals(baseRevision)){
+            if(digest(recoveredWork).equals(digest(base))){clearWorking();record=new JSONObject(base.toString());return;}
+            recoveryConflict=true;record=new JSONObject(recoveredWork.toString());return;
+        }
+        record=new JSONObject(recoveredWork.toString());
+    }
     private synchronized void markCalendarPending(boolean value)throws Exception{markCalendarPending(value,pendingScopes);}
     private synchronized void markCalendarPending(boolean value,Set<String> scopes)throws Exception{
         calendarPending=value;pendingScopes=value?scopes:new TreeSet<>();
@@ -100,9 +130,9 @@ final class AndroidArchiveSession {
     synchronized String message(){return message;}
     synchronized String calendarId(){return record.optJSONObject("calendar")==null?"":record.optJSONObject("calendar").optString("id");}
     synchronized JSONObject snapshot() throws Exception {return new JSONObject().put("owner",owner).put("epoch",epoch).put("generatedAt",record.getString("generatedAt")).put("entries",ArchiveCodec.entries(record));}
-    synchronized void edit(String action,JSONObject payload) throws Exception {if(!writable())throw new Exception("SESSION_BUSY");record=ArchiveCodec.edit(record,action,payload);dirty=hasChanges();epoch++;status=dirty?"pending":"saved";changed();}
-    synchronized void maintenance(long expected,JSONArray patches) throws Exception {if(!writable())throw new Exception("SESSION_BUSY");if(expected!=epoch)throw new Exception("COPY_LOCAL_CHANGED");record=ArchiveCodec.maintenance(record,patches);dirty=hasChanges();epoch++;status=dirty?"pending":"saved";changed();}
-    synchronized boolean useOfflineCache(){if(confirmed!=null)try{record=new JSONObject(confirmed.toString());}catch(Exception ignored){}try{baseline=digest(record);calendarBaseline=calendarKey(record);calendarProjection=new CalendarScope.Projection(record);}catch(Exception ignored){}loaded=true;status="offline";error="COPY_CONNECT";message="Google unavailable; working locally with the last confirmed archive.";return true;}
+    synchronized void edit(String action,JSONObject payload) throws Exception {if(!writable())throw new Exception("SESSION_BUSY");JSONObject next=ArchiveCodec.edit(record,action,payload);saveWorking(next);record=next;dirty=hasChanges();epoch++;status=dirty?"pending":"saved";changed();}
+    synchronized void maintenance(long expected,JSONArray patches) throws Exception {if(!writable())throw new Exception("SESSION_BUSY");if(expected!=epoch)throw new Exception("COPY_LOCAL_CHANGED");JSONObject next=ArchiveCodec.maintenance(record,patches);saveWorking(next);record=next;dirty=hasChanges();epoch++;status=dirty?"pending":"saved";changed();}
+    synchronized boolean useOfflineCache(){try{JSONObject base=confirmed==null?empty(owner):new JSONObject(confirmed.toString());baseline=digest(base);calendarBaseline=calendarKey(base);calendarProjection=new CalendarScope.Projection(base);restoreWorking(base,confirmed==null?"":confirmed.optString("revision",""));loaded=true;dirty=hasChanges();if(recoveryConflict){error="COPY_CONFLICT";status="error";message="A newer Google archive exists. Your pending local changes are kept on this device and were not uploaded.";}else{error="COPY_CONNECT";status="offline";message="Google unavailable; working locally with the last confirmed archive.";}return true;}catch(Exception failure){return false;}}
     synchronized boolean canMakeAuthoritative(){return false;}
     void makeAuthoritative(){} // Old menu callback is retained but hidden.
     synchronized void updateToken(String value){token=value;}
@@ -111,11 +141,27 @@ final class AndroidArchiveSession {
     private void load(){
         try {if(token==null||token.isEmpty())throw new Exception("COPY_CONNECT");SessionArchiveClient client=client();if(!owner.equals(client.owner()))throw new Exception("COPY_ACCOUNT_CHANGED");
             JSONObject value=client.loadSession(owner);
-            synchronized(this){if(closed)return;record=value==null?empty(owner):value;forceSave=client.imported;dirty=forceSave;baseline=digest(record);calendarBaseline=calendarKey(record);calendarProjection=new CalendarScope.Projection(record);epoch++;loaded=true;error="";message="";status=dirty?"pending":"saved";saveConfirmed();log("SESSION_LOADED",null);}
-        }catch(Exception failure){synchronized(this){if(closed)return;if(confirmed!=null)try{record=new JSONObject(confirmed.toString());}catch(Exception ignored){}try{baseline=digest(record);calendarBaseline=calendarKey(record);calendarProjection=new CalendarScope.Projection(record);}catch(Exception ignored){}loaded=true;error=GoogleHttpFailure.code(failure);message=String.valueOf(failure.getMessage());status="error";started=false;log("SESSION_LOAD_FAILED",failure);}}
+            synchronized(this){
+                if(closed)return;
+                JSONObject remote=value==null?empty(owner).put("revision",""):value;
+                saveConfirmed(remote);
+                baseline=digest(remote);calendarBaseline=calendarKey(remote);calendarProjection=new CalendarScope.Projection(remote);
+                restoreWorking(remote,value==null?"":value.optString("revision",""));
+                forceSave=client.imported;loaded=true;dirty=forceSave||hasChanges();epoch++;
+                if(recoveryConflict){error="COPY_CONFLICT";message="A newer Google archive exists. Your pending local changes are kept on this device and were not uploaded.";status="error";}
+                else{error="";message=dirty?"Recovered local changes are ready to transfer when you exit SerKal.":"";status=dirty?"pending":"saved";}
+                log(recoveredWork==null?"SESSION_LOADED":"WORKING_SESSION_RESTORED",null);
+            }
+        }catch(Exception failure){synchronized(this){
+            if(closed)return;
+            try{JSONObject base=confirmed==null?empty(owner):new JSONObject(confirmed.toString());baseline=digest(base);calendarBaseline=calendarKey(base);calendarProjection=new CalendarScope.Projection(base);restoreWorking(base,confirmed==null?"":confirmed.optString("revision",""));}catch(Exception ignored){}
+            loaded=true;dirty=hasChanges();error=recoveryConflict?"COPY_CONFLICT":GoogleHttpFailure.code(failure);
+            message=recoveryConflict?"A newer Google archive exists. Your pending local changes are kept on this device and were not uploaded.":String.valueOf(failure.getMessage());
+            status="error";started=false;log("SESSION_LOAD_FAILED",failure);
+        }}
         finally{synchronized(this){busy=false;}changed();}
     }
-    void finish(Runnable complete){synchronized(this){if(closed)return;if(!requiresFinish()){time("close-unchanged",System.nanoTime(),true);if(complete!=null)complete.run();return;}if(busy){message="An archive operation is still running.";error="SESSION_BUSY";if(complete!=null)complete.run();return;}busy=true;status="syncing";closeStart=System.nanoTime();phase="archive-connect";phaseStart=closeStart;}changed();
+    void finish(Runnable complete){synchronized(this){if(closed)return;if(recoveryConflict){error="COPY_CONFLICT";status="error";message="A newer Google archive exists. Your pending local changes are kept on this device and were not uploaded.";changed();if(complete!=null)complete.run();return;}if(!requiresFinish()){time("close-unchanged",System.nanoTime(),true);if(complete!=null)complete.run();return;}if(busy){message="An archive operation is still running.";error="SESSION_BUSY";if(complete!=null)complete.run();return;}busy=true;status="syncing";closeStart=System.nanoTime();phase="archive-connect";phaseStart=closeStart;}changed();
         worker.execute(()->{Exception calendarFailure=null;try{
             final JSONObject outgoing;final boolean write;
             synchronized(this){write=hasChanges();outgoing=new JSONObject(record.toString()).put("releaseNumber",ArchiveCodec.RELEASE).put("revision",UUID.randomUUID().toString()).put("parent","").put("generatedAt",now());}
@@ -133,7 +179,7 @@ final class AndroidArchiveSession {
             client.calendarScopes=scopes;client.remainingScopes=remaining->{synchronized(this){markCalendarPending(!remaining.isEmpty(),remaining);calendarProjection=projected;}detail("CALENDAR_REMAINING",new JSONObject().put("scopes",remaining.size()));};
             if(write||!before.equals(outgoing.getJSONObject("calendar").toString())){runPhase("archive-upload",()->client.saveSession(outgoing));}
             if(calendarChanged&&calendarFailure==null)try{client.deadline=System.currentTimeMillis()+300000;runPhase("calendar-read",()->client.updateCalendar(outgoing));calendarBaseline=calendarKey(outgoing);calendarProjection=projected;}catch(Exception failure){calendarFailure=failure;log("CALENDAR_SAVE_FAILED",failure);}
-            synchronized(this){record=outgoing;dirty=false;forceSave=false;baseline=digest(record);markCalendarPending(calendarFailure!=null);saveConfirmed();error=calendarFailure==null?"":GoogleHttpFailure.code(calendarFailure);message=calendarFailure==null?"":"Archive saved to Google. Only the Calendar update is incomplete. It will be retried the next time you exit normally.\n"+calendarFailure.getMessage();status=calendarFailure==null?"saved":"calendar-warning";log("SESSION_FINISHED",null);}
+            synchronized(this){record=outgoing;dirty=false;forceSave=false;baseline=digest(record);markCalendarPending(calendarFailure!=null);saveConfirmed();error=calendarFailure==null?"":GoogleHttpFailure.code(calendarFailure);message=calendarFailure==null?"":"Archive saved to Google. Only the Calendar update is incomplete. It will be retried the next time you exit normally.\n"+calendarFailure.getMessage();status=calendarFailure==null?"saved":"calendar-warning";clearWorking();log("SESSION_FINISHED",null);}
         }catch(Exception failure){synchronized(this){error=GoogleHttpFailure.code(failure);message=String.valueOf(failure.getMessage());status="error";log("SESSION_SAVE_FAILED",failure);}}
         finally{synchronized(this){busy=false;}changed();if(complete!=null)complete.run();}});
     }
