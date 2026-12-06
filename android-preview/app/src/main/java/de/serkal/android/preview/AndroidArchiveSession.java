@@ -72,8 +72,8 @@ final class AndroidArchiveSession {
     private void restoreWorking(JSONObject base,String baseRevision) throws Exception {
         recoveryConflict=false;
         if(recoveredWork==null){record=new JSONObject(base.toString());return;}
+        if(digest(recoveredWork).equals(digest(base))){clearWorking();record=new JSONObject(base.toString());return;}
         if(!recoveredBaseRevision.equals(baseRevision)){
-            if(digest(recoveredWork).equals(digest(base))){clearWorking();record=new JSONObject(base.toString());return;}
             recoveryConflict=true;record=new JSONObject(recoveredWork.toString());return;
         }
         record=new JSONObject(recoveredWork.toString());
@@ -92,7 +92,7 @@ final class AndroidArchiveSession {
     synchronized void recordFailure(Exception failure){log("GOOGLE_CONNECTION_FAILED",failure);}
     synchronized String readLog() throws Exception {if(!logFile.exists())return "";try(InputStream in=new FileInputStream(logFile);ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);return out.toString("UTF-8");}}
     private synchronized void changed(){if(listener!=null&&!closed)listener.changed();}
-    synchronized boolean writable(){return loaded&&!busy&&!closed;}
+    synchronized boolean writable(){return loaded&&!busy&&!closed&&!recoveryConflict;}
     static String digest(JSONObject value)throws Exception{
         TreeMap<String,String> files=new TreeMap<>();JSONArray list=value.getJSONArray("files");for(int i=0;i<list.length();i++){JSONObject f=list.getJSONObject(i);files.put(f.getString("name"),f.getString("sha256"));}
         JSONObject c=value.getJSONObject("calendar");return ArchiveCodec.hash(files.toString()+"|"+c.optString("mode")+"|"+c.optString("id"));
