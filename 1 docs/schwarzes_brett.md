@@ -141,7 +141,7 @@ Diese Tabelle gibt den **belegten Übergabestand**, keine neu durchgeführte Liv
 | SerKal Android nächster Kandidat | 1.2.7 / Code51 Tastaturkorrektur; am19.11. signiert/eingereicht. Play-Support-KI meldet am20.11. „Fully rolled out“ im geschlossenen Alpha-Test und NO_CHANGES. | Verfügbarkeit und Claudias reale Abnahme bestätigen; kein erneuter Bau/Signiervorgang nötig, siehe P1a. |
 | Gemeinsame SerKal-Daten | Archivstand 38 unverändert. | Produktversionsgleichheit nicht mit Datenformatwechsel verwechseln. |
 | HASA öffentlich stabil | 1.2 separat von Entwicklungskanal. | Keine Alpha als neue stabile Public ausgeben. |
-| HASA Entwicklung | 1.3.0 Alpha12, am 14.11. im Kanal dev-1.3-alpha1 veröffentlicht; Prüfquelle 43ca676594c21edc83497aded670cfadb5825eff, Kanalcommit 40281d7eb4d2a301d0bd8fa3632bd14ab3126192. | Reale Rückmeldungen, Server-/Handbuchstand getrennt führen. |
+| HASA Entwicklung | 1.3.0 Alpha 14 im Kanal dev-1.3-alpha1. [Quellstand](https://github.com/KurtV731/hasa/commit/8303e4f3b4dfc3d83e1c2603a1a3a3629807279c). | Gezielte lokale Prüfungen bestanden. Praktische Abnahme in Horizon offen. |
 | SerKal Website | Deutsche Hauptadresse serkal.de, DE/EN-Navigation/Datenschutz überarbeitet. Vier Neuerungs-/Werkstattseiten am 16.11. in GitHub fortgeschrieben. | Für diese vier Seiten fehlt der abschließende Server-/Live-Nachweis. |
 | HASA Website | hasa.li mit Anleitung/Hilfe/Aktualisierung; neues zusammenhängendes Handbuch 1.3 bis Alpha12 in Quellen ergänzt. | HTML-/Live-Übernahme des neuen Handbuchs nicht bestätigt. |
 
@@ -262,6 +262,10 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 | Spätere Ideen | System-/Dateikartierung, Single-PC-Modus sowie [Ideenliste](ideenliste.md); keine automatische Erweiterung des laufenden Auftrags. |
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
+
+**Alpha 14:** gemeinsamer Einstieg „Listen“, Forschungsplaner wird beim Öffnen aufgebaut, bekannte Forschung ohne erfasste Stufe steht auf 0, „Treibstoffvorkommen erschöpft“ beendet den Förderbonus der Kolonie.
+
+**Weitere Modulplanung:** Handel nutzt das vorhandene Konzept. Kampf beginnt mit der Auswertung eines Originalberichts. Jeweils nur eine Arbeitsansicht für Forschung, Handel oder Kampf, gemeinsame Alarme bleiben aktiv. Für den Planetenvergleich sind echte PRDR-Scanberichte die nächste Datengrundlage.
 
 **Entwicklungsnachfolge vorbereitet am 18.11.2026:** Kurt übergibt zum Wochenende.
 [HASA-Kurzübergabe mit Codepins, Arbeitsregeln, Testwegen und Wunschliste](https://github.com/KurtV731/hasa/blob/main/03%20Dokumentation/entwicklungsuebergabe-2026-11.md).
