@@ -4,9 +4,15 @@ const groups=[{tmdbId:1,entries:[{title:'Show',seasonLabel:'S01',datesOriginal:[
 const snapshot=new Map([['1',{ok:true,tv:{name:'Show'},seasons:{'1':{ok:true,data:{episodes:[{episode_number:1,air_date:'2026-02-01'},{episode_number:2,air_date:'2026-10-20'}]}},'2':{ok:true,data:{air_date:'2023-01-01',episodes:[]}},'3':{ok:true,data:{episodes:[{episode_number:1,air_date:null}]}}}}]]);
 const report=build(groups,snapshot,'2026-10-16');
 assert.equal(report.filter(r=>r.kind==='missing-season').length,1);
-assert.ok(report.some(r=>r.kind==='changed-episode' && r.episode===1));
+assert.equal(report.some(r=>r.kind==='changed-episode' && r.episode===1),false); // Both dates are historical.
 assert.ok(report.some(r=>r.kind==='new-episode' && r.episode===2));
 assert.equal(groups[0].entries.length,1);
+const historicalYellowstone=[{tmdbId:44,entries:[{title:'Yellowstone',seasonLabel:'S05',datesOriginal:['2023-12-31']}]}];
+const historicalDates=new Map([['44',{ok:true,tv:{name:'Yellowstone'},seasons:{'5':{ok:true,data:{episodes:[{episode_number:1,air_date:'2024-01-02'}]}}}]]);
+assert.equal(build(historicalYellowstone,historicalDates,'2026-12-06').some(row=>row.kind==='changed-episode'),false);
+const futureCorrection=[{tmdbId:45,entries:[{title:'Future',seasonLabel:'S01',datesOriginal:['2026-12-10']}]}];
+const futureDates=new Map([['45',{ok:true,tv:{name:'Future'},seasons:{'1':{ok:true,data:{episodes:[{episode_number:1,air_date:'2026-12-11'}]}}}]]);
+assert.ok(build(futureCorrection,futureDates,'2026-12-06').some(row=>row.kind==='changed-episode' && row.previousDate==='2026-12-10'));
 const later=[{tmdbId:2,entries:[{title:'Later start',seasonLabel:'S07',datesOriginal:['2026-11-01']},{title:'Later start',seasonLabel:'S09',datesOriginal:['2026-12-01']}]}];
 const seasons={};for(let n=1;n<=10;n++)seasons[n]={ok:true,data:{episodes:[{episode_number:1,air_date:n===7?'2026-11-01':n===9?'2026-12-01':'2026-10-01'}]}};
 const limited=build(later,new Map([['2',{ok:true,tv:{name:'Later start'},seasons}]]),'2026-10-17');
@@ -29,6 +35,7 @@ assert.equal(changes.find(row=>row.episode===14).kind,'new-episode');
 assert.equal(changes.some(row=>row.season===2),false);
 const upcoming=outlook(tracked,current,'2026-11-21');
 assert.equal(upcoming.status,'planned');
+assert.ok(upcoming.rows.some(row=>row.kind==='episode' && row.episode===14 && row.date==='2026-12-06'));
 assert.deepEqual(upcoming.rows.filter(row=>row.season===2).map(({kind,date})=>[kind,date]),[['season','2027-07-08']]);
 const withoutDate={...current,tv:{...current.tv,seasons:[{season_number:1},{season_number:2}]} ,seasons:{}};
 const indeterminate=outlook(tracked,withoutDate,'2026-11-21');
