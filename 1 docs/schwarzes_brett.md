@@ -4,6 +4,13 @@ Stand: 21.11.2026 · gekürzter Arbeitsstand auf Kurts Auftrag.
 
 ## 1. Start hier
 
+### SerKal · Diagnoseversand aus Windows und Android · 06.12.2026
+
+- **CE:** Beide Apps zeigen den gespeicherten Diagnosebericht vor dem Versand in SerKal. „Später“ hält den Bericht vor. Der Klick auf „Bericht senden“ überträgt ihn mit optionalem Kommentar und optionaler Antwortadresse. Der Server stellt an `support@serkal.de` zu. Bis 150 Zeilen und 12.000 UTF-8-Bytes stehen im Mailtext, darüber im TXT-Anhang. Ein TXT-Anhang kann auch für kurze Berichte gewählt werden.
+- **Code:** [Windows](https://github.com/KurtV731/serkal_desktop/commit/eca75b2cf076e0383aae189b7fe83f16fb6bd000) · [Android](https://github.com/KurtV731/serkal_desktop/commit/b2e943c7af608437be505b87e03e6b6eccae4eba) · [Website](https://github.com/KurtV731/serkal-pages/commit/46230bea2c43dc16c85d2d361ce00efe23863a1d).
+- **Website:** `up/serkal-diagnose.php` gehört ins Webroot von serkal.de. Auf dem Webhost den PHP-Mailversand und die Zustellung an das Support-Postfach mit synthetischem Kurz- und Langbericht prüfen. HTTP 202 bestätigt die Annahme durch den Mailtransport. Die Website-Veröffentlichung ist noch nicht erfolgt.
+- **Installer:** Nach bestätigter Zustellung aus den oben verlinkten Ständen Testbuilds erstellen. Auf beiden Plattformen Vorschau, „Später“, erneutes Öffnen, Fehler ohne Internet und erfolgreichen Versand prüfen. Windows-Abgleich des Berichtspuffers per Node bestanden. Kein Release erfolgt.
+
 ### CE SerKal · Übergabe vorbereiten · 04.12.2026
 
 - **Verbindliche Schutzregel von Kurt:** Als geschützt oder „heilig“ markierte Abschnitte nur auf ausdrücklichen Auftrag von Kurt ändern. Das gilt auch für Aufräumen, Refactoring und Umbauten nebenan. Markierungen im betroffenen Quellstand vor Änderungen prüfen. Bewährte Funktionen über ihre vorhandenen Schnittstellen anbinden und ihre Bedienwege nach der Integration erneut testen. Das bestehende Desktop-Log ist geschützt; neue Diagnostik nur daran anbinden. Der Fehler in 1.2.13 entstand beim Initialisieren des neuen Diagnoseknopfs und blockierte nachfolgende UI-Bindings. Syntaxprüfung allein reichte dafür nicht.
