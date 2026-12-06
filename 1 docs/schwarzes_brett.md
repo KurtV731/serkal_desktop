@@ -4,6 +4,12 @@ Stand: 21.11.2026 · gekürzter Arbeitsstand auf Kurts Auftrag.
 
 ## 1. Start hier
 
+### Einstieg für den neuen SerKal-CE · 06.12.2026
+
+1. **Android zuerst:** R5 startet normal, auf dem Samsung-Tablet bricht die Google-Anmeldung wiederholt ab. Installer3 hat die R5-APK samt DEX und den Diagnoseablauf in Robolectric geprüft. Der Teilen-Dialog auf Kurts Gerät ist keinem Paket eindeutig zugeordnet. Google Cloud prüft die R5-Paket-ID und Testsignatur, Installer3 den Gerätebau. Die CE-Korrektur „Später“ nach Einrichtungsfehler ist im Quellcode, der Gerätebuild wird separat geprüft. Alle Pins und Belege stehen direkt darunter.
+2. **Diagnoseversand:** Auf Windows und Android Vorschau, Später, Wiederöffnen, Netzfehler und bewussten Versand prüfen. Website prüft im Support-Postfach Zustellung, TXT-Anhang und Absenderanzeige/Reply-To. Die Diagnose muss bei fehlgeschlagener Google-Anmeldung erreichbar sein.
+3. **Reguläre Produktfehler getrennt prüfen:** Philipp (Startabbruch), Luise (Play-Zugang oder falsche Version), Ingrid (Änderungen nach Wegwischen). Desktop: korrigierten Stand als Basis verwenden, Zwischenspeicherung und Wartungsausgabe gezielt nachziehen. Geschützten Log-Code nur auf ausdrücklichen Auftrag von Kurt ändern. Keine Testwiederholung oder Neuinstallation bei Kurt als ersten Schritt.
+
 ### SerKal · Diagnoseversand aus Windows und Android · 06.12.2026
 
 - **CE:** Beide Apps zeigen den gespeicherten Diagnosebericht vor dem Versand in SerKal. „Später“ hält den Bericht vor. Der Klick auf „Bericht senden“ überträgt ihn mit optionalem Kommentar und optionaler Antwortadresse. Der Server stellt an `support@serkal.de` zu. Bis 150 Zeilen und 12.000 UTF-8-Bytes stehen im Mailtext, darüber im TXT-Anhang. Ein TXT-Anhang kann auch für kurze Berichte gewählt werden.
