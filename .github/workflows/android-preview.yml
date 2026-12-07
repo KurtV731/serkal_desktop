@@ -21,6 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Read release metadata
+        run: |
+          echo "VERSION_NAME=$(jq -r '.version' serkal-release.json)" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$(jq -r '.androidVersionCode' serkal-release.json)" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -38,10 +42,10 @@ jobs:
         working-directory: android-preview
         run: |
           sha256sum app/build/outputs/bundle/release/app-release.aab > app-release.aab.sha256
-          printf 'sourceCommit=${{ github.sha }}\nversionName=1.2.13\nversionCode=59\napplicationId=de.serkal.android.preview.v005\n' > app-release.aab.metadata.txt
+          printf 'sourceCommit=%s\nversionName=%s\nversionCode=%s\napplicationId=de.serkal.android.preview.v005\n' "${{ github.sha }}" "$VERSION_NAME" "$VERSION_CODE" > app-release.aab.metadata.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: SerKal-Android-1.2.13-code59-unsigned-aab
+          name: SerKal-Android-${{ env.VERSION_NAME }}-code${{ env.VERSION_CODE }}-unsigned-aab
           path: |
             android-preview/app/build/outputs/bundle/release/app-release.aab
             android-preview/app-release.aab.sha256
