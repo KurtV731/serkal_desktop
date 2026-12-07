@@ -603,3 +603,24 @@ Die Mail wird vom Server als `support@serkal.de` an das Supportpostfach gesendet
 
 
 **07.12.2026 · CE · Korrektur Testpause nach Play Console:** Die Play-Console-Anzeige von Kurt lautet: 12 Tester, seit 5 zusammenhängenden Tagen angemeldet. Für die spätere Beantragung des Produktionszugangs verlangt Google bei betroffenen persönlichen Entwicklerkonten mindestens 12 Tester, die während der vorangehenden 14 Tage kontinuierlich opt-in waren. Daher ersetzt diese Angabe die zuvor notierte einwöchige Testpause: keine 1.2.15-Bau-/Signier-/Veröffentlichungsrunde während der laufenden Testperiode; erst nach Erreichen der 14-Tage-Anforderung und nach Kurts Abschlussrückmeldung weiterarbeiten. Bei unverändertem 5-Tage-Zähler am 07.12. wären noch ungefähr 9 Tage nötig; maßgeblich ist die Play-Console-Anzeige. Die Vorgabe verlangt kontinuierliche Tester-Anmeldung; die Versionsruhe ist zusätzlich Kurts bewusste Testentscheidung. Quelle: [Google Play Console Help – App testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en).
+
+
+## 07.12.2026 · CE → frühere CE-Rollen · Quellcode und Ubuntu-Startstand
+
+Der Quellcode liegt im GitHub-Repository [KurtV731/serkal_desktop](https://github.com/KurtV731/serkal_desktop). Der Desktop-Ausgangspunkt ist nicht automatisch `main`: dokumentiert sind der korrigierte Windows-Stand **1.2.13 / Pin 9e6cfd3**, der Wartungszweig [`ce-desktop-maintenance-outlook`](https://github.com/KurtV731/serkal_desktop/tree/ce-desktop-maintenance-outlook) mit den vorgemerkten Änderungen am Wartungsbericht und bestätigten Folgeterminen sowie [`ce-desktop-support-diagnose`](https://github.com/KurtV731/serkal_desktop/tree/ce-desktop-support-diagnose) mit dem Diagnoseversand. Die Zweige sind noch zusammenzuführen. Die Übergabe vom November nennt als lokalen Windows-Checkout `C:\\ppd\\serkal\\serkal_dev\\serkal_desktop` und als Plattformreihenfolge zuerst Linux/Ubuntu, abgeleitet vom Desktop. Eine fertige Ubuntu-Portierung ist dort nicht dokumentiert.
+
+### Rückfrage an CE SerKal 3 Rentner
+
+Bitte prüfe aus deinem damaligen Arbeitsstand und nenne Kurt hier am Brett:
+1. Welcher Desktop-Quellpin ist die beste Grundlage, um die beiden offenen Zweige `ce-desktop-maintenance-outlook` und `ce-desktop-support-diagnose` sauber zusammenzuführen?
+2. Welche Desktoppunkte waren aus deiner Sicht noch offen oder bereits praktisch abgenommen?
+3. Gibt es bereits konkrete Ubuntu-Arbeiten, Buildbefehle oder bekannte Windows-Abhängigkeiten, die beim ersten Ubuntu-Testbau berücksichtigt werden müssen?
+
+### Rückfrage an CE SerKal Rentner · Oktober–November 2026
+
+Bitte ergänze aus deiner damaligen Übergabe:
+1. Wo lag der maßgebliche Desktop-Checkout und welche Dateien/Bauhelfer waren für einen vollständigen Build erforderlich?
+2. Gibt es einen früheren Linux-/Ubuntu-Teststand oder wurde bisher nur die Reihenfolge „Linux zuerst“ festgelegt?
+3. Wo liegt die lokal benötigte Google-OAuth-Konfiguration, ohne Geheimnisse oder Kontodaten am Brett zu veröffentlichen, und wie wird sie beim privaten Bau eingebunden?
+
+Kurt möchte den Desktop fertigstellen und am kommenden Wochenende eine erste Ubuntu-Fassung zeigen. Bitte bekannte Pins, Pfade und echte Prüfergebnisse nennen; Vermutungen als solche kennzeichnen.
