@@ -27,6 +27,18 @@ let rendererInterrupted_ = false;
 const diagnosticTags_ = new Set(["SYSTEM", "SYNC", "KAL", "TMDB", "WARTUNG", "EXIT", "PIPELINE"]);
 let diagnosticPrompt_ = false;
 let diagnosticSending_ = false;
+function diagnosticReplyAddress_() {
+    for (const resolvePath of [googleOauthTokenPath_, googleSharedKeyTokenFile_]) {
+        try {
+            const token = JSON.parse(fs.readFileSync(resolvePath(), "utf8"));
+            const payload = JSON.parse(Buffer.from(String(token.id_token || "").split(".")[1] || "", "base64url").toString("utf8"));
+            if (payload.email_verified === true && typeof payload.email === "string" && payload.email.includes("@")) {
+                return payload.email;
+            }
+        } catch (_) {}
+    }
+    return "";
+}
 function diagnosticPreview_() {
     const report = sessionDiagnostics_.report();
     const fingerprint = require("node:crypto").createHash("sha256").update(report).digest("hex");
@@ -46,6 +58,7 @@ async function sendDiagnosticReport_(options) {
         });
         if (response.status !== 202 || (await response.json()).ok !== true) return {ok:false};
         try { sessionDiagnostics_.clearReport(report); } catch (_) {}
+        sessionDiagnostics_?.record("DIAGNOSTIC_REPORT_SENT");
         return {ok:true};
     } catch (_) {
         return {ok:false};
@@ -3551,7 +3564,7 @@ async function maintenanceFetchGroup_(group, cache, snapshot, counters) {
                     fileName:error.fileName
                 });
             } else if (error.status === 404 && group.entries.some(entry => maintenanceSeasonNumber_(entry) === seasonNumber)) {
-                logWrite_("INFO", "WARTUNG", "Archivstaffel bei TMDB nicht verfügbar", {
+                logWrite_("INFO", "WARTUNG", bt_("MAINT_ARCHIVE_SEASON_UNAVAILABLE"), {
                     tmdbId:group.tmdbId, seasonNumber, fileName:error.fileName
                 });
             } else {
@@ -4029,6 +4042,7 @@ function installIpc_() {
         diagnosticPrompt_ = false;
         return show;
     });
+    ipcMain.handle("serkal:diagnose:replyAddress", () => diagnosticReplyAddress_());
     ipcMain.handle("serkal:diagnose:preview", () => diagnosticPreview_());
     ipcMain.handle("serkal:diagnose:send", (_event, options) => sendDiagnosticReport_(options || {}));
     ipcMain.handle("serkal:log:clear", (_event, day) => logClear_(day));
