@@ -4,8 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 function createSessionDiagnostics(directory, version) {
-    const current = path.join(directory, "diagnostics-current.jsonl");
-    const previous = path.join(directory, "diagnostics-previous.jsonl");
+    const versionKey = String(version || "unknown").trim().replace(/[^A-Za-z0-9._-]/g, "_") || "unknown";
+    const current = path.join(directory, `diagnostics-${versionKey}-current.jsonl`);
+    const previous = path.join(directory, `diagnostics-${versionKey}-previous.jsonl`);
     let active = false;
     let interrupted = false;
 
