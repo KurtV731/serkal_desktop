@@ -1978,7 +1978,7 @@
       <button id="btnThemeDock" class="btnSmall" type="button" title="">🌙 Dark</button>
       <button id="btnCalendarDock" class="btnSmall" type="button" title=""></button>
       
-      <button class="btnSmall" type="button" onclick="window.open(getLang_()==='en'?'https://serkal.de/serkal-app-help.html':'https://serkal.de/serkal-app-hilfe.html','_blank')"><span data-footer-help>Hilfe</span></button>
+      <button id="btnHelpDock" class="btnSmall" type="button"><span data-footer-help></span></button>
       <button class="btnDanger btnSmall" id="btnDeleteFile" type="button" title=""></button><button id="btnLogDock" class="btnSmall" type="button" title="">📜 Log</button>
       <span id="saveLamp" style="width:16px;height:16px;border-radius:50%;display:inline-block;background:#2ecc71;border:1px solid rgba(0,0,0,0.25);"></span>
       <button id="btnQuitDock" class="btnSmall" type="button"></button>
@@ -1988,7 +1988,7 @@
 
 <dialog id="appMenuDialog" aria-labelledby="appMenuTitle">
   <div class="appMenuHeading"><h2 id="appMenuTitle"></h2><button id="btnAppMenuClose" type="button" class="btnSmall"></button></div>
-  <div class="appMenuActions"><button id="btnSaveDock" class="btnSmall btnPrimary" type="button" title="">💾 Speichern</button><button class="btnSmall" id="btnArchiveSync" type="button"></button><button class="btnSmall" id="btnArchiveReload" type="button" title=""></button><button id="btnWartung" class="btnSmall" type="button" title=""></button><button id="btnSharedKeyDock" class="btnSmall" type="button">API-Key</button><button id="btnGoogleConnectionDock" class="btnSmall" type="button" style="display:none">Google-Verbindung erneuern</button></div>
+  <div class="appMenuActions"><button id="btnSaveDock" class="btnSmall btnPrimary" type="button" title="">💾 Speichern</button><button class="btnSmall" id="btnArchiveSync" type="button"></button><button class="btnSmall" id="btnArchiveReload" type="button" title=""></button><button id="btnWartung" class="btnSmall" type="button" title=""></button><button id="btnSharedKeyDock" class="btnSmall" type="button">API-Key</button><button id="btnGoogleConnectionDock" class="btnSmall" type="button" style="display:none"></button></div>
 </dialog>
     <div id="logPanel" class="logPanel" aria-label="">
       <div id="logPanelResizeHandle" class="logPanelResizeHandle" role="separator" aria-orientation="horizontal"
@@ -3918,6 +3918,39 @@ const I18N = {
     PRESS_RESULT: "{matched} Serien gefunden. {saved} Archiveinträge aktualisiert.",
     PRESS_FAILED: "{failed} von {checked} Listen konnten nicht gelesen werden. Die bisherigen Vermerke bleiben erhalten.",
     LOG_DIAGNOSTIC_EMAIL: 'Diagnosebericht ansehen',
+    DIAG_REPORT_TITLE: 'Diagnosebericht',
+    DIAG_RECIPIENT: 'An: support@serkal.de',
+    DIAG_COMMENT_PLACEHOLDER: 'Was ist passiert? (freiwillig)',
+    DIAG_REPLY_PLACEHOLDER: 'E-Mail für Rückfragen (freiwillig)',
+    DIAG_ATTACHMENT: 'Als Textdatei anhängen',
+    DIAG_LATER: 'Später',
+    DIAG_SEND: 'Bericht senden',
+    DIAG_SENDING: 'Übertragung läuft…',
+    DIAG_ACCEPTED: 'SerKal-Support hat den Bericht angenommen.',
+    DIAG_SEND_FAILED: 'Senden fehlgeschlagen. Der Bericht bleibt gespeichert.',
+    DIAG_INTERRUPTED: 'SerKal wurde zuletzt unterbrochen. Möchtest du den Diagnosebericht für den Entwickler ansehen?',
+    TMDB_ACCESS_PERSONAL: 'persönlich',
+    TMDB_ACCESS_UNCONFIGURED: 'Nicht eingerichtet',
+    TMDB_ACCESS_ACTIVE: 'aktiv',
+    TMDB_ACCESS_RECONNECT_GOOGLE: 'Google-Verbindung erneuern',
+    TMDB_ACCESS_RECONNECT_GOOGLE_HINT: 'Erneute Google-Anmeldung mit Abgleich von Archiv und persönlichem API-Key.',
+    TMDB_ACCESS_TITLE: 'API-Key',
+    TMDB_ACCESS_KEEP: 'Vorhandenen Zugang beibehalten',
+    TMDB_ACCESS_KEEP_HINT: 'Schließt dieses Fenster. Der aktive Zugang bleibt eingestellt.',
+    TMDB_ACCESS_USE_PERSONAL: 'Persönlichen API-Key verwenden',
+    TMDB_ACCESS_USE_PERSONAL_HINT: 'Einen gespeicherten Key wählen oder einen anderen eingeben.',
+    TMDB_ACCESS_USE_CENTRAL: 'Zentralen SerKal-Zugang verwenden',
+    TMDB_ACCESS_CHECKING: 'SerKal-Zugang wird geprüft…',
+    TMDB_ACCESS_CHECK_FAILED: 'Der zentrale SerKal-Zugang konnte nicht geprüft werden.',
+    TMDB_ACCESS_KEY_LABEL: 'API-Key von TMDB',
+    TMDB_ACCESS_CHECK_SAVE: 'Prüfen und speichern',
+    TMDB_ACCESS_USE_SAVED: 'Gespeicherten persönlichen Key nutzen',
+    TMDB_ACCESS_NO_SAVED: 'Es ist kein persönlicher Key gespeichert.',
+    TMDB_ACCESS_SWITCH_FAILED: 'Der Zugang konnte nicht umgestellt werden.',
+    TMDB_ACCESS_KEY_CHECKING: 'API-Key wird geprüft…',
+    TMDB_ACCESS_KEY_INVALID: 'Der API-Key konnte nicht geprüft werden.',
+    TMDB_ACCESS_KEY_SAVE_FAILED: 'Der API-Key konnte nicht gespeichert werden.',
+    TMDB_ACCESS_ACTIVE_OK: 'SerKal-Zugang ist aktiv.',
     PRESS_SAVE_FIRST: "Bitte zuerst die offenen Archivänderungen speichern.",
     PRESS_EDIT: "Fortsetzungsvermerk bearbeiten",
     MAINT_PRESS_APPLY: "Übernehmen",
@@ -4170,6 +4203,39 @@ const I18N = {
     PRESS_RESULT: "Found {matched} series. Updated {saved} archive entries.",
     PRESS_FAILED: "Could not read {failed} of {checked} lists. Existing reports were kept.",
     LOG_DIAGNOSTIC_EMAIL: 'View diagnostic report',
+    DIAG_REPORT_TITLE: 'Diagnostic report',
+    DIAG_RECIPIENT: 'To: support@serkal.de',
+    DIAG_COMMENT_PLACEHOLDER: 'What happened? (optional)',
+    DIAG_REPLY_PLACEHOLDER: 'Email for replies (optional)',
+    DIAG_ATTACHMENT: 'Attach as text file',
+    DIAG_LATER: 'Later',
+    DIAG_SEND: 'Send report',
+    DIAG_SENDING: 'Sending…',
+    DIAG_ACCEPTED: 'SerKal Support accepted the report.',
+    DIAG_SEND_FAILED: 'Could not send. The report remains saved.',
+    DIAG_INTERRUPTED: 'SerKal was interrupted. Would you like to view a diagnostic report for the developer?',
+    TMDB_ACCESS_PERSONAL: 'personal',
+    TMDB_ACCESS_UNCONFIGURED: 'Not configured',
+    TMDB_ACCESS_ACTIVE: 'active',
+    TMDB_ACCESS_RECONNECT_GOOGLE: 'Reconnect Google',
+    TMDB_ACCESS_RECONNECT_GOOGLE_HINT: 'Signs in to Google again and synchronizes the archive and personal API key.',
+    TMDB_ACCESS_TITLE: 'API key',
+    TMDB_ACCESS_KEEP: 'Keep current access',
+    TMDB_ACCESS_KEEP_HINT: 'Closes this window and keeps the active access method.',
+    TMDB_ACCESS_USE_PERSONAL: 'Use personal API key',
+    TMDB_ACCESS_USE_PERSONAL_HINT: 'Choose a saved key or enter a different one.',
+    TMDB_ACCESS_USE_CENTRAL: 'Use central SerKal access',
+    TMDB_ACCESS_CHECKING: 'Checking SerKal access…',
+    TMDB_ACCESS_CHECK_FAILED: 'Could not reach SerKal access.',
+    TMDB_ACCESS_KEY_LABEL: 'TMDB API key',
+    TMDB_ACCESS_CHECK_SAVE: 'Check and save',
+    TMDB_ACCESS_USE_SAVED: 'Use saved personal key',
+    TMDB_ACCESS_NO_SAVED: 'No personal key is saved.',
+    TMDB_ACCESS_SWITCH_FAILED: 'Could not switch access.',
+    TMDB_ACCESS_KEY_CHECKING: 'Checking API key…',
+    TMDB_ACCESS_KEY_INVALID: 'The API key could not be verified.',
+    TMDB_ACCESS_KEY_SAVE_FAILED: 'The API key could not be saved.',
+    TMDB_ACCESS_ACTIVE_OK: 'SerKal access is active.',
     PRESS_SAVE_FIRST: "Please save pending archive changes first.",
     PRESS_EDIT: "Edit renewal or cancellation",
     MAINT_PRESS_APPLY: "Apply",
@@ -9629,15 +9695,14 @@ if (skFanalCloseBtn_) skFanalCloseBtn_.addEventListener('click', function(){ clo
 if (btnLogDock) btnLogDock.addEventListener('click', function(){ try { uiLogAction_(t('LOG_OPENED'), {}); } catch (_eAction) {} openLogFromDock_(); });
 initLogPanelResize_();
 async function showDiagnosticPreview_() {
-  const en = getLang_() === 'en';
   try {
     const {report, fingerprint} = await window.serkal.diagnostics.preview();
     const dialog = document.createElement('dialog');
     dialog.className = 'maintenanceReport';
     const title = document.createElement('h2');
-    title.textContent = en ? 'Diagnostic report' : 'Diagnosebericht';
+    title.textContent = t('DIAG_REPORT_TITLE');
     const recipient = document.createElement('p');
-    recipient.textContent = en ? 'To: support@serkal.de' : 'An: support@serkal.de';
+    recipient.textContent = t('DIAG_RECIPIENT');
     const contents = document.createElement('textarea');
     contents.readOnly = true;
     contents.rows = 10;
@@ -9645,37 +9710,41 @@ async function showDiagnosticPreview_() {
     contents.setAttribute('aria-label', title.textContent);
     const form = document.createElement('form');
     const comment = document.createElement('textarea');
-    comment.placeholder = en ? 'What happened? (optional)' : 'Was ist passiert? (freiwillig)';
+    comment.placeholder = t('DIAG_COMMENT_PLACEHOLDER');
     comment.setAttribute('aria-label', comment.placeholder);
     comment.maxLength = 2000;
     const reply = document.createElement('input');
     reply.type = 'email';
     reply.maxLength = 254;
-    reply.placeholder = en ? 'Email for replies (optional)' : 'E-Mail für Rückfragen (freiwillig)';
+    reply.placeholder = t('DIAG_REPLY_PLACEHOLDER');
     reply.setAttribute('aria-label', reply.placeholder);
+    try {
+      const address = await window.serkal.diagnostics.replyAddress();
+      if (typeof address === 'string') reply.value = address.trim();
+    } catch (_) {}
     const attachmentLabel = document.createElement('label');
     const attachment = document.createElement('input');
     attachment.type = 'checkbox';
     const large = report.trimEnd().split('\n').length > 150 || new TextEncoder().encode(report).length > 12000;
     attachment.checked = large;
     attachment.disabled = large;
-    attachmentLabel.append(attachment, en ? ' Attach as text file' : ' Als Textdatei anhängen');
+    attachmentLabel.append(attachment, ' ' + t('DIAG_ATTACHMENT'));
     const status = document.createElement('p');
     status.setAttribute('role','status');
     const later = document.createElement('button');
     later.type = 'button';
-    later.textContent = en ? 'Later' : 'Später';
+    later.textContent = t('DIAG_LATER');
     later.onclick = () => dialog.close();
     const send = document.createElement('button');
     send.type = 'submit';
-    send.textContent = en ? 'Send report' : 'Bericht senden';
+    send.textContent = t('DIAG_SEND');
     form.append(comment, reply, attachmentLabel, status, later, send);
     let sending = false;
     dialog.addEventListener('cancel', event => { if (sending) event.preventDefault(); });
     form.onsubmit = async event => {
       event.preventDefault();
       sending = send.disabled = later.disabled = true;
-      status.textContent = en ? 'Sending…' : 'Übertragung läuft…';
+      status.textContent = t('DIAG_SENDING');
       try {
         const result = await window.serkal.diagnostics.send({
           format:attachment.checked ? 'attachment' : 'auto',
@@ -9683,9 +9752,9 @@ async function showDiagnosticPreview_() {
         });
         if (!result.ok) throw Error();
         dialog.close();
-        uiStatus(en ? 'Report accepted by SerKal support.' : 'SerKal-Support hat den Bericht angenommen.', {kind:'info'});
+        uiStatus(t('DIAG_ACCEPTED'), {kind:'info'});
       } catch (_) {
-        status.textContent = en ? 'Could not send. The report is saved.' : 'Senden fehlgeschlagen. Der Bericht bleibt gespeichert.';
+        status.textContent = t('DIAG_SEND_FAILED');
       } finally { sending = send.disabled = later.disabled = false; }
     };
     dialog.append(title, recipient, contents, form);
@@ -9698,13 +9767,11 @@ async function showDiagnosticPreview_() {
 btnLogDiagnose?.addEventListener('click', showDiagnosticPreview_);
 window.serkal?.diagnostics?.prompt().then(show => {
   if (!show) return;
-  const en = getLang_() === 'en';
   const notice = document.createElement('dialog');
   const message = document.createElement('p');
-  message.textContent = en ? 'SerKal was interrupted. Would you like to view a diagnostic report for the developer?' :
-    'SerKal wurde zuletzt unterbrochen. Möchtest du den Diagnosebericht für den Entwickler ansehen?';
+  message.textContent = t('DIAG_INTERRUPTED');
   const later = document.createElement('button');
-  later.textContent = en ? 'Later' : 'Später';
+  later.textContent = t('DIAG_LATER');
   later.onclick = () => notice.close();
   const view = document.createElement('button');
   view.textContent = t('LOG_DIAGNOSTIC_EMAIL');
@@ -10080,19 +10147,15 @@ try {
     if (!button || !tmdb?.status) return;
     try {
       const info = await tmdb.status();
-      const english = getLang_() === 'en';
       const label = info.pilotActive ? 'SerKal'
-        : info.configured ? (english ? 'personal' : 'persönlich')
-        : (english ? 'Not configured' : 'Nicht eingerichtet');
-      const active = english ? 'active' : 'aktiv';
+        : info.configured ? t('TMDB_ACCESS_PERSONAL') : t('TMDB_ACCESS_UNCONFIGURED');
+      const active = t('TMDB_ACCESS_ACTIVE');
       button.textContent = info.configured ? `API-Key (${active}: ${label})` : `API-Key (${label})`;
       const googleConnection = document.getElementById('btnGoogleConnectionDock');
       if (googleConnection) {
         googleConnection.style.display = info.googleKeyAvailable ? '' : 'none';
-        googleConnection.textContent = english ? 'Reconnect Google' : 'Google-Verbindung erneuern';
-        googleConnection.title = english
-          ? 'Signs in to Google again and synchronizes the archive and personal API key.'
-          : 'Erneute Google-Anmeldung mit Abgleich von Archiv und persönlichem API-Key.';
+        googleConnection.textContent = t('TMDB_ACCESS_RECONNECT_GOOGLE');
+        googleConnection.title = t('TMDB_ACCESS_RECONNECT_GOOGLE_HINT');
       }
     } catch {
       button.textContent = 'API-Key';
@@ -10119,12 +10182,11 @@ try {
   function showTmdbAccess(button){
     const tmdb = window.serkal?.tmdb;
     if (!tmdb) return;
-    const english = getLang_() === 'en';
     const dialog = document.createElement('dialog');
     dialog.style.cssText = 'max-width:min(90vw,32rem);padding:1rem;color:inherit;background:Canvas;border:1px solid GrayText;border-radius:.5rem';
-    dialog.setAttribute('aria-label', 'API-Key');
+    dialog.setAttribute('aria-label', t('TMDB_ACCESS_TITLE'));
     const heading = document.createElement('h2');
-    heading.textContent = 'API-Key';
+    heading.textContent = t('TMDB_ACCESS_TITLE');
     dialog.append(heading);
     const accessChoices = document.createElement('div');
     dialog.append(accessChoices);
@@ -10140,32 +10202,32 @@ try {
       return item;
     }
 
-    function explain(de, en){
+    function explain(key){
       const description = document.createElement('p');
       description.style.cssText = 'margin:.15rem 0 .65rem;font-size:.9rem';
-      description.textContent = english ? en : de;
+      description.textContent = t(key);
       accessChoices.append(description);
     }
-    action(english ? 'Keep current access' : 'Vorhandenen Zugang beibehalten', () => dialog.close());
-    explain('Schließt dieses Fenster. Der aktive Zugang bleibt eingestellt.', 'Closes this window and keeps the active access method.');
-    const personal = action(english ? 'Use personal API key' : 'Persönlichen API-Key verwenden', () => {
+    action(t('TMDB_ACCESS_KEEP'), () => dialog.close());
+    explain('TMDB_ACCESS_KEEP_HINT');
+    const personal = action(t('TMDB_ACCESS_USE_PERSONAL'), () => {
       accessChoices.hidden = true;
       fields.hidden = false;
       input.focus();
     });
-    explain('Einen gespeicherten Key wählen oder einen anderen eingeben.', 'Choose a saved key or enter a different one.');
+    explain('TMDB_ACCESS_USE_PERSONAL_HINT');
     let checkingPilot = false;
-    const central = action(english ? 'Use central SerKal access' : 'Zentralen SerKal-Zugang verwenden', async () => {
+    const central = action(t('TMDB_ACCESS_USE_CENTRAL'), async () => {
       if (checkingPilot) return;
       checkingPilot = true;
       const controls = dialog.querySelectorAll('button');
       controls.forEach(item => { item.disabled = true; });
-      availability.textContent = english ? 'Checking SerKal access…' : 'SerKal-Zugang wird geprüft…';
+      availability.textContent = t('TMDB_ACCESS_CHECKING');
       try {
         if (!(await tmdb.usePilot())?.ok) throw new Error('SerKal access unavailable');
         dialog.close();
       } catch {
-        availability.textContent = english ? 'Could not reach SerKal access.' : 'Der zentrale SerKal-Zugang konnte nicht geprüft werden.';
+        availability.textContent = t('TMDB_ACCESS_CHECK_FAILED');
       } finally {
         checkingPilot = false;
         controls.forEach(item => { item.disabled = false; });
@@ -10182,7 +10244,7 @@ try {
     const fields = document.createElement('form');
     fields.hidden = true;
     const label = document.createElement('label');
-    label.textContent = english ? 'TMDB API key' : 'API-Key von TMDB';
+    label.textContent = t('TMDB_ACCESS_KEY_LABEL');
     const input = document.createElement('input');
     input.type = 'password';
     input.autocomplete = 'off';
@@ -10190,23 +10252,23 @@ try {
     label.append(document.createElement('br'), input);
     const save = document.createElement('button');
     save.type = 'submit';
-    save.textContent = english ? 'Check and save' : 'Prüfen und speichern';
+    save.textContent = t('TMDB_ACCESS_CHECK_SAVE');
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
     const stored = document.createElement('button');
     stored.type = 'button';
-    stored.textContent = english ? 'Use saved personal key' : 'Gespeicherten persönlichen Key nutzen';
+    stored.textContent = t('TMDB_ACCESS_USE_SAVED');
     stored.addEventListener('click', async () => {
       try {
         if ((await tmdb.usePersonalKey()).ok) dialog.close();
-        else status.textContent = english ? 'No personal key is saved.' : 'Es ist kein persönlicher Key gespeichert.';
+        else status.textContent = t('TMDB_ACCESS_NO_SAVED');
       } catch {
-        status.textContent = english ? 'Could not switch access.' : 'Der Zugang konnte nicht umgestellt werden.';
+        status.textContent = t('TMDB_ACCESS_SWITCH_FAILED');
       }
     });
     const back = document.createElement('button');
     back.type = 'button';
-    back.textContent = english ? 'Back' : 'Zurück';
+    back.textContent = t('BACK');
     back.addEventListener('click', () => {
       input.value = '';
       status.textContent = '';
@@ -10224,20 +10286,20 @@ try {
       input.readOnly = true;
       back.disabled = true;
       stored.disabled = true;
-      status.textContent = english ? 'Checking API key…' : 'API-Key wird geprüft…';
+      status.textContent = t('TMDB_ACCESS_KEY_CHECKING');
       personal.disabled = true;
       try {
-        const result = await tmdb.testKey(candidate, english ? 'en' : 'de');
+        const result = await tmdb.testKey(candidate, getLang_());
         if (!dialog.open) return;
         if (!result?.ok) {
-          status.textContent = english ? 'The API key could not be verified.' : 'Der API-Key konnte nicht geprüft werden.';
+          status.textContent = t('TMDB_ACCESS_KEY_INVALID');
           return;
         }
         const saved = await tmdb.saveKey(candidate);
         if (!saved?.ok) throw new Error('TMDB key not saved');
         dialog.close();
       } catch {
-        status.textContent = english ? 'The API key could not be saved.' : 'Der API-Key konnte nicht gespeichert werden.';
+        status.textContent = t('TMDB_ACCESS_KEY_SAVE_FAILED');
       } finally {
         save.disabled = false;
         input.readOnly = false;
@@ -10251,7 +10313,7 @@ try {
     dialog.showModal();
     tmdb.status().then(info => {
       central.disabled = !info.pilotAvailable;
-      if (info.pilotActive) availability.textContent = english ? 'SerKal access is active.' : 'SerKal-Zugang ist aktiv.';
+      if (info.pilotActive) availability.textContent = t('TMDB_ACCESS_ACTIVE_OK');
     }).catch(() => {});
   }
   window.addEventListener('DOMContentLoaded',function(){
@@ -10262,6 +10324,7 @@ try {
         else connect(button);
       });
     });
+    document.getElementById('btnHelpDock')?.addEventListener('click', () => window.open(getLang_()==='en'?'https://serkal.de/serkal-app-help.html':'https://serkal.de/serkal-app-hilfe.html','_blank'));
     document.getElementById('btnAppMenu')?.addEventListener('click', refreshTmdbAccessLabel);
     if (window.serkal?.tmdb.sharedKey) {
       window.serkal.archive.syncStatus()
