@@ -66,6 +66,7 @@ contextBridge.exposeInMainWorld("serkal", {
         deleteSeries:(payload)=>ipcRenderer.invoke("serkal:archive:deleteSeries",payload||{})
     },
     diagnostics:{
+        replyAddress:()=>ipcRenderer.invoke("serkal:diagnose:replyAddress"),
         prompt:()=>ipcRenderer.invoke("serkal:diagnose:prompt"),
         preview:()=>ipcRenderer.invoke("serkal:diagnose:preview"),
         send:options=>ipcRenderer.invoke("serkal:diagnose:send",options)
