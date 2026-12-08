@@ -3951,6 +3951,7 @@ const I18N = {
     TMDB_ACCESS_KEY_INVALID: 'Der API-Key konnte nicht geprüft werden.',
     TMDB_ACCESS_KEY_SAVE_FAILED: 'Der API-Key konnte nicht gespeichert werden.',
     TMDB_ACCESS_ACTIVE_OK: 'SerKal-Zugang ist aktiv.',
+    TMDB_ACCESS_BACK: 'Zurück',
     PRESS_SAVE_FIRST: "Bitte zuerst die offenen Archivänderungen speichern.",
     PRESS_EDIT: "Fortsetzungsvermerk bearbeiten",
     MAINT_PRESS_APPLY: "Übernehmen",
@@ -4236,6 +4237,7 @@ const I18N = {
     TMDB_ACCESS_KEY_INVALID: 'The API key could not be verified.',
     TMDB_ACCESS_KEY_SAVE_FAILED: 'The API key could not be saved.',
     TMDB_ACCESS_ACTIVE_OK: 'SerKal access is active.',
+    TMDB_ACCESS_BACK: 'Back',
     PRESS_SAVE_FIRST: "Please save pending archive changes first.",
     PRESS_EDIT: "Edit renewal or cancellation",
     MAINT_PRESS_APPLY: "Apply",
@@ -10268,7 +10270,7 @@ try {
     });
     const back = document.createElement('button');
     back.type = 'button';
-    back.textContent = t('BACK');
+    back.textContent = t('TMDB_ACCESS_BACK');
     back.addEventListener('click', () => {
       input.value = '';
       status.textContent = '';
