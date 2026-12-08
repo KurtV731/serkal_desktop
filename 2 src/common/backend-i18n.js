@@ -32,6 +32,7 @@ const PAIRS = {
   COPY_CALENDAR_CHECK_FAILED:["Das Kalenderziel konnte vorübergehend nicht geprüft werden. Übertragung bleibt ausstehend.", "The calendar target could not be checked temporarily. Transfer remains pending."],
   COPY_CALENDAR_LIST_FAILED:["Die Google-Kalenderliste konnte nicht gelesen werden. Übertragung bleibt ausstehend.", "Google calendar list could not be read. Transfer remains pending."],
   COPY_CALENDAR_READ_FAILED:["Kalendertermine konnten nicht gelesen werden. Übertragung bleibt ausstehend.", "Calendar events could not be read. Transfer remains pending."],
+  MAINT_ARCHIVE_SEASON_UNAVAILABLE:["Archivstaffel bei TMDB nicht verfügbar","Archived season unavailable from TMDB"],
   MAINT_CHECK_SEASON:["Prüfe {title} · Staffel {season} von {total}", "Checking {title} · season {season} of {total}"],
 
   GOOGLE_IDENTITY_UNAVAILABLE:["Google konnte die Kontoidentität gerade nicht bestätigen. Lokale Daten bleiben erhalten; bitte die Google-Anmeldung prüfen und erneut synchronisieren.","Google could not confirm the account identity. Local data is preserved; check your Google sign-in and retry synchronization."],
