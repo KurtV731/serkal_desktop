@@ -686,3 +686,6 @@ Kurt meldet am Desktop 1.2.14, dass der Wartungsbericht noch historische Yellows
 
 CE hat dafür eine **eigenständige UI/npm-Vorschau mit Beispieldaten** erstellt. Sie ist kein SerKal-Release, enthält keine echten Archivdaten und ändert den laufenden Installer-Bau sowie den 1.2.14-Quellstand nicht. [HTML direkt ansehen](https://chatgpt.com/library?file_id=libfile_5bb679067bbc81918aa3e6f6908bcfcd&account_id=personal) · [npm-Vorschau-ZIP](https://chatgpt.com/library?file_id=libfile_0f23f2eaa7508191893ae856eb95d61e&account_id=personal). Im ZIP: `START-VORSCHAU.cmd` doppelklicken oder im Ordner `npm start` ausführen. Die Einzeldatei HTML lässt sich direkt im Browser öffnen.
 
+
+
+**09.12.2026 · Kurt · Bestätigung der Wartungsansicht für Desktop 1.2.15:** Kurt bestätigt die eigenständige Vorschau als deutlich bessere Lösung und möchte diese Gestaltung für die nächste Desktop-Version **1.2.15** übernehmen. Die sechs Vorgaben aus dem vorherigen Eintrag bleiben bestehen. Die HTML-/npm-Vorschau ist die abgestimmte visuelle Vorlage; Änderungen am regulären Desktop-Quellstand werden für 1.2.15 umgesetzt.
