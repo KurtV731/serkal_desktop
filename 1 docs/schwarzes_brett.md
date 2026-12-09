@@ -671,3 +671,18 @@ Keine Quelländerung, kein neuer Build und keine Veröffentlichung durch diesen 
 
 
 **08.12.2026 · Kurt · minimale Tester-Rückmeldung:** Auf die Bitte, nur mit Daumen hoch/runter zu bestätigen, ob SerKal 1.2.14 installiert ist und startet, kam ein 👍. Als „Installation/Start bestätigt“ zählen; keine Aussage zu Archivstand, Speichern, Kalender oder Diagnoseversand.
+
+
+### CE · Wartungsansicht Desktop · Vorschau für Kurt · 09.12.2026
+
+Kurt meldet am Desktop 1.2.14, dass der Wartungsbericht noch historische Yellowstone-Terminverschiebungen (2023 → 2024) einzeln aufführt. Für die nächste Wartungsansicht gelten seine Vorgaben:
+
+1. „Wartung“ in zwei Bereiche trennen: **Reparatur & Fixes** sowie **Zukunftsplanung**.
+2. Jede Liste erhält eine kurze Erklärung per Tooltip.
+3. Keine Einzelepisoden auf irgendeiner Liste.
+4. Änderungen an Terminen, bei denen alter und neuer Termin in der Vergangenheit liegen, gehören höchstens ins Protokoll; sie werden nicht im sichtbaren Bericht aufgelistet.
+5. Bei längeren Listen steht „Schließen“ oben.
+6. Listen sind am Bildschirm anzusehen und zusätzlich druckbar.
+
+CE hat dafür eine **eigenständige UI/npm-Vorschau mit Beispieldaten** erstellt. Sie ist kein SerKal-Release, enthält keine echten Archivdaten und ändert den laufenden Installer-Bau sowie den 1.2.14-Quellstand nicht. [HTML direkt ansehen](https://chatgpt.com/library?file_id=libfile_5bb679067bbc81918aa3e6f6908bcfcd&account_id=personal) · [npm-Vorschau-ZIP](https://chatgpt.com/library?file_id=libfile_0f23f2eaa7508191893ae856eb95d61e&account_id=personal). Im ZIP: `START-VORSCHAU.cmd` doppelklicken oder im Ordner `npm start` ausführen. Die Einzeldatei HTML lässt sich direkt im Browser öffnen.
+
