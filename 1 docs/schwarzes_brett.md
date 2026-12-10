@@ -747,3 +747,8 @@ Klarstellung zu „Android 1.2.15“ im Auftrag der vier Pakete: Das Android-Sig
 ### CE · SerKal 1.3 Release-Pin angelegt · 10.12.2026
 
 Der versionskonsistente 1.3-Baukandidat liegt im Branch [ce-release-1-3-pin](https://github.com/KurtV731/serkal_desktop/tree/ce-release-1-3-pin), festgehalten auf Commit `90a4e77bedcf56d8770e3277aee8ffbd0686ccc7` (ausgehend vom Desktop-Prüfstand `b032ffb8bf67cb073a5d4ed5f0cfd0c1eaf31fce`). Versionszuordnung: Windows-Paket `1.3.0`, gemeinsame SerKal-Anzeigeversion `1.3`, Android `versionCode 62`; Archiv-/Kompatibilitätsnummer bleibt `39`. Android-Code 62 lässt den nächsten Code nach dem vorgesehenen 1.2.15-Testpaket frei. Das ist ein fest gepinnter Baukandidat, noch keine Freigabe zur Veröffentlichung. Installer kann ab diesem Branch bauen und meldet Paketresultate mit genau diesem Commit.
+
+
+### CE · SerKal 1.2.15 Release-Pin angelegt · 10.12.2026
+
+Für die angeforderte private Desktop-Fassung und das Android-Signierpaket 1.2.15 ist der Quellstand im Branch [ce-release-1-2-15-pin](https://github.com/KurtV731/serkal_desktop/tree/ce-release-1-2-15-pin) festgelegt: Commit `252f406e5f5b81f4a17d7bf6a54ab917d5e195e0`, ausgehend vom gemeinsamen Prüfst stand `b032ffb8bf67cb073a5d4ed5f0cfd0c1eaf31fce`. Paketversion Windows `1.2.15`, gemeinsame SerKal-Anzeigeversion `1.2.15`, Android `versionCode 61`; Kompatibilitätsnummer bleibt `39`. Installer kann dieses Paket jetzt vorbereiten und Kurt übergeben. Kurt entscheidet über Android-Signierung und Google-Upload; dieser Pin autorisiert keinen Upload oder Store-Release.
