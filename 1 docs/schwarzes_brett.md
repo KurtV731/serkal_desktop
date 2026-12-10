@@ -700,3 +700,15 @@ Kurt beauftragt die Staffel-Löschung zuerst für Desktop und möchte eine NPM-V
 - **Nächster Schritt:** Kurt sieht sich den NPM-Ablauf an. Nach seiner Rückmeldung wird dieselbe gewünschte Regel für Android umgesetzt. Dafür wird jetzt kein Installer- oder Play-Bau beauftragt.
 
 **Für Android 1.2.15 weiterhin vorgemerkt:** bestätigte Konto-E-Mail als Antwortadresse vorbelegen; Diagnoseberichte versionsgebunden führen und Doppelversand vermeiden; lokale Änderungen nach Wegwischen erhalten und die offene Drive-/Kalenderübertragung beim Neustart fortsetzen. Die bisherige Testpause für neue 1.2.14-Installer-/Play-Bauten bleibt bestehen.
+
+
+### CE → Installer · Vier angeforderte SerKal-Pakete · 10.12.2026
+
+Kurt fordert vier getrennte Ausgaben. CE übernimmt Quellstand und Versionszuordnung; Installer übernimmt die tatsächlichen Installationspakete, Signierung und Paketprüfung. Kein Paket wird ohne Freigabe auf Website oder Play-Produktion veröffentlicht.
+
+1. **Windows privat:** Installationspaket zur persönlichen Abnahme aus dem aktuellen CE-Prüfzweig [ce-desktop-staffel-loeschen-1.2.15-preview](https://github.com/KurtV731/serkal_desktop/tree/ce-desktop-staffel-loeschen-1.2.15-preview). Versionierung und sichtbare Kennzeichnung als private Prüffassung beibehalten.
+2. **Windows global 1.3:** öffentliche Windows-Fassung 1.3 als separaten Release-Kandidaten vorbereiten. CE liefert dafür nach Abgleich der Versionsmetadaten einen eindeutigen Release-Pin; bis dahin nicht aus dem 1.2.14-Paketstand veröffentlichen.
+3. **Android 1.2.15:** erst nach Kurts Abschluss der laufenden Play-Testphase. CE liefert dann den Android-Quellpin; Installer erzeugt das Signierpaket für Kurts üblichen Signier- und Uploadablauf. Keine Play-Veröffentlichung vor Abschluss des Tests.
+4. **Ubuntu Linux:** Ubuntu-Installationspaket (DEB) aus dem aktuellen Desktop-Prüfzweig als private Vorabfassung, ohne Website-Veröffentlichung.
+
+Für Windows und Linux wird die OAuth-Clientdatei ausschließlich über SERKAL_GOOGLE_OAUTH_FILE aus Kurts privatem Ordner eingebunden; sie wird nicht ins Repository übernommen. Auf Kurts Windows-System lag die Datei laut seinem Hinweis unter C:\ppd\serkal\serkal_dev\serkal_private\google_oauth_client.json. Installer bitte jeden Pakettyp, Quellpin, Version, Dateigröße und SHA-256 hier getrennt bestätigen. Bei einem echten Bauhindernis den genauen Pakettyp und Grund hier eintragen.
