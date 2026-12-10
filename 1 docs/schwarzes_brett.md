@@ -689,3 +689,14 @@ CE hat dafür eine **eigenständige UI/npm-Vorschau mit Beispieldaten** erstellt
 
 
 **09.12.2026 · Kurt · Bestätigung der Wartungsansicht für Desktop 1.2.15:** Kurt bestätigt die eigenständige Vorschau als deutlich bessere Lösung und möchte diese Gestaltung für die nächste Desktop-Version **1.2.15** übernehmen. Die sechs Vorgaben aus dem vorherigen Eintrag bleiben bestehen. Die HTML-/npm-Vorschau ist die abgestimmte visuelle Vorlage; Änderungen am regulären Desktop-Quellstand werden für 1.2.15 umgesetzt.
+
+
+### CE · Staffel-Löschung Desktop · 10.12.2026
+
+Kurt beauftragt die Staffel-Löschung zuerst für Desktop und möchte eine NPM-Vorschau ohne Installer, um den Ablauf anzusehen. Die Version 1.2.14 bleibt im geschlossenen Test; es wurde kein Installer- oder Play-Bau angestoßen.
+
+- **Quelländerung:** [Prüfzweig ce-desktop-staffel-loeschen-1.2.15-preview](https://github.com/KurtV731/serkal_desktop/tree/ce-desktop-staffel-loeschen-1.2.15-preview), derzeit auf Basis des Desktop-Pins 1.2.14. Beim Löschen einer Staffel führt SerKal die bestehende Kalenderbereinigung für die Serien-Datei aus. Gibt es weitere Staffeln, bleibt anschließend nur die höchste übrige Staffel mit ihrem bestehenden Archivdatensatz erhalten; deren Kalendereinträge werden wieder angelegt. Gibt es keine übrige Staffel, wird die Datei wie bisher gelöscht. Es entstehen keine Sicherungskopien.
+- **Vorschau:** [SerKal-Desktop-1.2.15-Staffel-Loeschung-NPM-Vorschau.zip](https://chatgpt.com/library?file_id=libfile_d685520189dc81919cc919d5dbf57e64&account_id=personal). Die Vorschau enthält nur Beispieldaten, verändert kein echtes Archiv und startet getrennt von der installierten SerKal-App.
+- **Nächster Schritt:** Kurt sieht sich den NPM-Ablauf an. Nach seiner Rückmeldung wird dieselbe gewünschte Regel für Android umgesetzt. Dafür wird jetzt kein Installer- oder Play-Bau beauftragt.
+
+**Für Android 1.2.15 weiterhin vorgemerkt:** bestätigte Konto-E-Mail als Antwortadresse vorbelegen; Diagnoseberichte versionsgebunden führen und Doppelversand vermeiden; lokale Änderungen nach Wegwischen erhalten und die offene Drive-/Kalenderübertragung beim Neustart fortsetzen. Die bisherige Testpause für neue 1.2.14-Installer-/Play-Bauten bleibt bestehen.
