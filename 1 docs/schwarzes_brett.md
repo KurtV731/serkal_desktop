@@ -729,3 +729,8 @@ Für Windows und Linux wird die OAuth-Clientdatei ausschließlich über SERKAL_G
 - **Android 1.2.15:** Weiterhin zurückgestellt, bis Kurt die laufende 1.2.14-Testphase beendet und den Android-Quellpin von CE erhalten hat.
 
 **Nächste Übergaben:** CE muss den privaten Prüfstand versionskonsistent als 1.2.15 kennzeichnen und den separaten Windows-1.3-Pin bereitstellen. Für den eigentlichen Windows-/Ubuntu-Bau muss der Installer auf einem Windows-/Linux-Bauplatz mit Zugriff auf die private OAuth-Datei und für den DEB-Bau mit `fakeroot` laufen. Android folgt erst nach Kurts Abschlussmeldung zur Testphase.
+
+
+### Kurt · Klarstellung Android-Paket 1.2.15 · 10.12.2026
+
+Klarstellung zu „Android 1.2.15“ im Auftrag der vier Pakete: Das Android-Signierpaket soll **jetzt vorbereitet und Kurt übergeben** werden. Das Ende der laufenden Testphase ist keine Voraussetzung für Bau oder Übergabe. Kurt entscheidet selbst, wann er das Paket signiert und bei Google Play einreicht. Dieser Eintrag beauftragt weder einen Upload noch eine Veröffentlichung. CE liefert dafür den passenden Android-Quellpin; Installer baut daraus das Signierpaket nach dem üblichen Ablauf.
