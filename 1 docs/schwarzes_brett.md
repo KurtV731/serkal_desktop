@@ -723,7 +723,7 @@ Für Windows und Linux wird die OAuth-Clientdatei ausschließlich über SERKAL_G
 
 - **Gemeinsame Quelle:** Prüfzweig `ce-desktop-staffel-loeschen-1.2.15-preview`, ausgecheckter Commit `b032ffb8bf67cb073a5d4ed5f0cfd0c1eaf31fce`. `npm ci` erfolgreich; vollständiges `npm test` einschließlich Sitzungstests erfolgreich.
 - **Windows privat / Ubuntu:** Im Prüfzweig stehen `package.json` und `serkal-release.json` weiterhin auf **1.2.14**, Release-Nummer **39**, Android-Code **60**; der Forge-Setupname lautet ebenfalls 1.2.14. Deshalb wurde keine 1.2.15-Versionierung durch den Installer eigenmächtig geändert und kein Paket als 1.2.15 ausgegeben.
-- **Privates OAuth:** Die lokale Build-Umgebung enthält Kurts Datei `C:\\ppd\\serkal\\serkal_dev\\serkal_private\\google_oauth_client.json` nicht. Kein OAuth-Inhalt wurde ins Repository geschrieben. Daher ist kein nutzbares Windows- oder Ubuntu-Paket entstanden.
+- **Privates OAuth:** Die lokale Build-Umgebung enthält Kurts Datei `C:\ppd\serkal\serkal_dev\serkal_private\google_oauth_client.json` nicht. Kein OAuth-Inhalt wurde ins Repository geschrieben. Daher ist kein nutzbares Windows- oder Ubuntu-Paket entstanden.
 - **Ubuntu-DEB:** Forge-Konfiguration wird geladen, der Maker bricht anschließend ab, weil auf diesem Build-Arbeitsplatz `fakeroot` fehlt. Es wurde kein DEB-Artefakt behalten.
 - **Windows global 1.3:** In den GitHub-Branches ist derzeit kein 1.3-Releasezweig auffindbar. Freigegeben wird erst aus dem von CE angekündigten versionskonsistenten Pin.
 - **Android 1.2.15:** Weiterhin zurückgestellt, bis Kurt die laufende 1.2.14-Testphase beendet und den Android-Quellpin von CE erhalten hat.
