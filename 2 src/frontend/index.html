@@ -3894,10 +3894,13 @@ const I18N = {
     ERR_DETAILS: 'Details-Fehler.',
     ERR_ARCHIV_LOAD: 'Archiv konnte nicht geladen werden.',
     ERR_DELETE_FAILED: 'Löschen fehlgeschlagen.',
-    ERR_BAD_ENTRY: 'Kein gültiger Archiv-Eintrag gewählt (fileName fehlt).',
+    ERR_BAD_ENTRY: 'Kein gültiger Archiv-Staffel-Eintrag gewählt.',
     HINT_NONE_SELECTED: 'Kein Eintrag gewählt.',
-    CONF_DELETE_TITLE: 'Wirklich löschen?',
-    CONF_DELETE_BODY: '{title}\n(Datei: {file})',
+    CONF_DELETE_TITLE: 'Staffel löschen?',
+    CONF_DELETE_KEEP_BODY: '{title} · Staffel {season}\nDie neueste übrige Staffel {retainedSeason} bleibt im Archiv.\n(Datei: {file})',
+    CONF_DELETE_LAST_BODY: '{title} · Staffel {season}\nDas ist die einzige Staffel. Die Archivdatei wird gelöscht.\n(Datei: {file})',
+    DELETE_RETAINED_STATUS: 'Staffel gelöscht. {season} bleibt als neueste übrige Staffel im Archiv.',
+    DELETE_RETAINED_CALENDAR_FAILED: 'Staffel gelöscht und {season} im Archiv behalten. Die Kalendereinträge konnten nicht vollständig wiederhergestellt werden.',
     TT_PREV: 'Vorheriger Treffer',
     TT_NEXT: 'Nächster Treffer',
     TT_YEAR_OPT: 'Optional: Jahr (YYYY) – schränkt Treffer ein',
@@ -4079,7 +4082,7 @@ const I18N = {
     MAINT_PROGRESS: '{files} Dateien / {seasons} Staffeln geprüft, {changed} geändert',
     NO_PIC_AVAILABLE: 'Kein Bild verfügbar',
     ARIA_ACTIONS: 'Aktionen', ARIA_RESULT_NAV: 'Treffersteuerung', TT_RESULT_NAV: 'Treffer wechseln', ARIA_PREVIEW: 'Vorschau', ARIA_RESULT_INFO: 'Trefferinfo', ARIA_TITLE_SUGGESTIONS: 'Serienvorschläge',
-    NOTE_HELP: 'Hilfe zu auswertbaren Notizzeilen', TT_SORT_SWITCH: 'Sortierung umschalten (Status / A–Z)', TT_ARCHIVE_COUNT: 'Anzahl Archiv-Einträge', TT_DELETE_FILE: 'Archivdatei löschen', ARIA_ARCHIVE_LIST: 'Archivliste',
+    NOTE_HELP: 'Hilfe zu auswertbaren Notizzeilen', TT_SORT_SWITCH: 'Sortierung umschalten (Status / A–Z)', TT_ARCHIVE_COUNT: 'Anzahl Archiv-Einträge', TT_DELETE_FILE: 'Gewählte Staffel löschen', ARIA_ARCHIVE_LIST: 'Archivliste',
     BTN_QUIT_DOCK: 'Programm beenden', MAINT_SEASON_ADDED:'Staffel übernommen',
     TT_GERMAN: 'Deutsch', TT_LANGUAGE_SWITCH: 'Sprache umschalten', TT_CALENDAR_OPEN: 'Google Kalender öffnen', TT_THEME_SWITCH: 'Farbschema umschalten', TT_LOG_OPEN: 'Log ansehen',
     ARIA_LOG: 'Loganzeige', ARIA_LOG_RESIZE: 'Logfensterhöhe ändern', TT_LOG_RESIZE: 'Ziehen: Höhe des Logfensters ändern', ARIA_LOG_DAY: 'Logtag wählen', PH_LOG_SEARCH: 'Im Log suchen …',
@@ -4091,7 +4094,7 @@ const I18N = {
     CANCEL:'Abbrechen', CLOSE:'Schließen', UNKNOWN_ERROR:'Unbekannter Fehler', UNKNOWN_ERROR_LOWER:'unbekannter Fehler', POSTER_BRIDGE_MISSING:'Keine TMDB-Posterbrücke verfügbar.', POSTER_LOAD_FAILED:'Poster konnte nicht geladen werden', POSTER_CACHE_USED:'Poster aus Sitzungscache übernommen', POSTER_RESPONSE_USED:'Posterantwort übernommen', POSTER_RESPONSE_FAILED:'Posterantwort konnte nicht verarbeitet werden', POSTER_BRIDGE_ERROR:'Posterbrücke meldet Fehler', POSTER_BRIDGE_START_FAILED:'Posterbrücke konnte nicht gestartet werden',
     LOG_SEARCH_MODE_ERROR:'Suchmodus konnte nicht gesetzt werden', LOG_INPUT_DIRTY_ERROR:'Eingabeänderung konnte nicht verarbeitet werden', LOG_LANGUAGE_CHANGED:'Sprache geändert', LOG_NOTE_NORMALIZED:'Notiz-Steuerwort vereinheitlicht', LOG_NOTE_UNKNOWN:'Unbekanntes Steuerwort in Notiz', NOTE_NORMALIZED:'Steuerwort in Notiz vereinheitlicht.',
     LOG_MAINT_STARTED:'Wartung gestartet', MAINT_BRIDGE_UNAVAILABLE:'Wartungsbrücke nicht verfügbar', LOG_MAINT_DONE:'Wartung abgeschlossen', LOG_MAINT_FAILED:'Wartung fehlgeschlagen', LOG_ARCHIVE_LOAD_ERROR:'Archiv konnte nicht geladen werden', MAINT_CHECK:'Wartung prüfen',
-    LOG_ARCHIVE_SELECTED:'Archiv-Eintrag ausgewählt', LOG_POSTER_START_FAILED:'Posterfunktion konnte nicht gestartet werden', LOG_ARCHIVE_DETAILS_FAILED:'Archivdetails konnten nicht vollständig aufgebaut werden', LOG_ARCHIVE_PREVIEW_FAILED:'Archivvorschau konnte nicht vollständig aufgebaut werden', LOG_SEARCH_STARTED:'Suche gestartet', LOG_SEARCH_RESULT:'Suchergebnis', LOG_SEARCH_FAILED:'Suche fehlgeschlagen', LOG_PREVIOUS_RESULT:'Vorheriger Treffer', LOG_NEXT_RESULT:'Nächster Treffer', LOG_INSERT_STARTED:'Eintrag gestartet', LOG_INSERT_FAILED_DOMAIN:'Eintrag fachlich fehlgeschlagen', LOG_INSERT_DONE:'Eintrag abgeschlossen', LOG_ARCHIVE_CALENDAR_FAILED:'Archiv gespeichert, Kalender fehlgeschlagen', LOG_CALENDAR_PAST_SKIPPED:'Kalender nach Originalregel übersprungen', LOG_GOOGLE_SAVED:'Google-Kalender direkt gespeichert', LOG_ARCHIVE_ONLY_SAVED:'Archiv ohne Kalender gespeichert', LOG_INSERT_FAILED:'Eintrag fehlgeschlagen', LOG_RESET:'Reset ausgeführt', LOG_DELETE_REQUESTED:'Löschen angefordert', DELETE_SERIES:'Serie löschen', DELETE_NOT_DONE:'Nicht gelöscht: {error}', LOG_DELETE_DONE:'Löschen abgeschlossen', DELETE_FAILED_DETAIL:'Löschen fehlgeschlagen: {error}', LOG_SORT_CHANGED:'Archiv-Sortierung geändert',
+    LOG_ARCHIVE_SELECTED:'Archiv-Eintrag ausgewählt', LOG_POSTER_START_FAILED:'Posterfunktion konnte nicht gestartet werden', LOG_ARCHIVE_DETAILS_FAILED:'Archivdetails konnten nicht vollständig aufgebaut werden', LOG_ARCHIVE_PREVIEW_FAILED:'Archivvorschau konnte nicht vollständig aufgebaut werden', LOG_SEARCH_STARTED:'Suche gestartet', LOG_SEARCH_RESULT:'Suchergebnis', LOG_SEARCH_FAILED:'Suche fehlgeschlagen', LOG_PREVIOUS_RESULT:'Vorheriger Treffer', LOG_NEXT_RESULT:'Nächster Treffer', LOG_INSERT_STARTED:'Eintrag gestartet', LOG_INSERT_FAILED_DOMAIN:'Eintrag fachlich fehlgeschlagen', LOG_INSERT_DONE:'Eintrag abgeschlossen', LOG_ARCHIVE_CALENDAR_FAILED:'Archiv gespeichert, Kalender fehlgeschlagen', LOG_CALENDAR_PAST_SKIPPED:'Kalender nach Originalregel übersprungen', LOG_GOOGLE_SAVED:'Google-Kalender direkt gespeichert', LOG_ARCHIVE_ONLY_SAVED:'Archiv ohne Kalender gespeichert', LOG_INSERT_FAILED:'Eintrag fehlgeschlagen', LOG_RESET:'Reset ausgeführt', LOG_DELETE_REQUESTED:'Löschen angefordert', DELETE_SERIES:'Staffel löschen', DELETE_NOT_DONE:'Nicht gelöscht: {error}', LOG_DELETE_DONE:'Löschen abgeschlossen', DELETE_FAILED_DETAIL:'Löschen fehlgeschlagen: {error}', LOG_SORT_CHANGED:'Archiv-Sortierung geändert',
     LOG_HEIGHT_SAVED:'Logfensterhöhe gespeichert.', COPY_FAILED:'Kopieren nicht möglich.', LOG_SELECT_FAILED:'Logtext konnte nicht vollständig markiert werden.', LOG_NO_SELECTION:'Keine Markierung im Logfenster.', LOG_SELECTION_SAVING:'Markierter Text gelöscht – speichere TXT-Log …', LOG_SELECTION_SAVED:'Markierung gelöscht und im heutigen TXT-Log gespeichert.', LOG_SELECTION_FAILED:'Markierung konnte nicht gelöscht werden.', LOG_SAVED:'Log gespeichert.', LOG_SAVE_FAILED_DETAIL:'Log konnte nicht gespeichert werden: {error}', LOG_SAVE_START_FAILED:'Log-Speichern konnte nicht gestartet werden.', LOG_CLEARING:'Loganzeige geleert – lösche ausgewähltes TXT-Log …', LOG_CLEARED:'Ausgewähltes TXT-Log geleert.', LOG_CLEAR_FAILED_DETAIL:'Log konnte nicht geleert werden: {error}', LOG_DELETE_FAILED_DETAIL:'Log-Löschen fehlgeschlagen: {error}', LOG_CLEARED_SAVED:'Loganzeige geleert und im heutigen TXT-Log gespeichert.',
     ANALYSIS_CHECKING:'Fanal-Analyse wird geprüft …', BACK_TO_SERKAL:'Zurück in SerKal.', ANALYSIS_LOADING:'Analyse wird geladen … Bitte kurz warten.', ANALYSIS_NO_REPORT:'Es wurde kein HTML-Report zurückgegeben.', ANALYSIS_LOAD_FAILED:'Fanal-Analyse konnte nicht geladen werden.', ANALYSIS_FAILED:'Analyse konnte nicht geladen werden', ANALYSIS_NO_HTML:'Keine Fanal-HTML-Ausgabe', ANALYSIS_NO_OUTPUT:'Keine Fanal-Ausgaben', LOG_CALENDAR_OPENED:'Kalender geöffnet', LOG_ANALYSIS_OPENED:'Analyse geöffnet', LOG_OPENED:'Log geöffnet', LOG_HELP_OPENED:'Log-Hilfe geöffnet', LOG_DAY_SELECTED:'Logtag gewählt',
     LOG_HELP_TEXT:'Mo–So: Lädt die Logdatei des gewählten Wochentags.\n\nWeiter: Markiert den nächsten Treffer; nach dem letzten beginnt die Suche wieder oben.\n\nAlles markieren: Markiert den gesamten sichtbaren Logtext.\nKopieren: Kopiert die Markierung oder den gesamten sichtbaren Logtext.\nMarkiertes: Löscht den markierten Text dauerhaft aus der ausgewählten TXT-Logdatei.\nLog leeren: Leert die gesamte ausgewählte TXT-Logdatei dauerhaft.\nNeu laden: Lädt die ausgewählte Logdatei erneut vom Speicher.\nOberer Ziehbalken: Verändert die Höhe des Logfensters. Die gewählte Höhe wird gespeichert.\nX: Schließt das Logfenster.',
@@ -4178,10 +4181,13 @@ const I18N = {
     ERR_DETAILS: 'Details error.',
     ERR_ARCHIV_LOAD: 'Could not load archive.',
     ERR_DELETE_FAILED: 'Delete failed.',
-    ERR_BAD_ENTRY: 'No valid archive entry selected (missing fileName).',
+    ERR_BAD_ENTRY: 'No valid archive season entry selected.',
     HINT_NONE_SELECTED: 'No entry selected.',
-    CONF_DELETE_TITLE: 'Delete 🗑',
-    CONF_DELETE_BODY: '{title}\n(File: {file})',
+    CONF_DELETE_TITLE: 'Delete season?',
+    CONF_DELETE_KEEP_BODY: '{title} · Season {season}\nThe newest remaining season, {retainedSeason}, will stay in the archive.\n(File: {file})',
+    CONF_DELETE_LAST_BODY: '{title} · Season {season}\nThis is the only season. The archive file will be deleted.\n(File: {file})',
+    DELETE_RETAINED_STATUS: 'Season deleted. {season} remains as the newest season in the archive.',
+    DELETE_RETAINED_CALENDAR_FAILED: 'Season deleted and {season} kept in the archive. Calendar entries could not be fully restored.',
     BTN_PREV: '◀',
     BTN_NEXT: '▶',
     TT_PREV: 'Previous result',
@@ -4365,7 +4371,7 @@ const I18N = {
     MAINT_PROGRESS: '{files} files / {seasons} seasons checked, {changed} changed',
     NO_PIC_AVAILABLE: 'No picture available',
     ARIA_ACTIONS: 'Actions', ARIA_RESULT_NAV: 'Result navigation', TT_RESULT_NAV: 'Change result', ARIA_PREVIEW: 'Preview', ARIA_RESULT_INFO: 'Result information', ARIA_TITLE_SUGGESTIONS: 'Series suggestions',
-    NOTE_HELP: 'Help for evaluable note lines', TT_SORT_SWITCH: 'Change sorting (status / A–Z)', TT_ARCHIVE_COUNT: 'Number of archive entries', TT_DELETE_FILE: 'Delete archive file', ARIA_ARCHIVE_LIST: 'Archive list',
+    NOTE_HELP: 'Help for evaluable note lines', TT_SORT_SWITCH: 'Change sorting (status / A–Z)', TT_ARCHIVE_COUNT: 'Number of archive entries', TT_DELETE_FILE: 'Delete selected season', ARIA_ARCHIVE_LIST: 'Archive list',
     BTN_QUIT_DOCK: 'Exit program', MAINT_SEASON_ADDED:'Season added',
     TT_GERMAN: 'German', TT_LANGUAGE_SWITCH: 'Change language', TT_CALENDAR_OPEN: 'Open Google Calendar', TT_THEME_SWITCH: 'Change color scheme', TT_LOG_OPEN: 'View log',
     ARIA_LOG: 'Log display', ARIA_LOG_RESIZE: 'Resize log window', TT_LOG_RESIZE: 'Drag to resize the log window', ARIA_LOG_DAY: 'Choose log day', PH_LOG_SEARCH: 'Search log …',
@@ -4377,7 +4383,7 @@ const I18N = {
     CANCEL:'Cancel', CLOSE:'Close', UNKNOWN_ERROR:'Unknown error', UNKNOWN_ERROR_LOWER:'unknown error', POSTER_BRIDGE_MISSING:'No TMDB poster bridge is available.', POSTER_LOAD_FAILED:'Poster could not be loaded', POSTER_CACHE_USED:'Poster restored from session cache', POSTER_RESPONSE_USED:'Poster response applied', POSTER_RESPONSE_FAILED:'Poster response could not be processed', POSTER_BRIDGE_ERROR:'Poster bridge reported an error', POSTER_BRIDGE_START_FAILED:'Poster bridge could not be started',
     LOG_SEARCH_MODE_ERROR:'Search mode could not be set', LOG_INPUT_DIRTY_ERROR:'Input change could not be processed', LOG_LANGUAGE_CHANGED:'Language changed', LOG_NOTE_NORMALIZED:'Note control word normalized', LOG_NOTE_UNKNOWN:'Unknown control word in note', NOTE_NORMALIZED:'Control word in note normalized.',
     LOG_MAINT_STARTED:'Maintenance started', MAINT_BRIDGE_UNAVAILABLE:'Maintenance bridge unavailable', LOG_MAINT_DONE:'Maintenance completed', LOG_MAINT_FAILED:'Maintenance failed', LOG_ARCHIVE_LOAD_ERROR:'Archive could not be loaded', MAINT_CHECK:'Check maintenance',
-    LOG_ARCHIVE_SELECTED:'Archive entry selected', LOG_POSTER_START_FAILED:'Poster function could not be started', LOG_ARCHIVE_DETAILS_FAILED:'Archive details could not be built completely', LOG_ARCHIVE_PREVIEW_FAILED:'Archive preview could not be built completely', LOG_SEARCH_STARTED:'Search started', LOG_SEARCH_RESULT:'Search result', LOG_SEARCH_FAILED:'Search failed', LOG_PREVIOUS_RESULT:'Previous result', LOG_NEXT_RESULT:'Next result', LOG_INSERT_STARTED:'Entry started', LOG_INSERT_FAILED_DOMAIN:'Entry failed validation', LOG_INSERT_DONE:'Entry completed', LOG_ARCHIVE_CALENDAR_FAILED:'Archive saved, calendar failed', LOG_CALENDAR_PAST_SKIPPED:'Calendar skipped according to the original rule', LOG_GOOGLE_SAVED:'Saved directly to Google Calendar', LOG_ARCHIVE_ONLY_SAVED:'Archive saved without calendar', LOG_INSERT_FAILED:'Entry failed', LOG_RESET:'Reset completed', LOG_DELETE_REQUESTED:'Deletion requested', DELETE_SERIES:'Delete series', DELETE_NOT_DONE:'Not deleted: {error}', LOG_DELETE_DONE:'Deletion completed', DELETE_FAILED_DETAIL:'Deletion failed: {error}', LOG_SORT_CHANGED:'Archive sorting changed',
+    LOG_ARCHIVE_SELECTED:'Archive entry selected', LOG_POSTER_START_FAILED:'Poster function could not be started', LOG_ARCHIVE_DETAILS_FAILED:'Archive details could not be built completely', LOG_ARCHIVE_PREVIEW_FAILED:'Archive preview could not be built completely', LOG_SEARCH_STARTED:'Search started', LOG_SEARCH_RESULT:'Search result', LOG_SEARCH_FAILED:'Search failed', LOG_PREVIOUS_RESULT:'Previous result', LOG_NEXT_RESULT:'Next result', LOG_INSERT_STARTED:'Entry started', LOG_INSERT_FAILED_DOMAIN:'Entry failed validation', LOG_INSERT_DONE:'Entry completed', LOG_ARCHIVE_CALENDAR_FAILED:'Archive saved, calendar failed', LOG_CALENDAR_PAST_SKIPPED:'Calendar skipped according to the original rule', LOG_GOOGLE_SAVED:'Saved directly to Google Calendar', LOG_ARCHIVE_ONLY_SAVED:'Archive saved without calendar', LOG_INSERT_FAILED:'Entry failed', LOG_RESET:'Reset completed', LOG_DELETE_REQUESTED:'Deletion requested', DELETE_SERIES:'Delete season', DELETE_NOT_DONE:'Not deleted: {error}', LOG_DELETE_DONE:'Deletion completed', DELETE_FAILED_DETAIL:'Deletion failed: {error}', LOG_SORT_CHANGED:'Archive sorting changed',
     LOG_HEIGHT_SAVED:'Log window height saved.', COPY_FAILED:'Copying is not possible.', LOG_SELECT_FAILED:'Log text could not be selected completely.', LOG_NO_SELECTION:'No selection in the log window.', LOG_SELECTION_SAVING:'Selected text deleted — saving TXT log …', LOG_SELECTION_SAVED:'Selection deleted and saved in today’s TXT log.', LOG_SELECTION_FAILED:'Selection could not be deleted.', LOG_SAVED:'Log saved.', LOG_SAVE_FAILED_DETAIL:'Log could not be saved: {error}', LOG_SAVE_START_FAILED:'Log saving could not be started.', LOG_CLEARING:'Log view cleared — clearing selected TXT log …', LOG_CLEARED:'Selected TXT log cleared.', LOG_CLEAR_FAILED_DETAIL:'Log could not be cleared: {error}', LOG_DELETE_FAILED_DETAIL:'Log deletion failed: {error}', LOG_CLEARED_SAVED:'Log view cleared and saved in today’s TXT log.',
     ANALYSIS_CHECKING:'Fanal analysis is being checked …', BACK_TO_SERKAL:'Back in SerKal.', ANALYSIS_LOADING:'Analysis is loading … Please wait briefly.', ANALYSIS_NO_REPORT:'No HTML report was returned.', ANALYSIS_LOAD_FAILED:'Fanal analysis could not be loaded.', ANALYSIS_FAILED:'Analysis could not be loaded', ANALYSIS_NO_HTML:'No Fanal HTML output', ANALYSIS_NO_OUTPUT:'No Fanal output', LOG_CALENDAR_OPENED:'Calendar opened', LOG_ANALYSIS_OPENED:'Analysis opened', LOG_OPENED:'Log opened', LOG_HELP_OPENED:'Log help opened', LOG_DAY_SELECTED:'Log day selected',
     LOG_HELP_TEXT:'Mon–Sun: Loads the log file for the selected weekday.\n\nNext: Selects the next result; after the final result the search starts again at the top.\n\nSelect all: Selects all visible log text.\nCopy: Copies the selection or all visible log text.\nSelection: Permanently deletes the selected text from the selected TXT log file.\nClear log: Permanently clears the selected TXT log file.\nRefresh: Reloads the selected log file.\nTop resize bar: Changes the log window height. The selected height is saved.\nX: Closes the log window.',
@@ -8633,8 +8639,6 @@ function nextResult() {
     function doDeleteFile() {
       if (state.busy) return;
       if (!uiDebounceOk_()) return;
-      // BAUSTELLE: aktuell wird die komplette Serie gelöscht (= komplette Zahlenband-Datei).
-      // Staffel-Logik kommt später wieder – hier ist absichtlich NUR "ganze Serie".
       const it = state.archivSelected;
       if (!it) {
         setHint(archivHint, t('HINT_NONE_SELECTED'));
@@ -8643,12 +8647,22 @@ function nextResult() {
 
       const fileName = it.fileName || it.datei || it.filename || it.file;
       try { uiLogAction_(t('LOG_DELETE_REQUESTED'), uiActionEntryInfo_(it)); } catch (_eAction) {}
-      if (!fileName) {
+      if (!fileName || !seasonLabelFromAny_(it.staffelLabel || it.seasonLabel || it.staffel || '')) {
         setHint(archivHint, t('ERR_BAD_ENTRY'));
         return;
       }
 
       const title = String(it.titel || it.title || 'Eintrag');
+      const staffelLabel = seasonLabelFromAny_(it.staffelLabel || it.seasonLabel || it.staffel || '');
+      const sameSeries = (Array.isArray(state.archivEntries) ? state.archivEntries : []).filter(entry =>
+        String(entry.fileName || entry.datei || entry.filename || entry.file || '') === String(fileName)
+      );
+      const retainedEntry = sameSeries
+        .filter(entry => seasonLabelFromAny_(entry.staffelLabel || entry.seasonLabel || entry.staffel || '') !== staffelLabel)
+        .sort((a,b) => archiveSeasonNumber_(b) - archiveSeasonNumber_(a))[0] || null;
+      const retainedSeasonLabel = retainedEntry
+        ? seasonLabelFromAny_(retainedEntry.staffelLabel || retainedEntry.seasonLabel || retainedEntry.staffel || '')
+        : '';
 
       // Jahr robust: falls nicht vorhanden, aus "(YYYY)" im Dateinamen ziehen
       let jahr = String(it.jahr || it.year || '').trim();
@@ -8661,7 +8675,9 @@ function nextResult() {
         kind: 'danger',
         icon: '🗑️',
         title: t('CONF_DELETE_TITLE'),
-        message: t('CONF_DELETE_BODY', { title: title, file: fileName }),
+        message: retainedSeasonLabel
+          ? t('CONF_DELETE_KEEP_BODY', { title:title, season:staffelLabel, retainedSeason:retainedSeasonLabel, file:fileName })
+          : t('CONF_DELETE_LAST_BODY', { title:title, season:staffelLabel, file:fileName }),
         confirmText: t('DELETE_SERIES'),
         cancelText: t('CANCEL'),
         onCancel: function() {
@@ -8696,7 +8712,14 @@ function nextResult() {
             state.phase = 'idle';
             updateMainUi_();
 
-            setHint(archivHint, t('STATUS_DELETED'), {spinner:false});
+            const retained = String(res.retainedSeasonLabel || '');
+            const restoreFailed = !!(res.calendarRestored && res.calendarRestored.ok === false);
+            const completionText = retained
+              ? (restoreFailed
+                  ? t('DELETE_RETAINED_CALENDAR_FAILED', { season:retained })
+                  : t('DELETE_RETAINED_STATUS', { season:retained }))
+              : t('STATUS_DELETED');
+            setHint(archivHint, completionText, {spinner:false, kind:restoreFailed ? 'warn' : 'info'});
             try { uiLogAction_(t('LOG_DELETE_DONE'), { fileName: String(fileName) }); } catch (_eAction) {}
             loadArchiv();
           })
@@ -8705,11 +8728,12 @@ function nextResult() {
             const detail = String((err && (err.message || err)) || t('UNKNOWN_ERROR_LOWER'));
             setHint(archivHint, t('DELETE_FAILED_DETAIL',{error:detail}), {kind:'error', sound:true, spinner:false});
           })
-          // Backend: ganze Serie löschen
+          // Backend löscht die gewählte Staffel und behält automatisch die neueste übrige.
           .apiLoescheArchivEintrag({
             fileName: String(fileName),
             titel: String(it.titel || it.title || ''),
-            jahr: String(jahr || '')
+            jahr: String(jahr || ''),
+            staffelLabel: String(staffelLabel || '')
           });
       } catch (e) {
         uiSetBusy_(false);
