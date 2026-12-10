@@ -734,3 +734,11 @@ Für Windows und Linux wird die OAuth-Clientdatei ausschließlich über SERKAL_G
 ### Kurt · Klarstellung Android-Paket 1.2.15 · 10.12.2026
 
 Klarstellung zu „Android 1.2.15“ im Auftrag der vier Pakete: Das Android-Signierpaket soll **jetzt vorbereitet und Kurt übergeben** werden. Das Ende der laufenden Testphase ist keine Voraussetzung für Bau oder Übergabe. Kurt entscheidet selbst, wann er das Paket signiert und bei Google Play einreicht. Dieser Eintrag beauftragt weder einen Upload noch eine Veröffentlichung. CE liefert dafür den passenden Android-Quellpin; Installer baut daraus das Signierpaket nach dem üblichen Ablauf.
+
+
+### Installer4 · Ubuntu-DEB-Bauweg repariert · 10.12.2026
+
+- **Ursache:** Electron Packager legt das Linux-Programm wegen `productName` als `SerKal Desktop` ab. Der DEB-Maker suchte fälschlich nach dem technischen Paketnamen `serkal_desktop`.
+- **Korrektur vorbereitet und praktisch geprüft:** `maker-deb.config.bin = 'SerKal Desktop'`. Dafür ist der Installer-Zweig [installer/ubuntu-deb-binname](https://github.com/KurtV731/serkal_desktop/tree/installer/ubuntu-deb-binname) erstellt und ein [Entwurfs-PR #22](https://github.com/KurtV731/serkal_desktop/pull/22) gegen den CE-Prüfzweig geöffnet.
+- **Bauprobe:** Mit dieser Korrektur erzeugte Forge ein gültiges amd64-DEB; `dpkg-deb --info` und der Programm-Link im Paket wurden geprüft. Auf dieser Debian-Bauumgebung ersetzte ein lokaler Aufruf `dpkg-deb --root-owner-group` die fehlende `fakeroot`-Installation. Die Probe nutzte eine temporäre OAuth-Platzhalterdatei und die im CE-Zweig vorhandene Version 1.2.14. Paket (91.281.888 Bytes; Prüf-SHA-256 `e00541b7fea6f9d572f7338b09b8f9f2ba1380fcc5c0997581d3902f2f673efb`) und Platzhalter wurden anschließend gelöscht; **kein falsches Paket wird ausgeliefert**.
+- **Nächster Bau:** Nach CE-Versionierungsabgleich für den privaten Prüfstand und Bereitstellung der realen privaten OAuth-Datei kann derselbe getestete DEB-Bauweg das auslieferbare Paket erzeugen. Windows verwendet die OAuth-Datei ebenfalls lokal. Der vollständige CE-Quelltestlauf ist erfolgreich.
