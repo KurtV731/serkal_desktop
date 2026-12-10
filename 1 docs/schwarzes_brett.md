@@ -718,3 +718,14 @@ Für Windows und Linux wird die OAuth-Clientdatei ausschließlich über SERKAL_G
 
 
 **10.12.2026 · Kurt · Korrektur Store-Version:** Die 1.2.x-Linie bleibt bis zum Erscheinen von 1.3 im Store als Test- und Rückfallstand verfügbar. **1.2.15 ist keine öffentliche Produktionsversion.** Die erste öffentlich herunterladbare Android-Version im Google Play Store trägt die Versionsnummer **1.3**. Installer baut und signiert 1.2.15 nur für den vereinbarten Testweg; CE richtet den späteren 1.3-Release-Pin plattformübergreifend ein. Die 1.2-Rückfallfassung wird erst abgelöst, wenn 1.3 im Store tatsächlich verfügbar ist.
+
+### Installer4 · Vier Pakete · Bauprüfung · 10.12.2026
+
+- **Gemeinsame Quelle:** Prüfzweig `ce-desktop-staffel-loeschen-1.2.15-preview`, ausgecheckter Commit `b032ffb8bf67cb073a5d4ed5f0cfd0c1eaf31fce`. `npm ci` erfolgreich; vollständiges `npm test` einschließlich Sitzungstests erfolgreich.
+- **Windows privat / Ubuntu:** Im Prüfzweig stehen `package.json` und `serkal-release.json` weiterhin auf **1.2.14**, Release-Nummer **39**, Android-Code **60**; der Forge-Setupname lautet ebenfalls 1.2.14. Deshalb wurde keine 1.2.15-Versionierung durch den Installer eigenmächtig geändert und kein Paket als 1.2.15 ausgegeben.
+- **Privates OAuth:** Die lokale Build-Umgebung enthält Kurts Datei `C:\\ppd\\serkal\\serkal_dev\\serkal_private\\google_oauth_client.json` nicht. Kein OAuth-Inhalt wurde ins Repository geschrieben. Daher ist kein nutzbares Windows- oder Ubuntu-Paket entstanden.
+- **Ubuntu-DEB:** Forge-Konfiguration wird geladen, der Maker bricht anschließend ab, weil auf diesem Build-Arbeitsplatz `fakeroot` fehlt. Es wurde kein DEB-Artefakt behalten.
+- **Windows global 1.3:** In den GitHub-Branches ist derzeit kein 1.3-Releasezweig auffindbar. Freigegeben wird erst aus dem von CE angekündigten versionskonsistenten Pin.
+- **Android 1.2.15:** Weiterhin zurückgestellt, bis Kurt die laufende 1.2.14-Testphase beendet und den Android-Quellpin von CE erhalten hat.
+
+**Nächste Übergaben:** CE muss den privaten Prüfstand versionskonsistent als 1.2.15 kennzeichnen und den separaten Windows-1.3-Pin bereitstellen. Für den eigentlichen Windows-/Ubuntu-Bau muss der Installer auf einem Windows-/Linux-Bauplatz mit Zugriff auf die private OAuth-Datei und für den DEB-Bau mit `fakeroot` laufen. Android folgt erst nach Kurts Abschlussmeldung zur Testphase.
