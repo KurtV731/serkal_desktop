@@ -844,8 +844,12 @@ async function archiveDeleteSeries_(payload) {
     try {
         const data = payload || {};
         const fileName = String(data.fileName || "").trim();
+        const selectedSeasonLabel = String(data.staffelLabel || data.seasonLabel || "").trim().toUpperCase();
         if (!fileName || path.basename(fileName) !== fileName || !fileName.toLowerCase().endsWith(".txt")) {
             return { ok:false, message:bt_("ARCHIVE_FILENAME_INVALID") };
+        }
+        if (selectedSeasonLabel && !/^S\d{1,2}$/.test(selectedSeasonLabel)) {
+            return { ok:false, message:bt_("SEASON_LABEL_INVALID") };
         }
 
         const folder = archiveFolderPath_();
@@ -868,6 +872,18 @@ async function archiveDeleteSeries_(payload) {
         const entries = lines
             .map(line => archiveEntryFromLine_(fileName, stats, line))
             .filter(Boolean);
+
+        // The archive stores a whole series in one file. When the user deletes
+        // one displayed season, preserve the newest other season in memory so
+        // the existing whole-series calendar cleanup can still be reused.
+        if (selectedSeasonLabel && !entries.some(entry => entry.staffelLabel === selectedSeasonLabel)) {
+            return { ok:false, message:bt_("SEASON_NOT_FOUND", { value:selectedSeasonLabel }) };
+        }
+        const retainedEntry = selectedSeasonLabel
+            ? entries
+                .filter(entry => entry.staffelLabel !== selectedSeasonLabel)
+                .sort((a,b) => Number(String(b.staffelLabel).replace(/\D/g,"")) - Number(String(a.staffelLabel).replace(/\D/g,"")))[0] || null
+            : null;
 
         const settings = readSettings_();
         const calendarMode = String(settings.calendar.mode || "").toLowerCase();
@@ -975,14 +991,39 @@ async function archiveDeleteSeries_(payload) {
             }
         }
 
-        fs.unlinkSync(fullPath);
+        if (retainedEntry) {
+            // No backup file is created. The retained archive row is held only
+            // in memory while the old calendar events are removed, then the
+            // same series file is rewritten with that one newest remaining row.
+            fs.writeFileSync(fullPath, String(retainedEntry.raw || "").trim() + "\n", "utf8");
+        } else {
+            fs.unlinkSync(fullPath);
+        }
+
+        let calendarRestored = null;
+        if (retainedEntry && calendarMode === "google" && !copyLocalMode_ &&
+            Array.isArray(retainedEntry.activeDates) && retainedEntry.activeDates.length) {
+            calendarRestored = await googleCalendarInsertSeason_({
+                titel:retainedEntry.title || retainedEntry.titel,
+                jahr:retainedEntry.year || retainedEntry.jahr,
+                staffelLabel:retainedEntry.staffelLabel,
+                tmdbId:retainedEntry.tmdbId,
+                episoden:retainedEntry.episoden,
+                termindaten:retainedEntry.activeDates
+            });
+        }
         const loaded = archiveLoad_();
         return {
             ok:true,
-            message:bt_("SERIES_DELETED", { file:fileName }),
+            message:retainedEntry
+                ? bt_("SEASON_DELETED_RETAINED", { season:retainedEntry.staffelLabel })
+                : bt_("SERIES_DELETED", { file:fileName }),
             fileName,
+            deletedSeasonLabel:selectedSeasonLabel || "",
+            retainedSeasonLabel:retainedEntry ? retainedEntry.staffelLabel : "",
             calendarMode:calendarMode || "none",
             calendarDeleted,
+            calendarRestored,
             daten:loaded.daten,
             count:loaded.count
         };
