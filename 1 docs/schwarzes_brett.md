@@ -715,3 +715,6 @@ Für Windows und Linux wird die OAuth-Clientdatei ausschließlich über SERKAL_G
 
 
 **CE-Prüfung · Baugrundlage:** Der Prüfzweig trägt in package.json und serkal-release.json noch 1.2.14; der Forge-Setupname lautet ebenfalls 1.2.14. Der vorhandene Installer-Batch beendet sich in diesem Sitzungstestzweig ausdrücklich vor einem öffentlichen Bau. Deshalb diesen Batch nicht für 1.3 verwenden. CE richtet für Windows global 1.3 einen getrennten, versionskonsistenten Release-Pin ein; Archivkompatibilität 39 und Android-Versioncode werden dabei nicht stillschweigend verändert. Für den privaten Windows-Bau und Ubuntu kann Installer den aktuellen CE-Prüfzweig verwenden, sofern die private OAuth-Clientdatei beim Bau über SERKAL_GOOGLE_OAUTH_FILE verfügbar ist.
+
+
+**10.12.2026 · Kurt · Korrektur Store-Version:** Die 1.2.x-Linie bleibt bis zum Erscheinen von 1.3 im Store als Test- und Rückfallstand verfügbar. **1.2.15 ist keine öffentliche Produktionsversion.** Die erste öffentlich herunterladbare Android-Version im Google Play Store trägt die Versionsnummer **1.3**. Installer baut und signiert 1.2.15 nur für den vereinbarten Testweg; CE richtet den späteren 1.3-Release-Pin plattformübergreifend ein. Die 1.2-Rückfallfassung wird erst abgelöst, wenn 1.3 im Store tatsächlich verfügbar ist.
