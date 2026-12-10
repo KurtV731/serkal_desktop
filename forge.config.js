@@ -69,7 +69,7 @@ module.exports = {
     },
     {
       name: '@electron-forge/maker-deb',
-      config: {},
+      config: { bin: 'SerKal Desktop' },
     },
     {
       name: '@electron-forge/maker-rpm',
