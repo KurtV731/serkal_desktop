@@ -2769,6 +2769,54 @@ async function googleCalendarInsertSeason_(payload) {
         let duplicatesRemoved = 0;
         let protectedEvents = 0;
 
+        /*
+         * Vor dem Schreiben alle gleichnamigen Termine an anderen Tagen prüfen.
+         * Ein vorhandener SerKal-Termin darf nur dann verschoben werden, wenn
+         * seine stabile Serien-/Staffel-/Folgenidentität passt und seine
+         * gespeicherte Signatur unverändert ist. Unklare Termine schützen wir
+         * vor Änderungen und melden den Vorgang als geschützt zurück.
+         */
+        const exactEventsBySummary = new Map();
+        const movedEventsBySummary = new Map();
+        for (const block of blocks) {
+            const summary = title + " (" + year + ") " + seasonLabel + "E" + calendarPad2_(block.eFrom) +
+                (block.eTo !== block.eFrom ? ("–E" + calendarPad2_(block.eTo)) : "");
+            const exact = await googleCalendarFindExactEvents_(calendarId, summary, block.date);
+            exactEventsBySummary.set(summary, exact);
+            if (exact.length) continue;
+
+            const elsewhere = await googleCalendarFindSummaryAnywhere_(calendarId, summary);
+            const oldDateEvents = elsewhere.filter(event =>
+                String(event && event.start && (event.start.date || event.start.dateTime) || "").slice(0, 10) !== block.date
+            );
+            if (!oldDateEvents.length) continue;
+
+            const trusted = oldDateEvents.find(event => {
+                const privateData = event && event.extendedProperties && event.extendedProperties.private || {};
+                return String(privateData.serkal || "") === "1" &&
+                    String(privateData.tmdbId || "") === String(data.tmdbId || data.id || "") &&
+                    String(privateData.season || "").toUpperCase() === seasonLabel &&
+                    String(privateData.episodeFrom || "") === String(block.eFrom) &&
+                    String(privateData.episodeTo || "") === String(block.eTo || block.eFrom) &&
+                    !googleCalendarEventWasManuallyChanged_(event);
+            });
+            if (!trusted) {
+                protectedEvents++;
+                logWrite_("INFO", "WARTUNG", bt_("GOOGLE_MANUAL_MOVE_PROTECTED"), {
+                    titel:summary,
+                    archivDatum:block.date,
+                    kalenderDatum:String(oldDateEvents[0] && oldDateEvents[0].start &&
+                        (oldDateEvents[0].start.date || oldDateEvents[0].start.dateTime) || "").slice(0, 10)
+                });
+                return {
+                    ok:true, mode:"google", skipped:true, protected:true,
+                    reason:"manual_calendar_change", created:0, updated:0,
+                    duplicatesRemoved:0, protectedEvents, events:blocks.length, calendarId
+                };
+            }
+            movedEventsBySummary.set(summary, trusted);
+        }
+
         for (const block of blocks) {
             logWrite_("TRACE", "KAL", bt_("GOOGLE_BLOCK_START"), {
                 datum:block.date,
@@ -2799,7 +2847,7 @@ async function googleCalendarInsertSeason_(payload) {
              * verwendet. Deshalb vor einer Neuanlage fachlich nach dem
              * exakten Titel am exakten Tag suchen.
              */
-            const exactEvents = await googleCalendarFindExactEvents_(calendarId, summary, block.date);
+            const exactEvents = exactEventsBySummary.get(summary) || [];
             if (exactEvents.length) {
                 const keep = exactEvents[0];
                 const keepId = String(keep && keep.id || "");
@@ -2828,18 +2876,20 @@ async function googleCalendarInsertSeason_(payload) {
                 continue;
             }
 
-            /*
-             * Gleicher Termintext an einem anderen Tag bedeutet regelmäßig:
-             * Kurt hat den Termin händisch verschoben. Nicht zurücksetzen.
-             */
-            const sameSummaryElsewhere = await googleCalendarFindSummaryAnywhere_(calendarId, summary);
-            if (sameSummaryElsewhere.length) {
-                protectedEvents++;
-                logWrite_("INFO", "WARTUNG", bt_("GOOGLE_MANUAL_MOVE_PROTECTED"), {
+            const movedEvent = movedEventsBySummary.get(summary);
+            if (movedEvent) {
+                const movedId = String(movedEvent.id || "");
+                if (!movedId) throw new Error(bt_("GOOGLE_EVENT_NO_ID"));
+                const movedResult = await googleCalendarApi_("PUT", calendarId, movedId, eventBase);
+                if (!movedResult.ok) {
+                    const detail = movedResult.data && movedResult.data.error && movedResult.data.error.message;
+                    throw new Error(detail || bt_("GOOGLE_HTTP_ERROR", { status:movedResult.status }));
+                }
+                updated++;
+                logWrite_("INFO", "WARTUNG", bt_("MAINT_CHANGE_APPLIED"), {
                     titel:summary,
-                    archivDatum:block.date,
-                    kalenderDatum:String(sameSummaryElsewhere[0] && sameSummaryElsewhere[0].start &&
-                        (sameSummaryElsewhere[0].start.date || sameSummaryElsewhere[0].start.dateTime) || "").slice(0, 10)
+                    kalenderAlt:String(movedEvent.start && (movedEvent.start.date || movedEvent.start.dateTime) || "").slice(0, 10),
+                    kalenderNeu:block.date
                 });
                 continue;
             }
@@ -2912,7 +2962,38 @@ async function googleCalendarInsertSeason_(payload) {
             }
         }
 
-        return { ok:true, mode:"google", created, updated, duplicatesRemoved, protectedEvents, events:blocks.length, calendarId };
+        let announcementsRemoved = 0;
+        if (!provisional && Number(data.tmdbId || data.id || 0)) {
+            const allEvents = await googleCalendarManagedEvents_(calendarId, true);
+            const announcedPrefix = String(bt_("CALENDAR_ANNOUNCED_START") || "").trim().toLocaleLowerCase("de-DE") + ":";
+            for (const event of allEvents) {
+                const privateData = event && event.extendedProperties && event.extendedProperties.private || {};
+                const sameSeason = String(privateData.tmdbId || "") === String(data.tmdbId || data.id || "") &&
+                    String(privateData.season || "").toUpperCase() === seasonLabel;
+                const summaryText = String(event && event.summary || "").trim();
+                const isAnnouncement = String(privateData.serkal || "") === "announcement" ||
+                    (announcedPrefix !== ":" && summaryText.toLocaleLowerCase("de-DE").startsWith(announcedPrefix));
+                if (!sameSeason || !isAnnouncement) continue;
+                const storedSignature = String(privateData.serkalSignature || "");
+                if (storedSignature && googleCalendarEventWasManuallyChanged_(event)) continue;
+                const announcementId = String(event && event.id || "");
+                if (!announcementId) continue;
+                const deleted = await googleCalendarApi_("DELETE", calendarId, announcementId, null);
+                if (!deleted.ok && deleted.status !== 404 && deleted.status !== 410) {
+                    const detail = deleted.data && deleted.data.error && deleted.data.error.message;
+                    throw new Error(detail || bt_("MAINT_STALE_REMOVE_FAILED"));
+                }
+                announcementsRemoved++;
+                logWrite_("INFO", "WARTUNG", bt_("MAINT_CHANGE_APPLIED"), {
+                    titel:summaryText,
+                    entfernterAnkuendigungstermin:String(event.start && (event.start.date || event.start.dateTime) || "").slice(0, 10)
+                });
+            }
+        }
+        return {
+            ok:true, mode:"google", created, updated, duplicatesRemoved,
+            protectedEvents, removed:announcementsRemoved, events:blocks.length, calendarId
+        };
     } catch (err) {
         logWrite_("ERROR", "KAL", bt_("GOOGLE_ENTRY_FINAL_FAILED"), {
             fehler:String(err && err.message || err)
