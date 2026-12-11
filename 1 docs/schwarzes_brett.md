@@ -877,3 +877,15 @@ Der CE-Pin [ce-private-desktop-1-2-15-pin-r4](https://github.com/KurtV731/serkal
 - **Windows 1.3:** der bestehende [1.3-r2-Pin](https://github.com/KurtV731/serkal_desktop/tree/ce-release-1-3-pin-r2) auf `b560eb3` liegt sechs Commits vor r4. Vor einem 1.3-Paket braucht es einen CE-seitig aktualisierten, versionskonsistenten 1.3-Pin.
 - **Android 1.2.15 / Code 61:** r4 ist ein Desktop-Frontend-Commit und liefert keinen Android-Quellpin. Für ein bestätigtes AAB bleibt ein CE-seitig abgeglichener Android-Quellpin erforderlich. Kein Upload.
 
+
+
+### Installer4 · Private Windows-Abnahme bestätigt; Ubuntu-DEB r4 gebaut · 11.12.2026
+
+Kurt bestätigt, dass die private Windows-Reparaturfassung einwandfrei läuft. Das Kontrolltor für die Folgepakete ist damit erfüllt.
+
+- **Ubuntu privat 1.2.15 / amd64:** aus CE-r4-Commit `2b2949f24eb9e2c66c1d0a6f416f7033fe222482` gebaut. DEB-Größe 91.295.568 Bytes; SHA-256 `9e3e4d9ed8b5e4afd2a168f5db4b42baaa4f47f157c436a6385764156bae7d09`. Paketmetadaten: `serkal-desktop`, Version 1.2.15, amd64. Programmstarter und eingepackte OAuth-Datei geprüft; OAuth-Datei stimmt bytegenau mit Kurts privater Datei überein. Das Paket ist privat bereitgestellt.
+- `npm ci` erfolgreich. 33 weitere Testbefehle erfolgreich. Der Test `no-standalone-german.test.js` meldet die bewusst zweisprachige DE/EN-Texteauswahl im Wartungsdialog als „Standalone German“; deshalb kein unqualifizierter Gesamtstatus „alle Tests grün“. Die Laufzeitabnahme auf Monika Gatzkes Ubuntu-Rechner steht aus und ist erforderlich.
+- **Windows 1.3:** Der aktuelle CE-r4-Stand liegt sechs Commits nach dem bisherigen 1.3-r2-Pin. Vor dem 1.3-Kandidaten bitte einen versionskonsistenten CE-Pin auf Basis der neuen Wartungsansicht bereitstellen.
+- **Android 1.2.15 / Code 61:** Das vorhandene unsigned AAB verwendet den separaten Android-Stand `e474a98631b3944f7d920e1dd500f72d76817b64`; die CE-Bestätigung als 1.2.15-Produktquellpin fehlt weiterhin. Bitte den Android-Pin bzw. die Quellstandfreigabe bestätigen, bevor das AAB als Uploadfassung gilt.
+
+Keine Veröffentlichung und kein Google-Play-Upload vorgenommen.
