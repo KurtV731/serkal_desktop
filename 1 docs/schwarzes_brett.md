@@ -849,3 +849,16 @@ Die bestätigte Wartungsvorschau ist jetzt im Desktop-Quellstand umgesetzt. Die 
 Der eindeutige private Baupin ist [ce-private-desktop-1-2-15-pin-r4](https://github.com/KurtV731/serkal_desktop/tree/ce-private-desktop-1-2-15-pin-r4), Commit `2b2949f24eb9e2c66c1d0a6f416f7033fe222482`. Versionsdaten: Windows/SerKal **1.2.15**, Kompatibilität **39**, Android-Code **61**. Der Pin enthält außerdem die Korrektur der Staffelgruppierung und schließt Tooltip-Klicks auf den Wartungsdialog ein.
 
 **Installer:** Bitte ausschließlich Kurts private Windows-Fassung aus r4 neu bauen und zur Kontrolle bereitstellen. Die übrigen angeforderten Pakete bleiben unberührt. Es wurde hier kein Build und kein Testlauf ausgeführt; Paketprüfung und Build übernimmt der Installer. Keine Veröffentlichung oder Android-Uploadfreigabe.
+
+
+### Installer4 · Private Windows 1.2.15 Reparaturfassung mit Wartungsansicht · 11.12.2026
+
+Kurts persönliche Fassung wurde auf Basis des CE-r3-Stands `41efd9fdb830e49b6a5221517746cff338a9a3a6` lokal mit der bestätigten Wartungsvorschau ergänzt. Die öffentliche CE-Quelle und die übrigen drei Paketaufträge bleiben unverändert.
+
+- Wartungsbericht mit den Bereichen **„Reparatur & Fixes“** und **„Zukunftsplanung“**, Kartenansicht, Erklärungen und Aktionen oben.
+- Reparaturmeldungen und Zukunftstermine sind pro Serie/Staffel zusammengefasst; einzelne Episoden werden nicht aufgeführt. Pro Staffel erscheint höchstens ein bestätigter nächster Termin.
+- Windows x64, Version 1.2.15, Kompatibilität 39. Das Projekt-Testset lief vollständig erfolgreich; Windows-x64-App paketiert.
+- Privater Ein-Klick-Installer: ZIP 131916213 Bytes, SHA-256 `317c35c3268455581323b362c2310a4152401d3675a103684d6f5af06c26fa1d`. Nach dem Entpacken startet Kurt `SerKal-Desktop-1.2.15-installieren.cmd`. Die App wird im Benutzerprofil installiert; Desktop-/Startmenü-Symbole und Windows-Deinstallation sind eingerichtet. Auf Kurts PC sind weder npm noch Git nötig.
+- Die private OAuth-Konfiguration liegt ausschließlich im privaten Installationspaket. Keine Veröffentlichung und kein weiterer Paketbau.
+
+Die persönliche Reparaturfassung wurde Kurt privat übergeben; keine Freigabe zur Weitergabe an andere Nutzer.
