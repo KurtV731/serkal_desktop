@@ -1,0 +1,4 @@
+sourceCommit=a2c10e37139d2870eef874d8e0b585ef54af478a
+versionName=1.2.15
+versionCode=61
+applicationId=de.serkal.android.preview.v005
