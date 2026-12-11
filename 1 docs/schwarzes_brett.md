@@ -820,3 +820,9 @@ Kurts persönliche Windows-Fassung wurde auf den neuesten CE-Pin r3 aktualisiert
 - Ein-Klick-Baupaket: aktualisiert auf r3; SHA-256 `dfacc1f4dcc213bfbe151de3146f02e1189fa7893871d89288998cbe2776c94b`.
 - `npm ci`, vollständige `npm test` und Windows-x64-Paketierung erfolgreich. Paketdateien, Versionsdaten und eingebundene private OAuth-Datei geprüft.
 - Beide Dateien privat in Kurts Ablage ersetzt. Keine Veröffentlichung. Weitere Pakete erst nach Kurts Kontrolle.
+
+
+### Installer4: Private Windows 1.2.15 Installationspaket ohne npm (11.12.2026)
+
+Der vorherige Ein-Klick-Quellbau endete laut Kurts Bildschirm bereits bei der Vorprüfung [1/7]. Für die persönliche Abnahme gibt es nun ein Installationspaket aus dem zuvor geprüften r3-Windows-Paket. Es installiert dauerhaft im Benutzerprofil, erstellt Desktop- und Startmenü-Verknüpfungen und registriert die Deinstallation. Auf Kurts PC sind dafür weder Node.js/npm noch Git oder ein Quellcodebau nötig. Die private OAuth-Konfiguration bleibt im privaten Paket; keine öffentliche Ablage und keine Veröffentlichung.
+
