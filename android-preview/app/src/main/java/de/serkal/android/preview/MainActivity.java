@@ -760,6 +760,10 @@ public class MainActivity extends Activity {
         if(copySyncStatus!=null){copySyncStatus.setText(label);copySyncStatus.setContentDescription(label);}
         if (exitStatus != null) exitStatus.setTextColor(archiveCopy.busy() ? 0xfff1c40f : (archiveCopy.hasChanges() || archiveCopy.calendarIncomplete() || !archiveCopy.message().isEmpty() ? RED : 0xff2ecc71));
         if(copySyncButton!=null){copySyncButton.setEnabled(!archiveCopy.busy());copySyncButton.setVisibility(archiveCopy.status().equals("loading")||!archiveCopy.message().isEmpty()?View.VISIBLE:View.GONE);}
+        if(archiveCopy.takeResumeTransfer()){
+            final AndroidArchiveSession resumed=archiveCopy;
+            resumed.finish(()->handler.post(()->{if(archiveCopy==resumed&&!isFinishing()&&!isDestroyed())refreshLocalCopy();}));
+        }
         if(authorityButton!=null){boolean available=archiveCopy.canMakeAuthoritative();authorityButton.setVisibility(available?View.VISIBLE:View.GONE);authorityButton.setEnabled(available);}
     }
 
@@ -888,7 +892,7 @@ public class MainActivity extends Activity {
             } else if(action.equals("insert") || action.equals("delete")){
                 resetSearch();
             }
-            statusText.setText(english ? "Saved locally. Google transfer runs in the background." : "Lokal gespeichert. Google-Übertragung läuft im Hintergrund.");
+            statusText.setText(english ? "Saved locally. Google transfer follows on exit." : "Lokal gespeichert. Google-Übertragung folgt beim Beenden.");
         }catch(Exception error){SessionDiagnostics.event(this, "ARCHIVE_SAVE_FAILED");statusText.setText(english ? "Could not save locally. Nothing confirmed." : "Lokal konnte nicht gespeichert werden. Nichts bestätigt.");}
     }
     private void confirmSearchReset() {
@@ -1166,6 +1170,8 @@ public class MainActivity extends Activity {
         reply.setSingleLine(true);
         reply.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         reply.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(254)});
+        String knownAddress = googleUser != null ? googleUser.email : getPreferences(0).getString("lastEmail", "");
+        if (android.util.Patterns.EMAIL_ADDRESS.matcher(knownAddress).matches()) reply.setText(knownAddress);
         content.addView(reply);
         android.widget.CheckBox attachment = new android.widget.CheckBox(this);
         attachment.setText(english ? "Attach as text file" : "Als Textdatei anhängen");
@@ -1289,8 +1295,8 @@ public class MainActivity extends Activity {
         if(!writeReady() || selectedArchiveEntry==null)return;
         final JSONObject entry=selectedArchiveEntry;
         archiveDialogOpen=true;
-        dialogBuilder().setTitle(english ? "Delete all archived seasons?" : "Alle archivierten Staffeln löschen?")
-            .setMessage(entry.optString("title")+(english ? " – including its calendar events." : " – einschließlich ihrer Kalendertermine."))
+        dialogBuilder().setTitle(english ? "Clean up archived seasons?" : "Archivierte Staffeln bereinigen?")
+            .setMessage(entry.optString("title")+(english ? " – only the highest season other than the selected season remains, with its calendar entries. If no other season exists, the series is removed." : " – die ausgewählte Staffel wird entfernt. Nur die höchste der übrigen Staffeln mit ihren Kalendereinträgen bleibt erhalten. Ist keine weitere Staffel vorhanden, wird die Serie gelöscht."))
             .setPositiveButton(english ? "Delete" : "Löschen",(d,w)->{try{sendRequest("delete",new JSONObject().put("tmdbId",entry.getInt("tmdbId")).put("seasonLabel",entry.getString("seasonLabel")));}catch(Exception ignored){}})
             .setNegativeButton(english ? "Cancel" : "Abbrechen",null).setOnDismissListener(_closedDialog -> archiveDialogOpen=false).show();
     }

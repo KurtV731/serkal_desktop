@@ -135,13 +135,29 @@ final class ArchiveCodec {
             SeasonAnnouncements.update(announcementList,payload.getInt("staffelNummer"),payload.getString("announcedStart"),payload.getString("titel"),payload.optString("calendarLanguage").equals("en"),today);
             for(int i=0;i<announcementList.length();i++)if(announcementList.getJSONObject(i).optInt("season")==payload.getInt("staffelNummer"))announcementList.getJSONObject(i).put("episodeCount",Math.max(announcementList.getJSONObject(i).optInt("episodeCount"),payload.optInt("episoden")));
         }
+        int retainSeason=-1;
+        if(action.equals("delete")){
+            boolean selectedExists=false;
+            for(int i=0;i<files.length();i++)for(String raw:files.getJSONObject(i).getString("content").split("\\r?\\n")){
+                Map<String,String> f=fields(raw);
+                if(number(f.getOrDefault("tmdb","0"))!=id)continue;
+                String label=f.getOrDefault("season","");
+                if(label.equalsIgnoreCase(season)){selectedExists=true;continue;}
+                if(label.matches("(?i)S\\d+"))retainSeason=Math.max(retainSeason,number(label.substring(1)));
+            }
+            if(!selectedExists)throw new Exception("COPY_ENTRY_MISSING");
+        }
         boolean found=false;JSONArray result=new JSONArray();String target="";
         for(int i=0;i<files.length();i++){
             JSONObject file=files.getJSONObject(i);StringBuilder content=new StringBuilder();boolean fileHas=false;
             for(String raw:file.getString("content").split("\\r?\\n",-1)) {
                 LinkedHashMap<String,String> f=fields(raw);boolean matches=number(f.getOrDefault("tmdb","0"))==id;
                 if(matches){fileHas=true;if(provisional){f.put("announcements",encode(announcementList.toString()));raw=line(f);}}
-                if(matches && action.equals("delete")){found=true;continue;}
+                if(matches && action.equals("delete")){
+                    found=true;
+                    String label=f.getOrDefault("season","");
+                    if(retainSeason<0||!label.matches("(?i)S\\d+")||number(label.substring(1))!=retainSeason)continue;
+                }
                 if(matches && f.getOrDefault("season","").equalsIgnoreCase(season)) {
                     found=true;
                     if(action.equals("seen")){f.put("seen",payload.optBoolean("seen")?"1":"0");raw=line(f);}
