@@ -747,7 +747,6 @@ function archiveLoad_() {
 function archiveInsert_(payload) {
     try {
         const data = payload || {};
-        const provisional = Boolean(data.announcementOnly) || data.dateFlag === "ANNOUNCED";
         const title = String(data.titel || data.title || data.name || "").trim();
         const year = String(data.jahr || data.year || "").trim();
         const seasonNumber = Number(data.staffelNummer || data.seasonNumber || String(data.staffelLabel || data.seasonLabel || "").replace(/\D/g,""));
@@ -2675,6 +2674,7 @@ function googleCalendarEventIdCandidates_(payload, block) {
 async function googleCalendarInsertSeason_(payload) {
     try {
         const data = payload || {};
+        const provisional = Boolean(data.announcementOnly) || data.dateFlag === "ANNOUNCED";
         const title = String(data.titel || data.title || data.name || "").trim();
         const year = String(data.jahrOverride || data.jahr || data.year || "").trim();
         const seasonNumber = Number(data.staffelOverride || data.staffelNummer || data.seasonNumber ||
