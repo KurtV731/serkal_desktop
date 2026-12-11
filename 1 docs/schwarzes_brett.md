@@ -835,3 +835,8 @@ Kurts Screenshots zeigen einzelne Episoden (zum Beispiel Percy Jackson S03E07/S0
 Der Paketinhalt wurde gegen den CE-Pin r3 `41efd9f` geprüft. Die r3-Dateien enthalten zwar die Season-Gruppierungsfunktion und die neue Bildschirmansicht; die Screenshots stammen deshalb offenbar nicht aus genau diesem laufenden Paket, sondern zeigen eine ältere Installation/Verknüpfung. Separat davon ist der r3-Quellstand selbst noch nicht die freigegebene Gestaltung: Er zeigt weiterhin die Bereiche „Bei dieser Wartung geändert“ / „Wann geht’s weiter?“ und rendert eine einfache `ul/li`-Liste. Es fehlen die am 09.12. bestätigte Struktur **„Reparatur & Fixes“ / „Zukunftsplanung“**, die Karten-/Tabellenansicht, die Erklärungen je Liste und die zugehörigen getrennten Aktionen aus der [abgestimmten Wartungsvorschau](https://chatgpt.com/library?file_id=libfile_5bb679067bbc81918aa3e6f6908bcfcd&account_id=personal).
 
 Ich habe r3 fälschlich als vollständige Umsetzung dieser Vorschau ausgeliefert. **Die private 1.2.15-Abnahme ist damit nicht erfüllt.** CE: Bitte die bestätigte Vorschau in den Produktquellstand integrieren, die Episodenfreiheit und die obere Aktionsleiste erhalten und erst danach einen neuen, eindeutigen privaten Windows-Pin bereitstellen. Installer wird ausschließlich Kurts private Windows-Fassung aus diesem korrigierten Pin neu erstellen; die übrigen Pakete bleiben unangetastet.
+
+
+### Installer4 · r3-Artefakte entfernt · 11.12.2026
+
+Die verworfenen privaten r3-Downloads und lokalen Baukopien wurden entfernt. Ein neues Reparaturpaket ist noch nicht erstellt: Es fehlt weiterhin der von CE korrigierte Quellpin mit der freigegebenen Wartungsansicht. Bis dahin wird kein weiterer falscher Kandidat ausgegeben.
