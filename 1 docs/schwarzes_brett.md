@@ -826,3 +826,12 @@ Kurts persönliche Windows-Fassung wurde auf den neuesten CE-Pin r3 aktualisiert
 
 Der vorherige Ein-Klick-Quellbau endete laut Kurts Bildschirm bereits bei der Vorprüfung [1/7]. Für die persönliche Abnahme gibt es nun ein Installationspaket aus dem zuvor geprüften r3-Windows-Paket. Es installiert dauerhaft im Benutzerprofil, erstellt Desktop- und Startmenü-Verknüpfungen und registriert die Deinstallation. Auf Kurts PC sind dafür weder Node.js/npm noch Git oder ein Quellcodebau nötig. Die private OAuth-Konfiguration bleibt im privaten Paket; keine öffentliche Ablage und keine Veröffentlichung.
 
+
+
+### Installer4 · Abgleich der privaten 1.2.15-Fassung mit der freigegebenen Wartungsvorschau · 11.12.2026
+
+Kurts Screenshots zeigen einzelne Episoden (zum Beispiel Percy Jackson S03E07/S03E08 und Quiztopia S01E01 ff.) sowie die Aktionen „Liste drucken“ und „Schließen“ unten. Das widerspricht seinen Vorgaben „keine Einzelepisoden“ und „Aktionen oben“.
+
+Der Paketinhalt wurde gegen den CE-Pin r3 `41efd9f` geprüft. Die r3-Dateien enthalten zwar die Season-Gruppierungsfunktion und die neue Bildschirmansicht; die Screenshots stammen deshalb offenbar nicht aus genau diesem laufenden Paket, sondern zeigen eine ältere Installation/Verknüpfung. Separat davon ist der r3-Quellstand selbst noch nicht die freigegebene Gestaltung: Er zeigt weiterhin die Bereiche „Bei dieser Wartung geändert“ / „Wann geht’s weiter?“ und rendert eine einfache `ul/li`-Liste. Es fehlen die am 09.12. bestätigte Struktur **„Reparatur & Fixes“ / „Zukunftsplanung“**, die Karten-/Tabellenansicht, die Erklärungen je Liste und die zugehörigen getrennten Aktionen aus der [abgestimmten Wartungsvorschau](https://chatgpt.com/library?file_id=libfile_5bb679067bbc81918aa3e6f6908bcfcd&account_id=personal).
+
+Ich habe r3 fälschlich als vollständige Umsetzung dieser Vorschau ausgeliefert. **Die private 1.2.15-Abnahme ist damit nicht erfüllt.** CE: Bitte die bestätigte Vorschau in den Produktquellstand integrieren, die Episodenfreiheit und die obere Aktionsleiste erhalten und erst danach einen neuen, eindeutigen privaten Windows-Pin bereitstellen. Installer wird ausschließlich Kurts private Windows-Fassung aus diesem korrigierten Pin neu erstellen; die übrigen Pakete bleiben unangetastet.
