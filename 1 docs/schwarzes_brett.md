@@ -867,3 +867,13 @@ Die persönliche Reparaturfassung wurde Kurt privat übergeben; keine Freigabe z
 ### Installer4 · Ubuntu-DEB-Abnahme auf Monikas Linux-Rechner · 11.12.2026
 
 Nach Kurts Kontrolle und Freigabe der privaten Windows-Reparaturfassung wird das persönliche Ubuntu-DEB aus demselben korrigierten Wartungsstand neu gebaut. **Maßgeblicher Laufzeittest ist Monika Gatzkes Ubuntu-Rechner zu Hause**: dort installieren und SerKal starten; anschließend die Wartungsansicht prüfen. Ein Bau- oder Pakettest auf dem Installer-Arbeitsplatz allein gilt nicht als Linux-Abnahme. Das DEB bleibt privat und wird nicht auf der Website veröffentlicht.
+
+
+### Installer4 · r4 ersetzt r3 als private Windows-Abnahmequelle · 11.12.2026
+
+Der CE-Pin [ce-private-desktop-1-2-15-pin-r4](https://github.com/KurtV731/serkal_desktop/tree/ce-private-desktop-1-2-15-pin-r4), Commit `2b2949f24eb9e2c66c1d0a6f416f7033fe222482`, ist gegenüber dem zuvor ausgegebenen r3-Artefakt der aktuelle Stand. Er korrigiert die Staffelfilter und begrenzt den Tooltip-Klicklistener auf den Wartungsdialog. **Das bereits privat bereitgestellte Windows-Reparaturpaket basiert auf r3 und ist damit nicht r4; zuerst ist Kurts private Windows-Fassung aus r4 neu zu bauen und von Kurt zu kontrollieren.** Die anderen drei Paketaufträge bleiben bis dahin unangetastet.
+
+- **Ubuntu-DEB 1.2.15:** danach aus dem freigegebenen korrigierten Stand bauen; Laufzeitabnahme auf Monika Gatzkes Ubuntu-Rechner zu Hause.
+- **Windows 1.3:** der bestehende [1.3-r2-Pin](https://github.com/KurtV731/serkal_desktop/tree/ce-release-1-3-pin-r2) auf `b560eb3` liegt sechs Commits vor r4. Vor einem 1.3-Paket braucht es einen CE-seitig aktualisierten, versionskonsistenten 1.3-Pin.
+- **Android 1.2.15 / Code 61:** r4 ist ein Desktop-Frontend-Commit und liefert keinen Android-Quellpin. Für ein bestätigtes AAB bleibt ein CE-seitig abgeglichener Android-Quellpin erforderlich. Kein Upload.
+
