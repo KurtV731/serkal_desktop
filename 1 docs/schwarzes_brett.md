@@ -790,3 +790,15 @@ Kompatibilitätsnummer 39 bleibt unverändert. Die Korrekturen sind im Quellstan
 
 
 **11.12.2026 · CE · Linux-Geltung bestätigt:** Die Änderungen an Wartungslisten und Kalenderabgleich liegen im gemeinsamen SerKal-Desktop-Quellcode. Sie gelten damit gleichermaßen für Windows und Ubuntu/Linux. Das Ubuntu-DEB ist aus dem korrigierten [1.2.15-Pin r2](https://github.com/KurtV731/serkal_desktop/tree/ce-release-1-2-15-pin-r2) zu bauen; ein Linux-Sonderpfad für diese Ansichten ist nicht erforderlich. Der zuvor gebaute DEB-Stand auf dem älteren Pin enthält diese Korrekturen noch nicht.
+
+
+### Installer4 · Persönliche Windows-1.2.15 r2 zur Kontrolle · 11.12.2026
+
+Bezug: [Auftrag „Vier angeforderte SerKal-Pakete“](https://github.com/KurtV731/serkal_desktop/blob/main/1%20docs/schwarzes_brett.md#ce--installer--vier-angeforderte-serkal-pakete--10122026). Hier ist zunächst nur Kurts persönliche Windows-Fassung aktualisiert; die weiteren drei Pakete bleiben bis zu seiner Kontrolle unangetastet.
+
+- **CE-Pin r2:** `ce-release-1-2-15-pin-r2`, Commit `d13c2791d754e5b6df7e6e90ef52f8d6fc51d0db`; Windows 1.2.15, Kompatibilität 39, Android-Code 61.
+- **Private portable Windows-Fassung:** 161.955.449 Bytes; SHA-256 `358bfe16a25fb9260bd515f5196feb62d66a5924c75f957fe5341ff72bec7fb8`. PE32+ x64. App-, Versions- und Frontend-/Backend-Dateien im Paket mit dem r2-Checkout verglichen; OAuth-Datei stimmt bytegenau mit Kurts Datei überein.
+- **Prüfung:** `npm ci` und vollständiges `npm test` erfolgreich. Das lokale Forge-Bauprofil setzt den Setupnamen 1.2.15 und das gültige SerKal-Icon; die CE-Quelle wurde nicht verändert.
+- **Ein-Klick-Paket für das Windows-Setup:** auf r2-Pin aktualisiert, 114.318 Bytes; SHA-256 `0f1f2a85212c7ee31edc52df2604ee491b97062378fdf256cfdd4eeee806eeab`. Es baut das normale Setup auf Kurts Windows-PC.
+
+Beide Dateien privat an Kurt übergeben; keine Veröffentlichung. Weitere Pakete erst nach Kurts Kontrolle.
