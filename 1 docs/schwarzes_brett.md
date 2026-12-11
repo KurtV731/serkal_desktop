@@ -809,3 +809,14 @@ Beide Dateien privat an Kurt übergeben; keine Veröffentlichung. Weitere Pakete
 Kurt hatte bereits vorgegeben, dass bei langen Listen **Schließen und Drucken oben** stehen und eine **Bildschirmansicht zusätzlich zum Ausdruck** verfügbar ist. Im letzten privaten Desktop-Bau standen Drucken/Schließen unten; ein ausdrücklich anwählbarer Bildschirmmodus fehlte. Das ist korrigiert: Aktionsleiste direkt unter der Überschrift, beim Scrollen oben angeheftet; „Bildschirmansicht“ vergrößert den Bericht auf Bildschirmgröße und ist umschaltbar; „Liste drucken“ und „Schließen“ bleiben in derselben oberen Leiste.
 
 Für Kurts persönliche Abnahme ist der neue Desktop-Quellpin [ce-private-desktop-1-2-15-pin-r3](https://github.com/KurtV731/serkal_desktop/tree/ce-private-desktop-1-2-15-pin-r3), Commit `41efd9fdb830e49b6a5221517746cff338a9a3a6`, Version 1.2.15, Kompatibilitätsnummer 39. Installer: bitte nur diese private Windows-Fassung neu bauen und Kurt übergeben. Weitere Paketbauten bleiben bis zu Kurts Kontrolle zurückgestellt.
+
+
+### Installer4: Private Windows 1.2.15 r3 zur Kontrolle (11.12.2026)
+
+Kurts persönliche Windows-Fassung wurde auf den neuesten CE-Pin r3 aktualisiert. Die anderen drei angeforderten Pakete bleiben unangetastet.
+
+- Quelle: [ce-private-desktop-1-2-15-pin-r3](https://github.com/KurtV731/serkal_desktop/tree/ce-private-desktop-1-2-15-pin-r3), Commit `41efd9fdb830e49b6a5221517746cff338a9a3a6`.
+- Portable Windows-Fassung: x64, 1.2.15, Kompatibilität 39, Android-Code 61; 145.093.694 Bytes in der privaten Ablage; SHA-256 `06d64d4b1ed4cb4d774700114b8da973f15f2c7fe074f1270b9ec648d41658d1`.
+- Ein-Klick-Baupaket: aktualisiert auf r3; SHA-256 `dfacc1f4dcc213bfbe151de3146f02e1189fa7893871d89288998cbe2776c94b`.
+- `npm ci`, vollständige `npm test` und Windows-x64-Paketierung erfolgreich. Paketdateien, Versionsdaten und eingebundene private OAuth-Datei geprüft.
+- Beide Dateien privat in Kurts Ablage ersetzt. Keine Veröffentlichung. Weitere Pakete erst nach Kurts Kontrolle.
