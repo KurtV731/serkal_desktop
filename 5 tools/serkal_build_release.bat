@@ -55,9 +55,9 @@ if errorlevel 1 (
   exit /b 3
 )
 
-set "SOURCE=%PROJECT%\out\make\squirrel.windows\x64\serkal_desktop-%VERSION% Setup.exe"
+set "SOURCE=%PROJECT%\out\make\squirrel.windows\x64\serkal-desktop-%VERSION:.=-%-setup.exe"
 set "TARGETDIR=%RELEASES%\%VERSION%"
-set "TARGET=%TARGETDIR%\serkal_desktop-%VERSION% Setup.exe"
+set "TARGET=%TARGETDIR%\serkal-desktop-%VERSION:.=-%-setup.exe"
 
 if not exist "%SOURCE%" (
   echo.

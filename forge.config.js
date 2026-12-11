@@ -52,7 +52,7 @@ module.exports = {
         name: 'SerKalDesktop',
         authors: 'Kurt Vogelsaenger',
         description: 'SERKAL Desktop – Serienkalender',
-        setupExe: 'serkal-desktop-1-2-14-setup.exe',
+        setupExe: 'serkal-desktop-1-3-0-setup.exe',
         setupIcon: '4 assets/icon/serkal.ico',
 
         // Squirrel versucht sonst zusaetzlich, Update.exe mit demselben Icon
@@ -69,7 +69,7 @@ module.exports = {
     },
     {
       name: '@electron-forge/maker-deb',
-      config: {},
+      config: { bin: 'SerKal Desktop' },
     },
     {
       name: '@electron-forge/maker-rpm',

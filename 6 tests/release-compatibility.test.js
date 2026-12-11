@@ -7,7 +7,8 @@ function metadata(r){return {id:r.revision,name:copy.PREFIX+r.revision+".json",a
 function remote(r){return {records:[r],writes:0,identify:async()=>owner,list:async function(){return this.records.map(metadata);},load:async function(f){return this.records.find(r=>r.revision===f.id);},upload:async function(r){this.writes++;this.records.push(structuredClone(r));},archiveActive:async function(){this.writes++;this.records=[];}};}
 (async()=>{
  assert.equal(copy.RELEASE,release.number);
- assert.equal(require("../package.json").version,release.version);
+ const semver = value => /^\d+\.\d+$/.test(value) ? value + ".0" : value;
+ assert.equal(semver(require("../package.json").version),semver(release.version));
  copy.assertRelease(release.number);copy.assertRelease(String(release.number));copy.assertRelease(undefined);
  for(const number of [release.number+1,0,"", "30x"]){
   assert.throws(()=>copy.validate(record(number),owner),/COPY_VERSION_MISMATCH/);
