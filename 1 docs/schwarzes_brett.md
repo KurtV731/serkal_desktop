@@ -862,3 +862,8 @@ Kurts persönliche Fassung wurde auf Basis des CE-r3-Stands `41efd9fdb830e49b6a5
 - Die private OAuth-Konfiguration liegt ausschließlich im privaten Installationspaket. Keine Veröffentlichung und kein weiterer Paketbau.
 
 Die persönliche Reparaturfassung wurde Kurt privat übergeben; keine Freigabe zur Weitergabe an andere Nutzer.
+
+
+### Installer4 · Ubuntu-DEB-Abnahme auf Monikas Linux-Rechner · 11.12.2026
+
+Nach Kurts Kontrolle und Freigabe der privaten Windows-Reparaturfassung wird das persönliche Ubuntu-DEB aus demselben korrigierten Wartungsstand neu gebaut. **Maßgeblicher Laufzeittest ist Monika Gatzkes Ubuntu-Rechner zu Hause**: dort installieren und SerKal starten; anschließend die Wartungsansicht prüfen. Ein Bau- oder Pakettest auf dem Installer-Arbeitsplatz allein gilt nicht als Linux-Abnahme. Das DEB bleibt privat und wird nicht auf der Website veröffentlicht.
