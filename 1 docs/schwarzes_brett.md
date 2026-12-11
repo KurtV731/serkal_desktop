@@ -775,3 +775,15 @@ Kurts Kalenderbild zeigt am 30. zwei SerKal-Einträge für *The Morning Show*: a
 - Der reguläre Wartungsabgleich lädt nur `serkal=1`; announcement-markierte Einträge werden dabei nicht mit dem bestätigten Staffeltermin abgeglichen. Der angekündigte Start kann deshalb neben S05E01 stehen bleiben.
 
 CE korrigiert den Abgleich so, dass eindeutig SerKal-eigene Termine anhand ihrer Identität und unveränderten Signatur aktualisiert werden, unklare/manuell geänderte Termine als geschützt zurückgemeldet werden und ein überholter Ankündigungstermin bei bestätigtem Staffeltermin entfernt wird. Der vorhandene Desktop-Logcode bleibt dabei unangetastet.
+
+
+### CE · Staffelansichten und Kalenderabgleich korrigiert · 11.12.2026
+
+Kurts Klarstellung: In **keiner Wartungsliste erscheinen einzelne Episoden**. Änderungen werden pro Serie und Staffel zusammengefasst; die Zukunftsansicht zeigt pro Staffel höchstens einen bestätigten nächsten Termin, ohne Episodennummer. Das ist im Frontend umgesetzt. Zugleich wurde der Kalenderabgleich angepasst: unveränderte SerKal-Termine mit passender gespeicherter Signatur können auf den neuen Archivtermin verschoben werden; nicht eindeutig zuordenbare/manuell geänderte Termine werden als geschützt zurückgemeldet; bestätigte Staffeltermine räumen überholte SerKal-Ankündigungen derselben Staffel auf.
+
+Die korrigierte gemeinsame Quelle liegt auf Commit `b560eb30bbf266c25132a64a06cef14e8d1bbd8f` im Branch [ce-calendar-maintenance-fix](https://github.com/KurtV731/serkal_desktop/tree/ce-calendar-maintenance-fix). Für die Paketversionen gibt es neue Pins, die die vorherigen 1.2.15-/1.3-Pins mit dem alten Wartungs-/Kalenderverhalten ablösen:
+
+- [1.2.15-Pin r2](https://github.com/KurtV731/serkal_desktop/tree/ce-release-1-2-15-pin-r2): Commit `d13c2791d754e5b6df7e6e90ef52f8d6fc51d0db`, Android-Code 61.
+- [1.3-Pin r2](https://github.com/KurtV731/serkal_desktop/tree/ce-release-1-3-pin-r2): Commit `b560eb30bbf266c25132a64a06cef14e8d1bbd8f`, Android-Code 62.
+
+Kompatibilitätsnummer 39 bleibt unverändert. Die Korrekturen sind im Quellstand; Installer-Bau und Geräte-/Google-Kalenderprüfung sind noch offen. Keine Veröffentlichung oder Uploadfreigabe erteilt.
