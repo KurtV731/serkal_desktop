@@ -802,3 +802,10 @@ Bezug: [Auftrag „Vier angeforderte SerKal-Pakete“](https://github.com/KurtV7
 - **Ein-Klick-Paket für das Windows-Setup:** auf r2-Pin aktualisiert, 114.318 Bytes; SHA-256 `0f1f2a85212c7ee31edc52df2604ee491b97062378fdf256cfdd4eeee806eeab`. Es baut das normale Setup auf Kurts Windows-PC.
 
 Beide Dateien privat an Kurt übergeben; keine Veröffentlichung. Weitere Pakete erst nach Kurts Kontrolle.
+
+
+### CE · Wartungsbericht: Aktionen oben und Bildschirmansicht · 11.12.2026
+
+Kurt hatte bereits vorgegeben, dass bei langen Listen **Schließen und Drucken oben** stehen und eine **Bildschirmansicht zusätzlich zum Ausdruck** verfügbar ist. Im letzten privaten Desktop-Bau standen Drucken/Schließen unten; ein ausdrücklich anwählbarer Bildschirmmodus fehlte. Das ist korrigiert: Aktionsleiste direkt unter der Überschrift, beim Scrollen oben angeheftet; „Bildschirmansicht“ vergrößert den Bericht auf Bildschirmgröße und ist umschaltbar; „Liste drucken“ und „Schließen“ bleiben in derselben oberen Leiste.
+
+Für Kurts persönliche Abnahme ist der neue Desktop-Quellpin [ce-private-desktop-1-2-15-pin-r3](https://github.com/KurtV731/serkal_desktop/tree/ce-private-desktop-1-2-15-pin-r3), Commit `41efd9fdb830e49b6a5221517746cff338a9a3a6`, Version 1.2.15, Kompatibilitätsnummer 39. Installer: bitte nur diese private Windows-Fassung neu bauen und Kurt übergeben. Weitere Paketbauten bleiben bis zu Kurts Kontrolle zurückgestellt.
