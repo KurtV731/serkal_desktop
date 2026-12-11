@@ -6308,7 +6308,7 @@ function showMaintenanceReport_(result, initialView = 'changes') {
       group.newly=group.newly||Boolean(item.newlyAnnounced);
     };
     for(const item of Array.isArray(result?.outlook)?result.outlook:[]){
-      if(item.kind==='episode'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.date||''))&&item.date>=today)add(confirmed,item);
+      if(item.kind==='episode'&&/^\d{4}-\d{2}-\d{2}$/.test(String(item.date||''))&&item.date>=today)add(confirmed,item);
       if(item.kind==='season'||(item.newlyAnnounced&&item.kind!=='episode'))add(announced,item);
     }
     for(const entry of Array.isArray(state.archivEntries)?state.archivEntries:[]){
@@ -6318,7 +6318,7 @@ function showMaintenanceReport_(result, initialView = 'changes') {
       const info=archiveContinuation_(related);
       if(info.code!=='V')continue;
       for(const season of info.seasons||[]){
-        const target=related.find(other=>Number(String(other.seasonLabel||other.staffelLabel||'').replace(/\\D/g,''))===Number(season));
+        const target=related.find(other=>Number(String(other.seasonLabel||other.staffelLabel||'').replace(/\D/g,''))===Number(season));
         const announcement=(related.flatMap(other=>other.announcements||[]))
           .find(item=>Number(item.season)===Number(season)&&item.date>=today);
         if(!confirmed.has(key+':'+season)&&!announced.has(key+':'+season)){
@@ -6372,8 +6372,7 @@ function showMaintenanceReport_(result, initialView = 'changes') {
   page.append(heading,tabs,repairPanel,futurePanel);
   dialog.append(topbar,page);
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-  document.addEventListener('click',event=>{
-    if(!dialog.isConnected)return;
+  dialog.addEventListener('click',event=>{
     if(!event.target.closest('.mrt-card-title-wrap'))dialog.querySelectorAll('.mrt-help[aria-expanded="true"]').forEach(item=>item.setAttribute('aria-expanded','false'));
   });
   showPanel(selectedAtStart);
