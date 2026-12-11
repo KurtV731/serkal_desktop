@@ -1781,6 +1781,8 @@
     .appMenuDanger button { color:#b73240; }
     body[data-theme="dark"] .appMenuDanger button { color:#ff9ca7; }
       .maintenanceReport { width: min(760px, 90vw); max-height: 82vh; overflow: auto; }
+    .maintenanceReport .maintenanceActions { position: sticky; top: 0; z-index: 5; background: inherit; padding: 8px 0; border-bottom: 1px solid currentColor; }
+    .maintenanceReport.maintenanceReportScreen { width: min(96vw, 1600px); max-width: 96vw; height: 92vh; max-height: 92vh; }
     .maintenanceControls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .maintenanceControls button { padding: 8px 14px; text-align: left; }
     .maintenanceControls button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -2px; font-weight: 700; }
@@ -4005,6 +4007,8 @@ const I18N = {
     MAINT_EXTRA_8: "Keine Angebote gemeldet",
     MAINT_EXTRA_9: "Abfrage fehlgeschlagen; bisherige Angaben bleiben erhalten",
     MAINT_EXTRA_10: "Liste drucken",
+    MAINT_SCREEN_VIEW: "Bildschirmansicht",
+    MAINT_SCREEN_VIEW_EXIT: "Fenstergröße wiederherstellen",
     MAINT_EXTRA_11: "Schließen",
     MAINT_EXTRA_12: "Streaming-Land (DE, AU, US, GB …): ",
     MAINT_EXTRA_13: "Wartung starten",
@@ -4300,6 +4304,8 @@ const I18N = {
     MAINT_EXTRA_8: "No offers reported",
     MAINT_EXTRA_9: "Lookup failed; previous data retained",
     MAINT_EXTRA_10: "Print list",
+    MAINT_SCREEN_VIEW: "Screen view",
+    MAINT_SCREEN_VIEW_EXIT: "Restore window size",
     MAINT_EXTRA_11: "Close",
     MAINT_EXTRA_12: "Streaming country (DE, AU, US, GB …): ",
     MAINT_EXTRA_13: "Start maintenance",
@@ -5954,7 +5960,8 @@ function showMaintenanceReport_(result, initialView = 'changes') {
   const actions = document.createElement('div');
   runs.className = views.className = actions.className = 'maintenanceControls';
   body.setAttribute('aria-live','polite');
-  dialog.append(heading,runs,views,body,actions);
+  actions.classList.add('maintenanceActions');
+  dialog.append(heading,actions,runs,views,body);
   let selected = result;
   let view = initialView;
   const locale = LANG === 'en' ? 'en-GB' : 'de-DE';
@@ -6114,6 +6121,14 @@ function showMaintenanceReport_(result, initialView = 'changes') {
     body.append(list);
   }
 
+  let screenViewExpanded = false;
+  const screenView = button(actions,'MAINT_SCREEN_VIEW',()=>{
+    screenViewExpanded = !screenViewExpanded;
+    dialog.classList.toggle('maintenanceReportScreen',screenViewExpanded);
+    screenView.textContent = t(screenViewExpanded ? 'MAINT_SCREEN_VIEW_EXIT' : 'MAINT_SCREEN_VIEW');
+    screenView.setAttribute('aria-pressed',String(screenViewExpanded));
+  });
+  screenView.setAttribute('aria-pressed','false');
   button(actions,'MAINT_EXTRA_10',()=>{
     const frame = document.createElement('iframe');
     frame.style.display = 'none';
