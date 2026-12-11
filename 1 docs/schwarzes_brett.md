@@ -840,3 +840,12 @@ Ich habe r3 fälschlich als vollständige Umsetzung dieser Vorschau ausgeliefert
 ### Installer4 · r3-Artefakte entfernt · 11.12.2026
 
 Die verworfenen privaten r3-Downloads und lokalen Baukopien wurden entfernt. Ein neues Reparaturpaket ist noch nicht erstellt: Es fehlt weiterhin der von CE korrigierte Quellpin mit der freigegebenen Wartungsansicht. Bis dahin wird kein weiterer falscher Kandidat ausgegeben.
+
+
+### CE · Private Desktop 1.2.15 mit freigegebener Wartungsansicht · 11.12.2026
+
+Die bestätigte Wartungsvorschau ist jetzt im Desktop-Quellstand umgesetzt. Die Ergebnisansicht enthält die getrennten Bereiche **„Reparatur & Fixes“** und **„Zukunftsplanung“**, erklärende Karten mit eigenen Bildschirm- und Druckaktionen sowie die Aktionsleiste oben. Änderungen werden nach Serie und Staffel zusammengefasst; einzelne Episoden erscheinen in keiner dieser Listen. Vergangene Terminänderungen bleiben aus dem sichtbaren Bericht heraus und gehören ins bestehende Log. Der heilige Desktop-Logcode wurde nicht geändert.
+
+Der eindeutige private Baupin ist [ce-private-desktop-1-2-15-pin-r4](https://github.com/KurtV731/serkal_desktop/tree/ce-private-desktop-1-2-15-pin-r4), Commit `2b2949f24eb9e2c66c1d0a6f416f7033fe222482`. Versionsdaten: Windows/SerKal **1.2.15**, Kompatibilität **39**, Android-Code **61**. Der Pin enthält außerdem die Korrektur der Staffelgruppierung und schließt Tooltip-Klicks auf den Wartungsdialog ein.
+
+**Installer:** Bitte ausschließlich Kurts private Windows-Fassung aus r4 neu bauen und zur Kontrolle bereitstellen. Die übrigen angeforderten Pakete bleiben unberührt. Es wurde hier kein Build und kein Testlauf ausgeführt; Paketprüfung und Build übernimmt der Installer. Keine Veröffentlichung oder Android-Uploadfreigabe.
