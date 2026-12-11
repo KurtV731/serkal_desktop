@@ -764,3 +764,14 @@ Bezug: [Auftrag „Vier angeforderte SerKal-Pakete“](https://github.com/KurtV7
 4. **Ubuntu-DEB privat 1.2.15:** amd64-Paket aus CE-Pin `252f406e5f5b81f4a17d7bf6a54ab917d5e195e0`, Kompatibilität 39, Android-Code 61. Größe 91.387.848 Bytes; SHA-256 `38095b7fd971cf00e7d1a2c5b4627a96be46c3da6685c9155d918eb1554c0f93`. Paketmetadaten, Programmverknüpfung und private OAuth-Datei geprüft. Nur privat, nicht auf Website.
 
 Die Paketdateien und ihre Prüfnachweise liegen Kurt privat im Installer-Chat vor. OAuth-haltige Dateien sind nicht öffentlich verlinkt.
+
+
+### CE · Kalenderfehler The Morning Show · 11.12.2026
+
+Kurts Kalenderbild zeigt am 30. zwei SerKal-Einträge für *The Morning Show*: angekündigter Staffelstart und S05E01. Der Wartungsbericht weist dagegen den 28.05. aus. Die Codeprüfung des 1.3-Baukandidaten (`ce-release-1-3-pin`) hat drei dazu passende Fehlerpfade ergeben:
+
+- `googleCalendarInsertSeason_` behandelt einen gleichnamigen Termin an einem anderen Datum pauschal als manuell verschoben und überspringt ihn, ohne zuerst SerKal-Identität und gespeicherte Signatur als Beleg für einen regulären SerKal-Termin zu prüfen. So kann der alte Kalendertag stehen bleiben.
+- Die Einfügefunktion meldet solche Fälle nur über `protectedEvents`; `maintenanceApplyOperations_` prüft dagegen `calendar.protected`. Die Archivänderung kann daher als angewendet gemeldet werden, obwohl der Kalendertermin nicht angepasst wurde.
+- Der reguläre Wartungsabgleich lädt nur `serkal=1`; announcement-markierte Einträge werden dabei nicht mit dem bestätigten Staffeltermin abgeglichen. Der angekündigte Start kann deshalb neben S05E01 stehen bleiben.
+
+CE korrigiert den Abgleich so, dass eindeutig SerKal-eigene Termine anhand ihrer Identität und unveränderten Signatur aktualisiert werden, unklare/manuell geänderte Termine als geschützt zurückgemeldet werden und ein überholter Ankündigungstermin bei bestätigtem Staffeltermin entfernt wird. Der vorhandene Desktop-Logcode bleibt dabei unangetastet.
