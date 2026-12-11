@@ -747,6 +747,7 @@ function archiveLoad_() {
 function archiveInsert_(payload) {
     try {
         const data = payload || {};
+        const provisional = Boolean(data.announcementOnly) || data.dateFlag === "ANNOUNCED";
         const title = String(data.titel || data.title || data.name || "").trim();
         const year = String(data.jahr || data.year || "").trim();
         const seasonNumber = Number(data.staffelNummer || data.seasonNumber || String(data.staffelLabel || data.seasonLabel || "").replace(/\D/g,""));
@@ -3564,7 +3565,7 @@ async function maintenanceSyncCalendar_(operation) {
     if (!inserted || inserted.ok === false) {
         throw new Error(String(inserted && inserted.message || bt_("MAINT_GOOGLE_UPDATE_FAILED")));
     }
-    return Object.assign({ removed }, inserted);
+    return Object.assign({}, inserted, { removed:removed + Number(inserted.removed || 0) });
 }
 
 async function maintenanceApplyOperations_(operations) {
