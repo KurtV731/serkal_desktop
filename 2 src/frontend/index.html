@@ -3979,6 +3979,12 @@ const I18N = {
     MAINT_FUTURE_EPISODE: "Kommende Folge",
     MAINT_NEW_NOTICE: "Neu seit dem vorigen Lauf",
     MAINT_DATE_ADDED: "Folgentermin ergänzt",
+    MAINT_SEASON_DATES: "Termine aktualisiert",
+    MAINT_SEASON_ANNOUNCEMENT: "Staffelankündigung aktualisiert",
+    MAINT_SEASON_ADDED: "Staffel ergänzt",
+    MAINT_SEASON_CHANGE_ONE: "Eine Änderung an der Staffel",
+    MAINT_SEASON_CHANGE_MANY: "{count} Änderungen an der Staffel",
+    MAINT_NEXT_APPOINTMENT: "Nächster bestätigter Termin",
     MAINT_NO_RUN: "Starte die Wartung, um den ersten Bericht zu sehen.",
     MAINT_SERIES_ENDED: "Serie abgeschlossen",
     MAINT_SERIES_CANCELED: "Serie abgesetzt",
@@ -4268,6 +4274,12 @@ const I18N = {
     MAINT_FUTURE_EPISODE: "Upcoming episode",
     MAINT_NEW_NOTICE: "New since the previous run",
     MAINT_DATE_ADDED: "Episode date added",
+    MAINT_SEASON_DATES: "Dates updated",
+    MAINT_SEASON_ANNOUNCEMENT: "Season announcement updated",
+    MAINT_SEASON_ADDED: "Season added",
+    MAINT_SEASON_CHANGE_ONE: "One change in the season",
+    MAINT_SEASON_CHANGE_MANY: "{count} changes in the season",
+    MAINT_NEXT_APPOINTMENT: "Next confirmed date",
     MAINT_NO_RUN: "Run maintenance to see the first report.",
     MAINT_SERIES_ENDED: "Series ended",
     MAINT_SERIES_CANCELED: "Series canceled",
@@ -5957,10 +5969,45 @@ function showMaintenanceReport_(result, initialView = 'changes') {
   ].filter(Boolean).join(' · ');
   const changeKeys = {
     'title-correction':'MAINT_TITLE_CORRECTED', 'added-season':'MAINT_SEASON_ADDED',
-    'new-episode':'MAINT_EXTRA_4', 'changed-episode':'MAINT_EXTRA_5', 'dated-episode':'MAINT_DATE_ADDED',
-    'announced-season':'MAINT_ANNOUNCED', 'announcement-changed':'MAINT_ANNOUNCEMENT_CHANGED',
-    'missing-season':'MAINT_EXTRA_2', 'upcoming-episode':'MAINT_EXTRA_3'
+    'new-episode':'MAINT_SEASON_DATES', 'changed-episode':'MAINT_SEASON_DATES', 'dated-episode':'MAINT_SEASON_DATES',
+    'announced-season':'MAINT_SEASON_ANNOUNCEMENT', 'announcement-changed':'MAINT_SEASON_ANNOUNCEMENT',
+    'missing-season':'MAINT_SEASON_ADDED', 'upcoming-episode':'MAINT_SEASON_DATES'
   };
+  function seasonLevelChangeItems(items) {
+    const groups = new Map();
+    for (const item of items || []) {
+      const season = Number(item.season) || 0;
+      const title = String(item.title || item.previousTitle || '');
+      const key = [String(item.tmdbId || title), season].join(':');
+      if (!groups.has(key)) groups.set(key, {
+        kind:'season-summary', tmdbId:item.tmdbId, title,
+        previousTitle:item.previousTitle || '', season, count:0, changeKinds:[]
+      });
+      const group = groups.get(key);
+      group.count++;
+      if (item.previousTitle) group.previousTitle = item.previousTitle;
+      const kind = changeKeys[item.kind] || 'MAINT_SEASON_DATES';
+      if (!group.changeKinds.includes(kind)) group.changeKinds.push(kind);
+    }
+    return [...groups.values()];
+  }
+  function seasonLevelOutlookItems(items) {
+    const groups = new Map();
+    for (const item of items || []) {
+      const season = Number(item.season) || 0;
+      const title = String(item.title || '');
+      const key = [String(item.tmdbId || title), season].join(':');
+      if (!groups.has(key)) groups.set(key, {
+        kind:'season', tmdbId:item.tmdbId, title, season, date:'',
+        newlyAnnounced:false
+      });
+      const group = groups.get(key);
+      if (item.date && (!group.date || item.date < group.date)) group.date = item.date;
+      group.newlyAnnounced = group.newlyAnnounced || Boolean(item.newlyAnnounced);
+    }
+    return [...groups.values()].sort((a,b)=>(a.date || '9999').localeCompare(b.date || '9999') ||
+      String(a.title).localeCompare(String(b.title)) || a.season-b.season);
+  }
 
   function button(container,key,action,subtitle) {
     const control = document.createElement('button');
@@ -6037,6 +6084,7 @@ function showMaintenanceReport_(result, initialView = 'changes') {
       items.sort((a,b)=>(a.date || '9999').localeCompare(b.date || '9999') ||
         String(a.title).localeCompare(String(b.title)) || a.season-b.season || (a.episode || 0)-(b.episode || 0));
     }
+    items = view === 'changes' ? seasonLevelChangeItems(items) : seasonLevelOutlookItems(items);
     if (!items?.length) {
       paragraph(t(view === 'changes' ? 'MAINT_NO_CHANGES' : 'MAINT_NO_OUTLOOK'));
       return;
@@ -6048,9 +6096,15 @@ function showMaintenanceReport_(result, initialView = 'changes') {
       const details = document.createElement('div');
       name.textContent = itemLabel(item);
       const dates = [date(item.previousDate),date(item.date)].filter(Boolean).join(' → ');
-      const label = view === 'changes' ? (changeKeys[item.kind] ? t(changeKeys[item.kind]) : '') :
-        t(item.kind === 'episode' ? 'MAINT_FUTURE_EPISODE' : item.date ? 'MAINT_FUTURE_SEASON' : 'MAINT_OPEN_DATE');
-      details.textContent = [label,dates,item.newlyAnnounced ? t('MAINT_NEW_NOTICE') : ''].filter(Boolean).join(' · ');
+      if (view === 'changes') {
+        const countLabel = t(item.count === 1 ? 'MAINT_SEASON_CHANGE_ONE' : 'MAINT_SEASON_CHANGE_MANY',
+          {count:item.count});
+        const kinds = item.changeKinds.map(key=>t(key));
+        details.textContent = [countLabel,...kinds].filter(Boolean).join(' · ');
+      } else {
+        const label = item.date ? t('MAINT_NEXT_APPOINTMENT') : t('MAINT_OPEN_DATE');
+        details.textContent = [label,date(item.date),item.newlyAnnounced ? t('MAINT_NEW_NOTICE') : ''].filter(Boolean).join(' · ');
+      }
       row.append(name,details);
       const key = String(item.tmdbId);
       const related = series.get(key);
