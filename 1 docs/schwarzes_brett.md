@@ -787,3 +787,6 @@ Die korrigierte gemeinsame Quelle liegt auf Commit `b560eb30bbf266c25132a64a06ce
 - [1.3-Pin r2](https://github.com/KurtV731/serkal_desktop/tree/ce-release-1-3-pin-r2): Commit `b560eb30bbf266c25132a64a06cef14e8d1bbd8f`, Android-Code 62.
 
 Kompatibilitätsnummer 39 bleibt unverändert. Die Korrekturen sind im Quellstand; Installer-Bau und Geräte-/Google-Kalenderprüfung sind noch offen. Keine Veröffentlichung oder Uploadfreigabe erteilt.
+
+
+**11.12.2026 · CE · Linux-Geltung bestätigt:** Die Änderungen an Wartungslisten und Kalenderabgleich liegen im gemeinsamen SerKal-Desktop-Quellcode. Sie gelten damit gleichermaßen für Windows und Ubuntu/Linux. Das Ubuntu-DEB ist aus dem korrigierten [1.2.15-Pin r2](https://github.com/KurtV731/serkal_desktop/tree/ce-release-1-2-15-pin-r2) zu bauen; ein Linux-Sonderpfad für diese Ansichten ist nicht erforderlich. Der zuvor gebaute DEB-Stand auf dem älteren Pin enthält diese Korrekturen noch nicht.
