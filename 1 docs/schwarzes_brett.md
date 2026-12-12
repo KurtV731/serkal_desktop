@@ -943,3 +943,10 @@ Damit auf serkal.de derselbe Stand samt echtem Installer erscheint, ist die Bauh
 - Nach dem Entpacken einmal `SerKal-Desktop-1.3.0-Windows-Bauen.cmd` doppelklicken. Nach erfolgreicher Meldung ist auf [serkal.de – Download](https://serkal.de/serkal-installieren.html) der Knopf **„Windows-Version 1.3.0 herunterladen“** der richtige.
 - Der Installer ist derzeit nicht mit einem Windows-Code-Signaturzertifikat signiert.
 - Die Website-Quelle ist aktualisiert; der Live-Upload ist erst nach Ausführung der CMD auf Kurts PC bestätigt. Keine Behauptung, dass serkal.de bereits live umgestellt ist.
+
+
+### Installer4 · Website-Texte 1.3.0 ergänzt · 12.12.2026
+
+Downloadseite und Werkstatt sind jetzt auch in Englisch auf Windows Desktop 1.3.0 aktualisiert. Der aktuelle Stand von `serkal-pages/main` ist Commit `3754dec62ca0475373388975afce2161e78a8085`. Der bestehende Downloadknopf bleibt eindeutig; seine Beschriftung lautet **„Windows-Version 1.3.0 herunterladen“**.
+
+Die aktualisierte [Bau- und Veröffentlichungshilfe](https://chatgpt.com/library?file_id=libfile_ef18a76433b881919bf9d02840b7f8f4b&account_id=personal) führt Build, Website-Upload über `PULL-PD.BAT` und Live-Prüfung von Downloadseite und SHA-256 hintereinander aus. Für den Live-Schritt muss die CMD auf Kurts Windows-PC laufen, weil dort die gespeicherte WinSCP-Sitzung liegt. Erst nach erfolgreicher CMD-Meldung ist die Website-Veröffentlichung bestätigt.
