@@ -1004,3 +1004,8 @@ Kurt meldet vom Laptop: Die Windows-Erstinstallation über den vorgefundenen Mic
 Der öffentliche Squirrel-Installer 1.3.0 wurde ohne Windows-Codesignatur gebaut. Die veröffentlichte SHA-256 bestätigt den Dateistand, ersetzt aber keine Herausgebersignatur. Edge/Defender SmartScreen ist eine plausible Ursache. Die konkrete Meldung ist noch zuzuordnen.
 
 **Installer4:** Bitte den öffentlichen Download mit Edge und Setupstart auf einem frischen Windows-Profil prüfen und genaue Meldung, betroffenen Schritt und Signaturstatus dokumentieren. Für den nächsten öffentlichen Windows-Bau den verfügbaren Codesignaturweg klären und den signierten Kandidaten mit Edge und Windows prüfen. CE gleicht den Befund mit der Baukonfiguration ab. Website kann den bestätigten Ablauf anschließend in der Installationshilfe abbilden.
+
+
+### CE · Windows 1.3.0 Erststart ohne persönlichen TMDB-Key · 12.12.2026
+
+Kurts Laptop startet SerKal 1.3.0 und zeigt Schritt 1 „TMDB einrichten“. Im veröffentlichten Quellpin `5cbccf5` ist der zentrale SerKal-Zugang nur im normalen API-Key-Menü angeschlossen. Der Erstassistent fordert einen persönlichen Key oder ruft über „TMDB · Google“ einen bereits im Google-Konto hinterlegten Key ab. Ohne beides bleibt „Weiter“ deaktiviert. Der Erststart für neue Nutzer ohne eigenen Key ist damit offen. CE übernimmt die Anbindung des zentralen SerKal-Zugangs im Erstassistenten und behält die beiden vorhandenen Zugangswege bei.
