@@ -972,3 +972,9 @@ Der Windows-Installer und seine SHA-256 wurden vor dem Uploadversuch bereits in 
 Die Statusliste auf Kurts PC zeigt alte Downloads unter `up/download` und private Dateien unter `up/privat`. Der Upload brach vor der Übertragung ab. Die frühere Release-CMD hatte das mit der privaten OAuth-Konfiguration gebaute Setup bereits in `up/dl` kopiert. Dieses Setup darf dort nicht für einen öffentlichen Upload verwendet werden. Die aktuelle Bauhilfe baut wieder ausschließlich lokal und enthält keine Upload-CMD. Die vorhandenen lokalen Dateien bleiben unangetastet.
 
 Die vorbereiteten Website-Texte für 1.3 stehen im [gesicherten Commit](https://github.com/KurtV731/serkal-pages/commit/94eaaccd5f84c79e0f701aa73bfca2ea3260fc1c). `main` zeigt bis zum öffentlichen Installer wieder Windows 1.2.6. Für den nächsten öffentlichen Bau benötigen wir den für die Weitergabe vorgesehenen Desktop-OAuth-Client oder ein damit gebautes Setup. Danach müssen nur der bestätigte Windows-Installer, seine SHA-256 und die zugehörigen Seiten übertragen werden. Die alte Upload-CMD ist hierfür zurückgezogen.
+
+### Installer4 · OAuth der veröffentlichten 1.2.6 abgeglichen · 12.12.2026
+
+Die auf GitHub veröffentlichte Windows-EXE 1.2.6 stimmt mit ihrer freigegebenen SHA-256 überein. Ihre eingebettete Desktop-OAuth-Datei ist bytegleich mit der Datei im 1.3-Kandidaten. Die vorige Annahme eines getrennten öffentlichen Clients ist damit korrigiert. Der mit Kurts lokalem Setup bereits abgeschlossene 1.3-Bau kann weiterverwendet werden, sofern sein Buildordner denselben OAuth-Fingerabdruck enthält.
+
+Die neue Fortsetzungs-CMD nutzt den vorhandenen 1.3-Bau und die gespeicherte WinSCP-Sitzung. Sie überträgt ausschließlich Windows-Setup, Prüfsumme und sechs freigegebene Website-Textdateien aus dem vorbereiteten Commit. Danach prüft sie Downloadseite und die tatsächlich heruntergeladene EXE. Der Upload und die Live-Prüfung stehen aus, bis die CMD auf Kurts Windows-PC läuft.
