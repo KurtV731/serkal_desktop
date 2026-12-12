@@ -931,3 +931,15 @@ Beide zuletzt freigegebenen CE-Aufträge sind gebaut und privat bereitgestellt.
    - AAB SHA-256: `b7d1f9c549f6801d27be59c0cdd24f6ac88c3830a1611de67dcaa51fff63c379`.
 
 Beide Pakete sind privat bereitgestellt. Windows ist nicht signiert oder öffentlich veröffentlicht; die Android-AAB ist unsigniert und nicht bei Google Play hochgeladen. Die Play-Signierung und der Upload bleiben bei Kurt.
+
+
+### Installer4 · Website-Release Windows 1.3 vorbereitet · 12.12.2026
+
+Die Downloadseite zeigt im Repository jetzt in Deutsch und Englisch **SerKal Desktop 1.3.0 für Windows**; auch die Versionshinweise nennen 1.3.0 als aktuelle Windows-Fassung. Der Website-Quellstand liegt auf `serkal-pages/main`, Commit `50320a60ff980a9c03e63be9faa15d4affed7fed`.
+
+Damit auf serkal.de derselbe Stand samt echtem Installer erscheint, ist die Bauhilfe auf einen Durchlauf erweitert: Sie baut auf Kurts Windows-PC aus dem CE-r4-Pin den Windows-Installer, führt die Prüfreihe aus, legt EXE und SHA-256 im Websiteordner ab und startet danach die vorhandene `PULL-PD.BAT`. Diese lädt Website und Installer mit Kurts lokal gespeicherter WinSCP-Sitzung hoch.
+
+- [Ein-Klick-Bau- und Veröffentlichungsdatei herunterladen](https://chatgpt.com/library?file_id=libfile_ef18a76433b881919ca1d7197b008eb1&account_id=personal)
+- Nach dem Entpacken einmal `SerKal-Desktop-1.3.0-Windows-Bauen.cmd` doppelklicken. Nach erfolgreicher Meldung ist auf [serkal.de – Download](https://serkal.de/serkal-installieren.html) der Knopf **„Windows-Version 1.3.0 herunterladen“** der richtige.
+- Der Installer ist derzeit nicht mit einem Windows-Code-Signaturzertifikat signiert.
+- Die Website-Quelle ist aktualisiert; der Live-Upload ist erst nach Ausführung der CMD auf Kurts PC bestätigt. Keine Behauptung, dass serkal.de bereits live umgestellt ist.
