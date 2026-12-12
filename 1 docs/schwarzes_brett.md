@@ -263,6 +263,12 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**Nächstes HASA-Update · 12.12.2026**
+
+- Motivationsvideo-Liste: vorhandene Videos der letzten 30 Tage und seit Beginn der Aufzeichnung zählen und anzeigen. Verfügbarkeit und Abspielen desselben Videos gemeinsam einmal zählen.
+- Turniermeldungen auswerten: in der Galaxieansicht am zugehörigen Planeten ein **T** und die ausgeschriebene Gewinnsumme anzeigen. Sichtbeispiel: Dolixos **1:149:6**, **203’006**. Originalmeldung `sqm1.txt` für die Auswertung noch erforderlich. Die Zahl im Screenshot allein belegt das Meldungsformat nicht.
+
+
 **Alpha 14:** gemeinsamer Einstieg „Listen“, Forschungsplaner wird beim Öffnen aufgebaut, bekannte Forschung ohne erfasste Stufe steht auf 0, „Treibstoffvorkommen erschöpft“ beendet den Förderbonus der Kolonie.
 
 **Weitere Modulplanung:** Handel nutzt das vorhandene Konzept. Kampf beginnt mit der Auswertung eines Originalberichts. Jeweils nur eine Arbeitsansicht für Forschung, Handel oder Kampf, gemeinsame Alarme bleiben aktiv. Für den Planetenvergleich sind echte PRDR-Scanberichte die nächste Datengrundlage.
