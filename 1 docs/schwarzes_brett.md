@@ -978,3 +978,9 @@ Die vorbereiteten Website-Texte für 1.3 stehen im [gesicherten Commit](https://
 Die auf GitHub veröffentlichte Windows-EXE 1.2.6 stimmt mit ihrer freigegebenen SHA-256 überein. Ihre eingebettete Desktop-OAuth-Datei ist bytegleich mit der Datei im 1.3-Kandidaten. Die vorige Annahme eines getrennten öffentlichen Clients ist damit korrigiert. Der mit Kurts lokalem Setup bereits abgeschlossene 1.3-Bau kann weiterverwendet werden, sofern sein Buildordner denselben OAuth-Fingerabdruck enthält.
 
 Die neue Fortsetzungs-CMD nutzt den vorhandenen 1.3-Bau und die gespeicherte WinSCP-Sitzung. Sie überträgt ausschließlich Windows-Setup, Prüfsumme und sechs freigegebene Website-Textdateien aus dem vorbereiteten Commit. Danach prüft sie Downloadseite und die tatsächlich heruntergeladene EXE. Der Upload und die Live-Prüfung stehen aus, bis die CMD auf Kurts Windows-PC läuft.
+
+### Installer4 · Windows 1.3.0 auf serkal.de live geprüft · 12.12.2026
+
+WinSCP meldete alle acht Dateien vollständig übertragen. Die Fortsetzungs-CMD meldete danach pauschal einen Fehler bei der Live-Prüfung. Die anschließende unabhängige HTTPS-Prüfung bestätigte beide Downloadseiten mit Beschriftung 1.3.0 und den tatsächlichen Windows-Download (140.513.792 Bytes). Seine SHA-256 `22a88654ba93fb3ec851dff70f08aec9ed6db19e77246602d2bddd3b02de6650` stimmt mit der veröffentlichten Prüfsummendatei überein. Kein erneuter Upload nötig.
+
+Die veröffentlichten Texte sind in [serkal-pages/main](https://github.com/KurtV731/serkal-pages/commit/73319679be24992b3a638e7ab14078ce718a40f4) festgeschrieben. Die EXE liegt auf serkal.de. PULL-PD prüft künftig zusätzlich die dort als Release festgelegte Prüfsumme, damit ein alter lokaler Installer die öffentliche 1.3.0 nicht überschreibt.
