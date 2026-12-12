@@ -265,6 +265,9 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 **Nächstes HASA-Update · 12.12.2026**
 
+- **Persönliche Ausbauliste je Planet:** die nächsten zwei bis vier Vorhaben in eigener Reihenfolge speichern und direkt beim Planeten anzeigen. Einträge mit kurzer Notiz versehen, umsortieren und abhaken können. Beispiel: Merin → Spaceport → Ressourcen fürs Computercenter ansparen. Die Liste dient als persönliche Merkhilfe.
+- **Begrenzte Onlinezeit:** Horizon zeigt „Verbleibende Onlinezeit“ bzw. „Rest-Zeit“. Als eigener HASA-Punkt prüfen, ob sich die sichtbare Restzeit übernehmen und in der HASA-Leiste anzeigen lässt. Beispielanzeige im Screenshot: 20 Minuten und 32 Sekunden.
+
 - In der Galaxieübersicht genügt **PRDR** als sichtbare Kurzbezeichnung für „Prospektionssonde“.
 
 - **Finanzüberblick für Gildenaktien:** bestätigte Einnahmen und Ausgaben mit Datum, Anlass und Betrag auswerten. Je Zeitraum Einnahmen, Ausgaben und Saldo anzeigen; aktuellen Bestand ausweisen, wenn er eingelesen wurde. Ausgeschriebenes Turnierpreisgeld erst bei bestätigter Gutschrift als Einnahme buchen.
