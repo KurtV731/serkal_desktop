@@ -2157,6 +2157,7 @@
 
       <div id="skSetupTmdbStep" class="skSetupStep" data-sk-setup-step="tmdb">
         <p id="skSetupTmdbIntro" class="skCalendarSetupIntro"></p>
+        <button id="skSetupCentral" type="button" class="btnPrimary"></button>
         <label id="skSetupTmdbLabel" class="skSetupFieldLabel" for="skSetupTmdbKey"></label>
         <input id="skSetupTmdbKey" class="skSetupKeyInput" type="text" autocomplete="off" spellcheck="false" placeholder="">
         <button id="skSetupSharedKey" type="button">TMDB · Google</button>
@@ -2187,14 +2188,14 @@
   (function(){
     var SETUP_I18N={
       de:{
-        LANGUAGE:'Sprache:',TMDB_INTRO:'Zuerst dein persönlicher kostenloser TMDB-API-Key. Deine Eingabe bleibt bis zum letzten Schritt nur ein Entwurf und wird noch nicht gespeichert.',TMDB_LABEL:'TMDB-API-Key',TMDB_PLACEHOLDER:'Persönlicher TMDB-API-Key (v3 auth)',TMDB_CREATE:'TMDB-Key jetzt erstellen',OPEN_HELP:'Hilfe öffnen',NEXT:'Weiter',BACK:'Zurück',CANCEL:'Abbrechen',SAVE:'Speichern',SAVE_ALL:'Alles speichern',
+        LANGUAGE:'Sprache:',CENTRAL:'Zentralen SerKal-Zugang verwenden',CENTRAL_FAILED:'Der SerKal-Zugang ist gerade nicht erreichbar. Bitte versuche es erneut oder verwende deinen eigenen Schlüssel.',CENTRAL_REVIEW:'TMDB: Zentraler SerKal-Zugang',PERSONAL_REVIEW:'{access}',TMDB_INTRO:'Wähle den zentralen SerKal-Zugang oder verwende deinen eigenen TMDB-API-Key.',TMDB_LABEL:'TMDB-API-Key',TMDB_PLACEHOLDER:'Persönlicher TMDB-API-Key (v3 auth)',TMDB_CREATE:'TMDB-Key jetzt erstellen',OPEN_HELP:'Hilfe öffnen',NEXT:'Weiter',BACK:'Zurück',CANCEL:'Abbrechen',SAVE:'Speichern',SAVE_ALL:'Alles speichern',
         CALENDAR_INTRO:'Wähle, was SerKal mit deinen Terminen tun soll. Du kannst diese Einstellung später jederzeit über „Kalender“ ändern.',GOOGLE_TITLE:'Google Kalender (empfohlen)',GOOGLE_HINT:'SerKal trägt Termine automatisch in den Kalender „SerKal“ ein. Die Google-Anmeldung folgt beim ersten tatsächlichen Eintrag.',GOOGLE_ID_HINT:'Eine Kalender-ID musst du nicht eingeben. SerKal findet oder erstellt den Kalender „SerKal“ automatisch.',NONE_TITLE:'Keinen Kalender verwenden',NONE_HINT:'SerKal führt nur dein Serienarchiv und legt keine Kalendertermine an.',EXPORT_HINT:'ICS ist keine Kalenderwahl, sondern ein zusätzliches Exportformat. Sobald der Export verfügbar ist, fragt SerKal nach einem Eintrag gesondert danach.',REVIEW_INTRO:'Bitte prüfe alles in Ruhe. Erst „Alles speichern“ macht die Angaben dauerhaft.',
         STEP_1:'Schritt 1 von 3',STEP_2:'Schritt 2 von 3',STEP_3:'Schritt 3 von 3',TITLE_TMDB:'TMDB einrichten',TITLE_CALENDAR:'Kalender einrichten',TITLE_REVIEW:'Einstellungen prüfen',
         ICS_INFO:'Eine ICS-Datei kann geöffnet werden mit:\n\n• Apple Kalender / iCal\n• Microsoft Outlook\n• anderen ICS-fähigen Kalenderprogrammen\n\nDer ICS-Export ist in dieser SerKal-Version noch nicht aktiv. Du kannst diese Einstellung später jederzeit über „Kalender“ ändern.',ADD_TO_CALENDAR:'Zum Kalender hinzufügen',TMDB_CREATE_FAILED:'Die TMDB-Seite zum Erstellen des API-Keys konnte nicht geöffnet werden.',TMDB_HELP_FAILED:'Die TMDB-Hilfe konnte nicht geöffnet werden.',TMDB_REQUIRED:'SerKal benötigt einen gültigen persönlichen TMDB-API-Key. Ohne diesen Key kann die Einrichtung nicht fortgesetzt werden.',CHECKING:'Prüfe …',TMDB_INVALID:'Dieser TMDB-API-Key funktioniert nicht. Bitte prüfe ihn.',TMDB_CHECK_FAILED:'Der TMDB-API-Key konnte nicht geprüft werden: {error}',
         GOOGLE_HELP:'Google Kalender erzeugt funktionierende automatische Einträge. Die Google-Kontoauswahl erscheint erst beim ersten tatsächlichen Eintrag; anschließend findet oder erstellt SerKal seinen Kalender automatisch.',SELECTION_HELP_TITLE:'Hilfe zu dieser Auswahl',OPEN_DETAILED_HELP:'Ausführliche Hilfe öffnen',CLOSE:'Schließen',CALENDAR_HELP_FAILED:'Kalender-Hilfe konnte nicht geöffnet werden: {error}',SELECT_FIRST:'Bitte zuerst eine Kalender-Option auswählen. Danach erklärt diese Hilfe genau die gewählte Möglichkeit.',NONE_HELP:'SerKal verwaltet dann nur das Serienarchiv. Es werden keine Termine in einen Kalender geschrieben.',SELECT_CALENDAR:'Bitte eine Kalender-Option auswählen.',GOOGLE_NAME:'Google Kalender – automatische Einträge',NONE_NAME:'Kein Kalender',REVIEW:'TMDB: API-Key geprüft; wird erst jetzt gespeichert\nKalender: {calendar}\n{google}\nMit „Zurück“ kannst du beide Entscheidungen noch ändern.',REVIEW_GOOGLE:'Google: Kontoauswahl und automatische Kalendereinrichtung folgen beim ersten Kalendereintrag.\n',KEY_REQUIRED:'Ohne gültigen TMDB-API-Key kann SerKal nicht eingerichtet werden. Bitte gehe zurück und gib deinen persönlichen Key ein.',KEY_CHANGED:'Der TMDB-Key wurde nach der Prüfung verändert. Bitte gehe zurück und prüfe ihn erneut.',SETUP_SAVE_FAILED:'Die Ersteinrichtung konnte nicht gespeichert werden{error}.',SETTINGS_SAVE_FAILED:'Einstellungen konnten nicht gespeichert werden: {error}',SAVING:'Speichere …'
       },
       en:{
-        LANGUAGE:'Language:',TMDB_INTRO:'First enter your personal free TMDB API key. Your entry remains a draft until the final step and is not saved yet.',TMDB_LABEL:'TMDB API key',TMDB_PLACEHOLDER:'Personal TMDB API key (v3 auth)',TMDB_CREATE:'Create TMDB key now',OPEN_HELP:'Open help',NEXT:'Next',BACK:'Back',CANCEL:'Cancel',SAVE:'Save',SAVE_ALL:'Save all',
+        LANGUAGE:'Language:',CENTRAL:'Use central SerKal access',CENTRAL_FAILED:'SerKal access is currently unavailable. Try again or use your own key.',CENTRAL_REVIEW:'TMDB: Central SerKal access',PERSONAL_REVIEW:'{access}',TMDB_INTRO:'Choose central SerKal access or use your own TMDB API key.',TMDB_LABEL:'TMDB API key',TMDB_PLACEHOLDER:'Personal TMDB API key (v3 auth)',TMDB_CREATE:'Create TMDB key now',OPEN_HELP:'Open help',NEXT:'Next',BACK:'Back',CANCEL:'Cancel',SAVE:'Save',SAVE_ALL:'Save all',
         CALENDAR_INTRO:'Choose what SerKal should do with your dates. You can change this setting later at any time via “Calendar”.',GOOGLE_TITLE:'Google Calendar (recommended)',GOOGLE_HINT:'SerKal automatically adds dates to the “SerKal” calendar. Google sign-in follows with the first actual entry.',GOOGLE_ID_HINT:'You do not need to enter a calendar ID. SerKal automatically finds or creates the “SerKal” calendar.',NONE_TITLE:'Do not use a calendar',NONE_HINT:'SerKal manages your series archive only and creates no calendar events.',EXPORT_HINT:'ICS is not a calendar choice but an additional export format. Once export is available, SerKal will ask about it separately after an entry.',REVIEW_INTRO:'Please review everything carefully. Only “Save all” makes the settings permanent.',
         STEP_1:'Step 1 of 3',STEP_2:'Step 2 of 3',STEP_3:'Step 3 of 3',TITLE_TMDB:'Set up TMDB',TITLE_CALENDAR:'Set up calendar',TITLE_REVIEW:'Review settings',
         ICS_INFO:'An ICS file can be opened with:\n\n• Apple Calendar / iCal\n• Microsoft Outlook\n• other ICS-compatible calendar applications\n\nICS export is not active in this SerKal version yet. You can change this setting later at any time via “Calendar”.',ADD_TO_CALENDAR:'Add to calendar',TMDB_CREATE_FAILED:'The TMDB page for creating the API key could not be opened.',TMDB_HELP_FAILED:'TMDB help could not be opened.',TMDB_REQUIRED:'SerKal requires a valid personal TMDB API key. Setup cannot continue without it.',CHECKING:'Checking …',TMDB_INVALID:'This TMDB API key does not work. Please check it.',TMDB_CHECK_FAILED:'The TMDB API key could not be checked: {error}',
@@ -2215,6 +2216,9 @@
     var googleData=document.getElementById('skCalendarGoogleData');
     var firstRun=false;
     var testedTmdbKey='';
+    var centralSelected=false;
+    var checkingCentral=false;
+    var centralButton=document.getElementById('skSetupCentral');
 
     function setupLang_(){try{return String(localStorage.getItem('serkal_lang')||'de').toLowerCase()==='en'?'en':'de'}catch(_e){return 'de'}}
     function setText_(id,value){var e=document.getElementById(id);if(e)e.textContent=value}
@@ -2224,6 +2228,7 @@
       document.getElementById('skSetupLangDe').classList.toggle('active',!en);
       document.getElementById('skSetupLangEn').classList.toggle('active',en);
       setText_('skSetupTmdbIntro',setupT_('TMDB_INTRO')); setText_('skSetupTmdbLabel',setupT_('TMDB_LABEL')); tmdbInput.placeholder=setupT_('TMDB_PLACEHOLDER');
+      setText_('skSetupCentral',setupT_(checkingCentral?'CHECKING':'CENTRAL'));
       setText_('skSetupTmdbCreate',setupT_('TMDB_CREATE')); setText_('skSetupTmdbHelp',setupT_('OPEN_HELP')); setText_('skSetupTmdbNext',setupT_('NEXT'));
       setText_('skSetupCalendarIntro',setupT_('CALENDAR_INTRO'));
       setText_('skChoiceGoogleTitle',setupT_('GOOGLE_TITLE')); setText_('skChoiceGoogleHint',setupT_('GOOGLE_HINT')); setText_('skCalendarGoogleHint',setupT_('GOOGLE_ID_HINT'));
@@ -2256,6 +2261,7 @@
     function show(s,asFirstRun){
       s=s||{};var c=s.calendar||{};
       firstRun=asFirstRun===true;
+      centralSelected=false;
       testedTmdbKey='';
       if(tmdbInput){tmdbInput.value='';delete tmdbInput.dataset.sharedKey;}
       document.getElementById('skSetupTmdbNext').disabled=true;
@@ -2268,7 +2274,7 @@
       applySetupLanguage_();
       setStep(firstRun?'tmdb':'calendar');
       overlay.classList.add('sk-open');overlay.setAttribute('aria-hidden','false');
-      window.setTimeout(function(){try{(firstRun?tmdbInput:document.querySelector('input[name="skCalendarMode"]')).focus()}catch(_e){}},0);
+      window.setTimeout(function(){try{(firstRun?centralButton:document.querySelector('input[name="skCalendarMode"]')).focus()}catch(_e){}},0);
     }
     function hide(){overlay.classList.remove('sk-open');overlay.setAttribute('aria-hidden','true')}
     window.serkalCalendarSetupShow=async function(){show(await getSettings()||{},false)};
@@ -2300,7 +2306,7 @@
         refresh();calendarError.style.display='none';
       });
     });
-    tmdbInput.addEventListener('input',function(){testedTmdbKey='';tmdbError.style.display='none';document.getElementById('skSetupTmdbNext').disabled=!String(tmdbInput.value||'').trim()});
+    tmdbInput.addEventListener('input',function(){centralSelected=false;testedTmdbKey='';tmdbError.style.display='none';document.getElementById('skSetupTmdbNext').disabled=!String(tmdbInput.value||'').trim()});
 
     document.getElementById('skSetupTmdbCreate').addEventListener('click',async function(){
       tmdbError.style.display='none';
@@ -2311,18 +2317,45 @@
       var lang='de';try{lang=String(localStorage.getItem('serkal_lang')||'de').toLowerCase()==='en'?'en':'de'}catch(_e){}
       try{await window.serkal.help.tmdb(lang)}catch(_e){tmdbError.textContent=setupT_('TMDB_HELP_FAILED');tmdbError.style.display='block'}
     });
+    centralButton.addEventListener('click',async function(){
+      const next=document.getElementById('skSetupTmdbNext');
+      const shared=document.getElementById('skSetupSharedKey');
+      if(checkingCentral || shared.disabled || next.dataset.checking==='true')return;
+      checkingCentral=true;
+      centralButton.disabled=shared.disabled=tmdbInput.disabled=next.disabled=true;
+      tmdbError.style.display='none';
+      applySetupLanguage_();
+      try{
+        if(!(await window.serkal.setup.checkCentral())?.ok)throw new Error('Central access unavailable');
+        centralSelected=true;
+        testedTmdbKey='';
+        setStep('calendar');
+      }catch(_error){
+        tmdbError.textContent=setupT_('CENTRAL_FAILED');
+        tmdbError.style.display='block';
+      }finally{
+        checkingCentral=false;
+        centralButton.disabled=shared.disabled=tmdbInput.disabled=false;
+        next.disabled=!String(tmdbInput.value||'').trim();
+        applySetupLanguage_();
+      }
+    });
     document.getElementById('skSetupTmdbNext').addEventListener('click',async function(){
+      centralSelected=false;
+      if(document.getElementById('skSetupSharedKey').disabled)return;
       var key=String(tmdbInput.value||'').trim();
       tmdbError.style.display='none';
       if(!key){tmdbError.textContent=setupT_('TMDB_REQUIRED');tmdbError.style.display='block';tmdbInput.focus();this.disabled=true;return}
-      this.disabled=true;this.textContent=setupT_('CHECKING');
+      this.disabled=true;this.dataset.checking='true';
+      document.getElementById('skSetupSharedKey').disabled=true;
+      this.textContent=setupT_('CHECKING');
       try{
         var result=tmdbInput.dataset.sharedKey==='true' ? await window.serkal.tmdb.test() : await window.serkal.tmdb.testKey(key,setupLang_());
         if(!result||result.ok!==true){testedTmdbKey='';tmdbError.textContent=(result&&result.message)||setupT_('TMDB_INVALID');tmdbError.style.display='block';tmdbInput.focus();tmdbInput.select();return}
         testedTmdbKey=key;
         setStep('calendar');
       }catch(e){testedTmdbKey='';tmdbError.textContent=setupT_('TMDB_CHECK_FAILED',{error:String(e&&e.message||e)});tmdbError.style.display='block'}
-      finally{this.disabled=!String(tmdbInput.value||'').trim();this.textContent=setupT_('NEXT')}
+      finally{delete this.dataset.checking;document.getElementById('skSetupSharedKey').disabled=false;this.disabled=!String(tmdbInput.value||'').trim();this.textContent=setupT_('NEXT')}
     });
     document.getElementById('skSetupCalendarBack').addEventListener('click',function(){setStep('tmdb');tmdbInput.focus()});
     document.getElementById('skSetupReviewBack').addEventListener('click',function(){setStep('calendar')});
@@ -2347,11 +2380,12 @@
       if(!m){calendarError.textContent=setupT_('SELECT_CALENDAR');calendarError.style.display='block';return}
       var names={google:setupT_('GOOGLE_NAME'),none:setupT_('NONE_NAME')};
       var key=String(tmdbInput.value||'').trim();
-      document.getElementById('skSetupReview').textContent=setupT_('REVIEW',{calendar:names[m]||m,google:m==='google'?setupT_('REVIEW_GOOGLE'):''});
+      document.getElementById('skSetupReview').textContent=setupT_('REVIEW',{access:setupT_(centralSelected?'CENTRAL_REVIEW':'PERSONAL_REVIEW'),calendar:names[m]||m,google:m==='google'?setupT_('REVIEW_GOOGLE'):''});
       setStep('review');
     });
 
     window.addEventListener('serkal-shared-key-ready',function(){
+      centralSelected=false;
       testedTmdbKey='Google';
       document.getElementById('skSetupTmdbNext').disabled=false;
     });
@@ -2359,11 +2393,11 @@
     document.getElementById('skSetupCommit').addEventListener('click',async function(){
       var m=mode(),key=String(tmdbInput.value||'').trim();
       commitError.style.display='none';
-      if(!key||testedTmdbKey!==key){commitError.textContent=setupT_(!key?'KEY_REQUIRED':'KEY_CHANGED');commitError.style.display='block';return}
+      if(!centralSelected&&(!key||testedTmdbKey!==key)){commitError.textContent=setupT_(!key?'KEY_REQUIRED':'KEY_CHANGED');commitError.style.display='block';return}
       this.disabled=true;this.textContent=setupT_('SAVING');
       try{
-        var result=await window.serkal.setup.commit({tmdbKey:key,useStoredKey:tmdbInput.dataset.sharedKey==='true',settings:{setupDone:true,language:setupLang_(),calendar:{mode:m,googleCalendarId:''}}});
-        if(!result||result.ok!==true){commitError.textContent=(result&&result.message)||setupT_('SETUP_SAVE_FAILED',{error:''});commitError.style.display='block';return}
+        var result=await window.serkal.setup.commit({useCentral:centralSelected,tmdbKey:centralSelected?'':key,useStoredKey:tmdbInput.dataset.sharedKey==='true',settings:{setupDone:true,language:setupLang_(),calendar:{mode:m,googleCalendarId:''}}});
+        if(!result||result.ok!==true){commitError.textContent=(result&&result.message)||setupT_(centralSelected?'CENTRAL_FAILED':'SETUP_SAVE_FAILED',{error:''});commitError.style.display='block';return}
         hide();
         if(typeof loadArchiv==='function')loadArchiv();
       }catch(e){commitError.textContent=setupT_('SETUP_SAVE_FAILED',{error:': '+String(e&&e.message||e)});commitError.style.display='block'}

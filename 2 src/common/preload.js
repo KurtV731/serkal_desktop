@@ -42,6 +42,7 @@ contextBridge.exposeInMainWorld("serkal", {
         setLanguage:(language)=>ipcRenderer.invoke("serkal:language:set",language)
     },
     setup:{
+        checkCentral:()=>ipcRenderer.invoke("serkal:setup:checkCentral"),
         commit:(payload)=>ipcRenderer.invoke("serkal:setup:commit",payload)
     },
     tmdb:{

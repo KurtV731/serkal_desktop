@@ -30,7 +30,7 @@ assert.match(preload, /setLanguage:\(language\).*serkal:language:set/);
 assert.match(html, /window\.serkal\.settings\.setLanguage\(l\)/);
 
 // The setup itself must remain bilingual, including TMDB and calendar stages.
-assert.match(html, /First enter your personal free TMDB API key/);
+assert.match(html, /Choose central SerKal access or use your own TMDB API key/);
 assert.match(html, /Choose what SerKal should do with your dates/);
 assert.match(html, /Please review everything carefully/);
 assert.match(html, /The TMDB API key could not be checked/);

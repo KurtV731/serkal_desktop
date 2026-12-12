@@ -306,33 +306,40 @@ function restoreLocalFile_(file, snapshot) {
 
 async function commitFirstSetup_(payload) {
     const input = payload && typeof payload === "object" ? payload : {};
-    const tmdbKey = input.useStoredKey === true ? readTmdbKey_() : String(input.tmdbKey || "").trim();
+    const useCentral = input.useCentral === true;
+    const tmdbKey = useCentral ? "" : input.useStoredKey === true ? readTmdbKey_() : String(input.tmdbKey || "").trim();
     const settings = mergeSettingsPatch_(Object.assign({}, input.settings || {}, { setupDone:true }));
 
-    if (!tmdbKey) {
+    if (!useCentral && !tmdbKey) {
         return { ok:false, code:"TMDB_KEY_REQUIRED", message:bt_("TMDB_KEY_REQUIRED") };
     }
-    const tested = await tmdbRequest_("/configuration", {}, tmdbKey);
-    if (!tested.ok) return tested;
+    const tested = await tmdbRequest_("/configuration", {}, useCentral ? undefined : tmdbKey, useCentral);
+    if (!tested.ok) return useCentral ? { ok:false, code:tested.code } : tested;
 
     const settingsFile = settingsPath_();
     const tmdbFile = tmdbConfigPath_();
     const beforeSettings = snapshotLocalFile_(settingsFile);
     const beforeTmdb = snapshotLocalFile_(tmdbFile);
+    const pilotFile = pilotAccessFile_();
+    const beforePilot = snapshotLocalFile_(pilotFile);
+    const wasPilotActive = useLocalTmdbPilot;
 
     try {
         writeSettings_(settings);
-        writeTmdbKey_(tmdbKey);
+        if (!useCentral && !input.useStoredKey) writeTmdbKey_(tmdbKey);
+        setPilotAccess_(useCentral);
         logWrite_("ACTION", "SETUP", bt_("SETUP_SAVED"), {
-            tmdbKonfiguriert:Boolean(tmdbKey),
+            tmdbKonfiguriert:true,
             kalenderModus:String(settings.calendar && settings.calendar.mode || ""),
             googleKalenderIdVorhanden:Boolean(settings.calendar && settings.calendar.googleCalendarId)
         });
-        return { ok:true, settings, tmdbConfigured:Boolean(tmdbKey) };
+        return { ok:true, settings, tmdbConfigured:true };
     } catch (err) {
+        useLocalTmdbPilot = wasPilotActive;
         try {
             restoreLocalFile_(settingsFile, beforeSettings);
             restoreLocalFile_(tmdbFile, beforeTmdb);
+            restoreLocalFile_(pilotFile, beforePilot);
         } catch (rollbackErr) {
             logWrite_("ERROR", "SETUP", bt_("SETUP_ROLLBACK_FAILED"), {
                 fehler:String(err && err.message || err),
@@ -4059,6 +4066,10 @@ function installIpc_() {
         activeLanguage_ = normalized;
         saveSettingsPatch_({ language:normalized });
         return { ok:true, language:normalized };
+    });
+    ipcMain.handle("serkal:setup:checkCentral", async () => {
+        const result = await tmdbRequest_("/configuration", {}, undefined, true);
+        return { ok:result.ok, code:result.code };
     });
     ipcMain.handle("serkal:setup:commit", (_event, payload) => commitFirstSetup_(payload));
     ipcMain.handle("serkal:tmdb:sharedKey", (_event, interactive) => googleSharedKeySync_(interactive === true));
