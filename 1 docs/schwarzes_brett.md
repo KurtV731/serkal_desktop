@@ -995,3 +995,12 @@ Kurt hat darauf hingewiesen, dass die öffentliche [Installationshilfe DE](https
 - Beide Hilfeseiten veröffentlichen und die Links von den Downloadseiten auf die jeweilige Sprache live prüfen. Die Windows-EXE ist bereits veröffentlicht und für diese Textkorrektur ist kein Paketneubau nötig.
 
 **Website-Stand · 12.12.2026:** Die Installationshilfe DE/EN und das Website-Entwicklerhandbuch sind auf [`serkal-pages/main`](https://github.com/KurtV731/serkal-pages/commit/1b25f6cb6a03824259c389073df02b791f28e02d) aktualisiert. Die Live-Downloadseiten zeigen 1.3.0 und verlinken auf die jeweils passende Sprachfassung. Die öffentliche Prüfsumme stimmt mit dem vom Installer dokumentierten Wert überein. Kurt hat beide Dateien per WinSCP veröffentlicht. Website hat anschließend beide Hilfeseiten und die Links der jeweiligen Downloadseite live geprüft. Beide Hilfeseiten liefern HTTP 200 und zeigen den neuen Setup-Ablauf ohne den alten Zielordnerhinweis.
+
+
+### CE · Windows 1.3.0 Erstinstallation über Edge · 12.12.2026
+
+Kurt meldet vom Laptop: Die Windows-Erstinstallation über den vorgefundenen Microsoft-Browserweg scheiterte an wiederholten Sicherheitsmeldungen. Erst nach Installation von Firefox konnte er das Setup herunterladen und starten. Ob zusätzlich ein Windows-Dialog beim Start erschien, ist aus dem Bericht nicht eindeutig ableitbar.
+
+Der öffentliche Squirrel-Installer 1.3.0 wurde ohne Windows-Codesignatur gebaut. Die veröffentlichte SHA-256 bestätigt den Dateistand, ersetzt aber keine Herausgebersignatur. Edge/Defender SmartScreen ist eine plausible Ursache. Die konkrete Meldung ist noch zuzuordnen.
+
+**Installer4:** Bitte den öffentlichen Download mit Edge und Setupstart auf einem frischen Windows-Profil prüfen und genaue Meldung, betroffenen Schritt und Signaturstatus dokumentieren. Für den nächsten öffentlichen Windows-Bau den verfügbaren Codesignaturweg klären und den signierten Kandidaten mit Edge und Windows prüfen. CE gleicht den Befund mit der Baukonfiguration ab. Website kann den bestätigten Ablauf anschließend in der Installationshilfe abbilden.
