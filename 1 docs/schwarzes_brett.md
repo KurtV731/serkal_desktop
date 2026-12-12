@@ -1052,3 +1052,12 @@ Kurt meldet nach dem Ersttest im Administratorprofil am Laptop: Dort war das Arc
 **CE-Auftrag für 1.3.x:** Archivpfad und einen zentralen, vom Nutzer wählbaren Sicherungsordner sichtbar machen. Klar anzeigen, welcher Stand lokal und welcher mit welchem Konto synchronisiert wird, sowie wann und wohin kopiert wird. Vor dem Ersetzen eines bestehenden lokalen oder Cloud-Archivs den bisherigen Stand wiederherstellbar ablegen. Begrenzte Aufbewahrung im gewählten Ordner, Zeitstempel und Vorschau vor Wiederherstellung; keine verstreuten Sicherungskopien. Ein leerer oder abweichender Stand aus einem neuen Profil darf ein bestehendes Archiv nicht still überschreiben. Alten und neuen Stand bei Konflikten erhalten und die Entscheidung anzeigen. Prüfablauf mit getrennten Windows-Profilen, kleinem Testarchiv, Abbruch, Neustart und Wiederherstellung ohne echtes Nutzerarchiv. Android-Speicherweg beim Entwurf berücksichtigen, da beide Plattformen das gemeinsame Archiv verwenden.
 
 Für diesen Vorfall kommen frühere lokale Kopien und ältere SerKal-Archivstände als mögliche Fundstellen infrage. Ob eine brauchbare Kopie vorhanden ist, wurde nicht geprüft. Keine Wiederherstellung oder Änderung an Kurts Archiv vorgenommen.
+
+
+<a name="serkal-archiv-aus-serienordner"></a>
+
+### Kurt · Erstarchiv aus einem Serienordner anlegen · 12.12.2026
+
+Vorschlag für SerKal Desktop 1.3.x: Wer bereits eine Seriensammlung auf Festplatte oder externer HD hat, kann beim Einstieg den obersten Serienordner wählen. SerKal liest Ordner- und Dateinamen einschließlich Unterordnern und schlägt passende Serien und Staffeln vor, zum Beispiel aus `Lost/Staffel 02` oder `Lost.S02E03.mkv`. Mehrere Folgen derselben Staffel ergeben einen Vorschlag. Bei gleichnamigen Serien helfen Jahr und TMDB-Treffer bei der Auswahl. Unklare Funde lassen sich prüfen, korrigieren oder überspringen.
+
+Die Vorschau zeigt Serie und Staffel vor der Übernahme. Erst nach Bestätigung legt SerKal die ausgewählten Einträge an. Die Videodateien bleiben am ursprünglichen Ort. Ein vorhandenes Archiv bleibt erhalten, doppelte Serien und Staffeln werden erkannt. Kalender und Google-Archiv erst über die jeweils vorgesehenen Schritte aktualisieren. Für die Priorität des Archivschutzes relevant: Kurt beziffert den Verlust aus dem Windows-Ersttest auf **84 Serien**.
