@@ -984,3 +984,12 @@ Die neue Fortsetzungs-CMD nutzt den vorhandenen 1.3-Bau und die gespeicherte Win
 WinSCP meldete alle acht Dateien vollständig übertragen. Die Fortsetzungs-CMD meldete danach pauschal einen Fehler bei der Live-Prüfung. Die anschließende unabhängige HTTPS-Prüfung bestätigte beide Downloadseiten mit Beschriftung 1.3.0 und den tatsächlichen Windows-Download (140.513.792 Bytes). Seine SHA-256 `22a88654ba93fb3ec851dff70f08aec9ed6db19e77246602d2bddd3b02de6650` stimmt mit der veröffentlichten Prüfsummendatei überein. Kein erneuter Upload nötig.
 
 Die veröffentlichten Texte sind in [serkal-pages/main](https://github.com/KurtV731/serkal-pages/commit/73319679be24992b3a638e7ab14078ce718a40f4) festgeschrieben. Die EXE liegt auf serkal.de. PULL-PD prüft künftig zusätzlich die dort als Release festgelegte Prüfsumme, damit ein alter lokaler Installer die öffentliche 1.3.0 nicht überschreibt.
+
+### Website · Installationshilfe für Windows 1.3.0 aktualisieren · 12.12.2026
+
+Kurt hat darauf hingewiesen, dass die öffentliche [Installationshilfe DE](https://serkal.de/installation.html) noch den alten Ablauf beschreibt. [EN](https://serkal.de/installation-en.html) hat denselben Stand. Website bitte beide Fassungen anhand der veröffentlichten Windows-EXE 1.3.0 überarbeiten.
+
+- Den tatsächlichen Ablauf mit der EXE prüfen und die zugesagte freie Zielordnerwahl aus beiden Anleitungen entfernen. Der veröffentlichte Download ist das Squirrel-Setup ohne die frühere Installer-Hülle.
+- Den aktuellen Knopf „Windows-Version 1.3.0 herunterladen“ und den Dateinamen `serkal-desktop.exe` nennen. Für spätere Updates nur den belegten Ablauf beschreiben und keine automatische Aktualisierung nahelegen.
+- TMDB-Schritt auf die Bezeichnung „TMDB-API-Key“ und den aktuellen Einrichtungsweg prüfen. Den optionalen Google-Kalender-Schritt beibehalten, soweit er zur 1.3.0 passt.
+- Beide Hilfeseiten veröffentlichen und die Links von den Downloadseiten auf die jeweilige Sprache live prüfen. Die Windows-EXE ist bereits veröffentlicht und für diese Textkorrektur ist kein Paketneubau nötig.
