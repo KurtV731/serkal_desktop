@@ -265,6 +265,8 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 **Nächstes HASA-Update · 12.12.2026**
 
+- In der Galaxieübersicht genügt **PRDR** als sichtbare Kurzbezeichnung für „Prospektionssonde“.
+
 - **Finanzüberblick für Gildenaktien:** bestätigte Einnahmen und Ausgaben mit Datum, Anlass und Betrag auswerten. Je Zeitraum Einnahmen, Ausgaben und Saldo anzeigen; aktuellen Bestand ausweisen, wenn er eingelesen wurde. Ausgeschriebenes Turnierpreisgeld erst bei bestätigter Gutschrift als Einnahme buchen.
 
 - Motivationsvideo-Liste: vorhandene Videos der letzten 30 Tage und seit Beginn der Aufzeichnung zählen und anzeigen. Verfügbarkeit und Abspielen desselben Videos gemeinsam einmal zählen.
