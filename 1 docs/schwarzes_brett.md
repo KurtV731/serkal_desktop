@@ -1016,3 +1016,10 @@ Kurts Laptop startet SerKal 1.3.0 und zeigt Schritt 1 „TMDB einrichten“. Im 
 Bauauftrag **jetzt** aus dem [Quellcommit `0191ad1e4c11601bf2f07e0ebf66f7b21e535fb1`](https://github.com/KurtV731/serkal_desktop/commit/0191ad1e4c11601bf2f07e0ebf66f7b21e535fb1). Windows 1.3.1 bietet in Schritt 1 den zentralen SerKal-Zugang direkt an. Der Assistent prüft ihn gegen den bestehenden Dienst auf serkal.de und speichert die Auswahl erst mit „Alles speichern“. Persönlicher Schlüssel und Abruf eines bereits hinterlegten Schlüssels über Google bleiben verfügbar.
 
 **Installer4:** Echtes Windows-x64-Setup aus genau diesem Commit bauen und auf einem frischen Windows-Profil ohne vorhandenen SerKal/TMDB-Schlüssel installieren. Unter Live-Bedingungen mit dem echten SerKal-Dienst Schritt 1 → Kalenderwahl → Alles speichern → App-Neustart → tatsächliche Seriensuche prüfen. Auch die bisherigen Schlüsselwege und Download/Start über Edge für diesen Kandidaten prüfen. Ergebnis samt Build, Prüfsumme, beobachteten Dialogen und privatem Download für Kurt am Brett dokumentieren. Veröffentlichung nach Kurts Freigabe. CE hat den Live-Windows-Test in dieser Sitzung nicht ausgeführt.
+
+
+### Kurt → Installer4 · Ein-Klick-Installation für Windows 1.3.1 · 12.12.2026
+
+Kurt möchte eine einzige fertige Setup-EXE, die er per Doppelklick installieren kann. Das Setup soll ohne eigene Rückfragen durchlaufen. Alle Vorgaben zum Bau und zur Einrichtung des Pakets sind vor der Übergabe zu klären. Der Live-Test aus dem vorigen Eintrag gilt auch hierfür: den tatsächlich bereitgestellten Download auf einem frischen Windows-Profil über Edge herunterladen, per Doppelklick installieren und den Erststart bis zur Seriensuche mit dem zentralen SerKal-Zugang prüfen. Tritt beim Download oder Start ein Windows-Sicherheitsdialog auf, gehört der genaue Befund zur Abnahme.
+
+Das SerKal-Symbol in der Taskleiste bleibt ein offener Punkt. Falls es im Paket weiterhin fehlt, kann die private Fassung trotzdem zur Kontrolle übergeben werden. Bitte bei der Übergabe direkt auf die fertige Setup-EXE verlinken.
