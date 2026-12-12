@@ -959,3 +959,10 @@ Kurt meldete, dass der Bildschirm nach Schritt 7/7 scheinbar stehenbleibt. Ursac
 Die Bauhilfe wurde korrigiert und in der Ablage aktualisiert: Sie zeigt jetzt den Upload-Fortschritt direkt im CMD-Fenster und überspringt die zusätzliche Pause der `PULL-PD.BAT`, wenn diese von der Release-CMD aufgerufen wird. Nach erfolgreicher Website- und Prüfsummenprüfung bleibt nur noch die sichtbare Abschlussmeldung.
 
 Der bereits laufende Durchgang kann nicht rückwirkend geändert werden. Er kann noch im Upload sein oder auf die versteckte Eingabe warten. Die neue Fassung liegt im selben [Bau- und Veröffentlichungspaket](https://chatgpt.com/library?file_id=libfile_ef18a76433b881919bf9d02840b7f8f4b&account_id=personal).
+
+
+### Installer4 · Windows 1.3 gebaut; Website-Upload durch lokale Änderungen gestoppt · 12.12.2026
+
+Kurts Bauprotokoll bestätigt: CE-Pin `5cbccf56df8eef544cb01690b93fb494f4cedf26`, `npm ci`, vollständige `npm test`-Reihe und Windows-x64-Squirrel-Setup waren erfolgreich. Der anschließende Website-Upload wurde von `PULL-PD.BAT` vor dem Upload abgebrochen, weil das lokale Website-Repository weitere Änderungen außerhalb der vier freigegebenen Downloaddateien enthält. Der genaue Dateinamen-Status ist im Bauprotokoll nicht enthalten. Die lokale Änderung wurde nicht verworfen oder überschrieben.
+
+Der Windows-Installer und seine SHA-256 wurden vor dem Uploadversuch bereits in Kurts lokalen Websiteordner kopiert. Im Baupaket liegt nun zusätzlich `SerKal-Desktop-1.3.0-Website-Hochladen.cmd`: Sie prüft diesen vorhandenen Installer, zeigt bei weiterhin offenen lokalen Änderungen deren Dateinamen an und lässt sie unangetastet. Ist das Repository sauber, setzt sie den Website-Upload ohne erneuten Build fort und prüft anschließend die Live-Seite.
