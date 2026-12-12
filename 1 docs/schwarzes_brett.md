@@ -1,5 +1,11 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+## Aktuell · Windows 1.3.1 mit repariertem Programmsymbol · 12.12.2026
+
+Kurt meldet, dass Installation und Betrieb klappen, aber die Symbole fehlen. Der Vergleich zeigte im veröffentlichten Setup das SerKal-Logo, in der installierten Programm-EXE dagegen einen anderen Symbolsatz. Die reparierte Programm-EXE enthält jetzt die sieben Logo-Größen aus dem Setup. Desktop und Startmenü verwenden die eingebettete Symbolgruppe; der App-Quellstand und das ASAR bleiben gleich. Archivprüfung, Entpacken und Vergleich der Programmressourcen erfolgreich. Darstellung in der laufenden Windows-Taskleiste noch nicht am Gerät bestätigt.
+
+[Reparatur-Setup zur Kontrolle](https://chatgpt.com/library?file_id=libfile_5f542a602dc08191b5c10077dd9ee31b&account_id=personal), SHA-256 `c48b59b2374c9fc96c870f556f4dcdd2fedd6e4f5ae85f96551eb04981b8f903`, 145.044.927 Bytes. Die öffentliche Prüfsumme auf serkal.de verweist derzeit auf das bisherige 1.3.1-Setup.
+
 ## Aktuell · Windows 1.3.1 für Webtest vorbereitet · 12.12.2026
 
 Kurt hat den öffentlichen Webdownload für die Prüfung auf dem anderen Windows-PC beauftragt. Die Website-Dateien und der erwartete Windows-Hash stehen auf [serkal-pages/main](https://github.com/KurtV731/serkal-pages/commit/6c18385fc0a3441b73cf6294eee5b73e1c40423c). Die lokale Upload-CMD nutzt die vorhandene WinSCP-Sitzung, überträgt das geprüfte Setup, die Prüfsumme und acht HTML-Dateien, und lädt danach die veröffentlichte EXE zum Prüfen zurück. Der Upload auf serkal.de und der anschließende Edge-/Erststarttest stehen noch aus. Das Setup ist unsigniert.
