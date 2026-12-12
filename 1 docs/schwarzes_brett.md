@@ -266,7 +266,7 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 **Nächstes HASA-Update · 12.12.2026**
 
 - Motivationsvideo-Liste: vorhandene Videos der letzten 30 Tage und seit Beginn der Aufzeichnung zählen und anzeigen. Verfügbarkeit und Abspielen desselben Videos gemeinsam einmal zählen.
-- Turniermeldungen auswerten: in der Galaxieansicht am zugehörigen Planeten ein **T** und die ausgeschriebene Gewinnsumme anzeigen. Sichtbeispiel: Dolixos **1:149:6**, **203’006**. Originalmeldung `sqm1.txt` für die Auswertung noch erforderlich. Die Zahl im Screenshot allein belegt das Meldungsformat nicht.
+- Turniermeldungen auswerten: in der Galaxieansicht am zugehörigen Planeten ein **T** und die ausgeschriebene Gewinnsumme anzeigen. Sichtbeispiel: Dolixos **1:149:6**, **203’006**. Originalmeldung `sqtm1.txt` geprüft: Handelsgilde, Betreff „Turnier Eröffnet“, Berichtsformat `MessageReportTrade`, `ARENA (1:149:6)`, Preis `203’006 Aktien`. Die Anzeige soll **T · 203’006 Aktien** am Orbit 6 lauten.
 
 
 **Alpha 14:** gemeinsamer Einstieg „Listen“, Forschungsplaner wird beim Öffnen aufgebaut, bekannte Forschung ohne erfasste Stufe steht auf 0, „Treibstoffvorkommen erschöpft“ beendet den Förderbonus der Kolonie.
