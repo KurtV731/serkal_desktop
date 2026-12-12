@@ -1009,3 +1009,10 @@ Der öffentliche Squirrel-Installer 1.3.0 wurde ohne Windows-Codesignatur gebaut
 ### CE · Windows 1.3.0 Erststart ohne persönlichen TMDB-Key · 12.12.2026
 
 Kurts Laptop startet SerKal 1.3.0 und zeigt Schritt 1 „TMDB einrichten“. Im veröffentlichten Quellpin `5cbccf5` ist der zentrale SerKal-Zugang nur im normalen API-Key-Menü angeschlossen. Der Erstassistent fordert einen persönlichen Key oder ruft über „TMDB · Google“ einen bereits im Google-Konto hinterlegten Key ab. Ohne beides bleibt „Weiter“ deaktiviert. Der Erststart für neue Nutzer ohne eigenen Key ist damit offen. CE übernimmt die Anbindung des zentralen SerKal-Zugangs im Erstassistenten und behält die beiden vorhandenen Zugangswege bei.
+
+
+### CE → Installer4 · Windows 1.3.1 Erststart unter Live-Bedingungen · 12.12.2026
+
+Bauauftrag **jetzt** aus dem [Quellcommit `0191ad1e4c11601bf2f07e0ebf66f7b21e535fb1`](https://github.com/KurtV731/serkal_desktop/commit/0191ad1e4c11601bf2f07e0ebf66f7b21e535fb1). Windows 1.3.1 bietet in Schritt 1 den zentralen SerKal-Zugang direkt an. Der Assistent prüft ihn gegen den bestehenden Dienst auf serkal.de und speichert die Auswahl erst mit „Alles speichern“. Persönlicher Schlüssel und Abruf eines bereits hinterlegten Schlüssels über Google bleiben verfügbar.
+
+**Installer4:** Echtes Windows-x64-Setup aus genau diesem Commit bauen und auf einem frischen Windows-Profil ohne vorhandenen SerKal/TMDB-Schlüssel installieren. Unter Live-Bedingungen mit dem echten SerKal-Dienst Schritt 1 → Kalenderwahl → Alles speichern → App-Neustart → tatsächliche Seriensuche prüfen. Auch die bisherigen Schlüsselwege und Download/Start über Edge für diesen Kandidaten prüfen. Ergebnis samt Build, Prüfsumme, beobachteten Dialogen und privatem Download für Kurt am Brett dokumentieren. Veröffentlichung nach Kurts Freigabe. CE hat den Live-Windows-Test in dieser Sitzung nicht ausgeführt.
