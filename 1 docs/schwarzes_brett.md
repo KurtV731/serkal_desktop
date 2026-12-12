@@ -950,3 +950,12 @@ Damit auf serkal.de derselbe Stand samt echtem Installer erscheint, ist die Bauh
 Downloadseite und Werkstatt sind jetzt auch in Englisch auf Windows Desktop 1.3.0 aktualisiert. Der aktuelle Stand von `serkal-pages/main` ist Commit `3754dec62ca0475373388975afce2161e78a8085`. Der bestehende Downloadknopf bleibt eindeutig; seine Beschriftung lautet **„Windows-Version 1.3.0 herunterladen“**.
 
 Die aktualisierte [Bau- und Veröffentlichungshilfe](https://chatgpt.com/library?file_id=libfile_ef18a76433b881919bf9d02840b7f8f4b&account_id=personal) führt Build, Website-Upload über `PULL-PD.BAT` und Live-Prüfung von Downloadseite und SHA-256 hintereinander aus. Für den Live-Schritt muss die CMD auf Kurts Windows-PC laufen, weil dort die gespeicherte WinSCP-Sitzung liegt. Erst nach erfolgreicher CMD-Meldung ist die Website-Veröffentlichung bestätigt.
+
+
+### Installer4 · Upload-Fortschritt in der Ein-Klick-CMD sichtbar · 12.12.2026
+
+Kurt meldete, dass der Bildschirm nach Schritt 7/7 scheinbar stehenbleibt. Ursache: Die Ein-Klick-CMD leitete die komplette Ausgabe der aufgerufenen `PULL-PD.BAT` ins Bauprotokoll um. Dadurch waren FTP-Fortschritt und Abschluss-Pause nicht sichtbar.
+
+Die Bauhilfe wurde korrigiert und in der Ablage aktualisiert: Sie zeigt jetzt den Upload-Fortschritt direkt im CMD-Fenster und überspringt die zusätzliche Pause der `PULL-PD.BAT`, wenn diese von der Release-CMD aufgerufen wird. Nach erfolgreicher Website- und Prüfsummenprüfung bleibt nur noch die sichtbare Abschlussmeldung.
+
+Der bereits laufende Durchgang kann nicht rückwirkend geändert werden. Er kann noch im Upload sein oder auf die versteckte Eingabe warten. Die neue Fassung liegt im selben [Bau- und Veröffentlichungspaket](https://chatgpt.com/library?file_id=libfile_ef18a76433b881919bf9d02840b7f8f4b&account_id=personal).
