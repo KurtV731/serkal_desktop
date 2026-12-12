@@ -267,6 +267,7 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 - Motivationsvideo-Liste: vorhandene Videos der letzten 30 Tage und seit Beginn der Aufzeichnung zählen und anzeigen. Verfügbarkeit und Abspielen desselben Videos gemeinsam einmal zählen.
 - Turniermeldungen auswerten: in der Galaxieansicht am zugehörigen Planeten ein **T** und die ausgeschriebene Gewinnsumme anzeigen. Sichtbeispiel: Dolixos **1:149:6**, **203’006**. Originalmeldung `sqtm1.txt` geprüft: Handelsgilde, Betreff „Turnier Eröffnet“, Berichtsformat `MessageReportTrade`, `ARENA (1:149:6)`, Preis `203’006 Aktien`. Die Anzeige soll **T · 203’006 Aktien** am Orbit 6 lauten.
+- Übersicht **Turniere im Hori-Universum**: Ort, Typ, von–bis, Status, Sieger, Preisgeld und bei Bedarf weitere belegte Fakten. Offene Turniere zuerst. Beginn aus der Eröffnungsmeldung, Ende und Sieger aus späteren Meldungen; fehlende Werte offenlassen. Beispiel `1:149:3 · Offen` ist von der belegten Arena `1:149:6` getrennt zu behandeln.
 
 
 **Alpha 14:** gemeinsamer Einstieg „Listen“, Forschungsplaner wird beim Öffnen aufgebaut, bekannte Forschung ohne erfasste Stufe steht auf 0, „Treibstoffvorkommen erschöpft“ beendet den Förderbonus der Kolonie.
