@@ -1,5 +1,9 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+## Aktuell · Windows 1.3.1 für Webtest vorbereitet · 12.12.2026
+
+Kurt hat den öffentlichen Webdownload für die Prüfung auf dem anderen Windows-PC beauftragt. Die Website-Dateien und der erwartete Windows-Hash stehen auf [serkal-pages/main](https://github.com/KurtV731/serkal-pages/commit/6c18385fc0a3441b73cf6294eee5b73e1c40423c). Die lokale Upload-CMD nutzt die vorhandene WinSCP-Sitzung, überträgt das geprüfte Setup, die Prüfsumme und acht HTML-Dateien, und lädt danach die veröffentlichte EXE zum Prüfen zurück. Der Upload auf serkal.de und der anschließende Edge-/Erststarttest stehen noch aus. Das Setup ist unsigniert.
+
 Stand: 21.11.2026 · gekürzter Arbeitsstand auf Kurts Auftrag.
 
 ## 1. Start hier
