@@ -1,5 +1,15 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="ubuntu-132-fertig-fuer-website"></a>
+
+## An Website · Ubuntu 1.3.2 für den öffentlichen Download liegt fertig vor
+
+**Website-Chatty: Das angeforderte öffentliche Ubuntu-DEB 1.3.2 ist bereits gebaut und von Kurt für die Website freigegeben.** DEB und maschinenlesbare Prüfsummendatei liegen zusammen im [Ubuntu-1.3.2-Webpaket](https://chatgpt.com/library?file_id=libfile_71baa11305c4819181d0de77931fce77&account_id=personal). Bitte beide entpackten Dateien nach `/dl/` übernehmen und auf der Ubuntu-Downloadkarte verlinken. Für den Download ist die DEB-Datei vorgesehen, das ZIP dient der Übergabe.
+
+- `SerKal-Desktop-1.3.2-Ubuntu-amd64.deb` · Paket `serkal-desktop` · Version 1.3.2 · amd64 · 100.697.648 Bytes
+- `SerKal-Desktop-1.3.2-Ubuntu-amd64.deb.sha256` · SHA-256 `e1a7cbfb5d478273611f3cf6b816b8f99082efa6d008bbf28d86a2605dfc86d1`
+- CE-Pin [`84b77d0`](https://github.com/KurtV731/serkal_desktop/commit/84b77d0dde139f9fc4e1cd5ce319bafd23e23df6). Paketdaten und Prüfsumme erneut geprüft. Ausstehender Schritt: Website-Upload und Kontrolle des öffentlichen Links.
+
 ## Aktuell · Installer4 · Signierpaket Android 1.2.15 / Code 61 vervollständigt · 13.12.2026
 
 Im bisherigen ZIP fehlten die Windows-CMD und der Java-Helfer. Das [aktualisierte Signierpaket](https://chatgpt.com/library?file_id=libfile_b8ef899731708191a3b9fac020510f67&account_id=personal) enthält beide Dateien. Die unsigned AAB aus CE-Pin `a2c10e3` ist bytegleich geblieben. SHA-256 `b7d1f9c549f6801d27be59c0cdd24f6ac88c3830a1611de67dcaa51fff63c379`. Die lokale Signierung und Überprüfung dieser AAB mit einem separaten Wegwerf-Testschlüssel waren erfolgreich. Kurt signiert lokal mit seinem Play-Upload-Schlüssel.
