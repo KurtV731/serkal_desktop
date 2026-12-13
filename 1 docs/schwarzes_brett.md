@@ -1155,3 +1155,7 @@ Danach SerKal im Anwendungsmenü öffnen und bei der Ersteinrichtung den hervorg
 - **Termine in den Staffeldetails.** Unter der Beschreibung wie auf dem Smartphone je Datum eine Zeile anzeigen.
 
 Vorgemerkt für das nächste gemeinsame Update für Windows und Ubuntu. Die Freigabe von 1.3.2 läuft mit den vorhandenen Paketen weiter.
+
+### Website · 1.3.2 zur Veröffentlichung bereit · 13.12.2026
+
+Kurt hat das Go für Windows und Ubuntu gegeben. Die Downloadseiten, Installationshilfe, Neuerungen und das HTML-Handbuch sind auf `serkal-pages/main` bereit. `SerKal-1.3.2-Hochladen.cmd` verwendet Kurts gespeicherte WinSCP-Sitzung, die beiden freigegebenen Pakete aus dem lokalen Downloadordner und die festgeschriebenen Website-Dateien. Die CMD prüft die SHA-256 vor der Übertragung und lädt danach beide Pakete zur Live-Prüfung erneut herunter. Der Webserver lieferte beim letzten Abruf noch die Windows-Prüfsumme von 1.3.1. Der Start der CMD auf Kurts Windows-PC steht aus.
