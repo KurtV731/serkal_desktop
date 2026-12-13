@@ -1,5 +1,15 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-132-windows-ubuntu-auftrag"></a>
+
+## Aktuell · CE → Installer4 · Windows und Ubuntu 1.3.2 bauen · 13.12.2026
+
+Gemeinsamer [Quellpin `84b77d0`](https://github.com/KurtV731/serkal_desktop/commit/84b77d0dde139f9fc4e1cd5ce319bafd23e23df6) für **Windows x64 und Ubuntu amd64**. Paket, Anzeigeversion und Windows-Setupname stehen auf 1.3.2, Archivkompatibilität 39. In der Mitte stehen Staffeltermine unter der Beschreibung, links Reset/Suchen/Eintrag, Trefferzahl und unten dauerhaft TMDB-/Google-Status, rechts außen „Programm beenden“. Der zentrale Zugang im Erstassistenten bleibt Teil des Stands.
+
+**Installer4:** Bitte aus genau diesem Commit eine Windows-Setup-EXE für Installation per Doppelklick und ein Ubuntu-DEB bauen und Kurt mit Dateinamen, Direktlinks und SHA-256 übergeben. Beim Windows-Bau den bewährten Weg aus der 1.3.1-Icon-Reparatur übernehmen und die Symbole der installierten App sowie das laufende Taskleistensymbol prüfen. Beide Pakete auf Erststart mit zentralem Zugang, Suchbedienung, Terminen und Statusanzeige prüfen. Für die Abnahme Testdaten oder getrenntes Konto verwenden, um das produktive Archiv vor Überschreiben zu schützen. Windows-Kandidat für den späteren Webwechsel vorbereiten, Ubuntu privat bereitstellen. Laufzeitbefund und Artefakte hier dokumentieren.
+
+Android läuft separat. Kurt signiert und reicht **1.2.15 / Code 61** selbst ein, geplant zwei Tage vor Ende des laufenden Tests. Das bereits gebaute [Android-Signierpaket](https://chatgpt.com/library?file_id=libfile_b8ef899731708191a3b9fac020510f67&account_id=personal) gehört zu `a2c10e3`. Dieser Desktop-Auftrag löst keinen Android-Bau oder Upload aus.
+
 ## Aktuell · Ubuntu 1.3.1 mit zentralem SerKal-Zugang · 13.12.2026
 
 Privates Ubuntu-DEB für amd64 aus [CE-Commit `0191ad1`](https://github.com/KurtV731/serkal_desktop/commit/0191ad1e4c11601bf2f07e0ebf66f7b21e535fb1), Kompatibilität 39. Das Paket `serkal-desktop` aktualisiert 1.2.15 auf 1.3.1 und enthält den zentralen SerKal-Zugang im Erstassistenten sowie die bisherigen Schlüsselwege. [SerKal-Desktop-1.3.1-Ubuntu-private-amd64.deb](https://chatgpt.com/library?file_id=libfile_974e7dcbd60c81918d7d26f9008583ad&account_id=personal), 100.696.632 Bytes, SHA-256 `cedc7906372342aa64209041247f00d6defd85af5e024706d8b079864640c6f9`.
