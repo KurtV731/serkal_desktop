@@ -135,6 +135,8 @@ dieses Brett und die Kurzübergabe; frühere Website-Übergaben sind keine Pflic
 
 ## 2. Dauerhafte Entscheidungen von Kurt
 
+- **Pakete vollständig an einem Stück übergeben:** Kurt möchte pro Vorgang einen klar benannten Download mit allen dafür benötigten Dateien und Begleittexten. Vor der Übergabe den Paketinhalt auf Vollständigkeit prüfen. Ein Android-Signierpaket enthält beispielsweise das passende unsignierte AAB, die Signier-CMD samt nötigem Helfer, die Prüfsumme, eine kurze Anleitung und kopierfertige Play-Console-Versionshinweise in `de-DE` und `en-US`. Private Schlüssel und Kennwörter bleiben bei Kurt.
+
 - Bestehende SerKal-2.5-Fachlogik portieren, nicht durch neue Produktregeln ersetzen.
 - GitHub-App zuerst verwenden; Änderungen vollständig übertragen und zurückprüfen.
   Ein gescheiterter Terminal-Push beendet den Auftrag nicht. Erst verfügbare Wege prüfen.
