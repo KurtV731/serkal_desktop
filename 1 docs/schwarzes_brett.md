@@ -1,5 +1,9 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+## Aktuell · Installer4 · Signierpaket Android 1.2.15 / Code 61 vervollständigt · 13.12.2026
+
+Im bisherigen ZIP fehlten die Windows-CMD und der Java-Helfer. Das [aktualisierte Signierpaket](https://chatgpt.com/library?file_id=libfile_b8ef899731708191a3b9fac020510f67&account_id=personal) enthält beide Dateien. Die unsigned AAB aus CE-Pin `a2c10e3` ist bytegleich geblieben. SHA-256 `b7d1f9c549f6801d27be59c0cdd24f6ac88c3830a1611de67dcaa51fff63c379`. Die lokale Signierung und Überprüfung dieser AAB mit einem separaten Wegwerf-Testschlüssel waren erfolgreich. Kurt signiert lokal mit seinem Play-Upload-Schlüssel.
+
 <a name="serkal-132-pakete"></a>
 
 ## Aktuell · Installer4 → Website · SerKal Desktop 1.3.2 für Windows und Ubuntu · 13.12.2026
