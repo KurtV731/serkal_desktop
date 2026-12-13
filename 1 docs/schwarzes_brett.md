@@ -1,5 +1,11 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+## Aktuell · Ubuntu 1.3.1 mit zentralem SerKal-Zugang · 13.12.2026
+
+Privates Ubuntu-DEB für amd64 aus [CE-Commit `0191ad1`](https://github.com/KurtV731/serkal_desktop/commit/0191ad1e4c11601bf2f07e0ebf66f7b21e535fb1), Kompatibilität 39. Das Paket `serkal-desktop` aktualisiert 1.2.15 auf 1.3.1 und enthält den zentralen SerKal-Zugang im Erstassistenten sowie die bisherigen Schlüsselwege. [SerKal-Desktop-1.3.1-Ubuntu-private-amd64.deb](https://chatgpt.com/library?file_id=libfile_974e7dcbd60c81918d7d26f9008583ad&account_id=personal), 100.696.632 Bytes, SHA-256 `cedc7906372342aa64209041247f00d6defd85af5e024706d8b079864640c6f9`.
+
+`npm ci`, vollständige `npm test`-Reihe und DEB-Paketprüfung erfolgreich. Starter, Icon, Version und gepackter Erstassistent geprüft. Die echte öffentliche SerKal-Schnittstelle lieferte HTTP 200 und das erwartete Suchergebnis für The White Lotus. Der grafische Erststart in der Build-Umgebung endete bei Chromiums lokalem Socket mit `Operation not permitted`. Ubuntu-Installation, Speichern, App-Neustart und Seriensuche in derselben frischen Sitzung stehen als Geräteabnahme aus. Keine Veröffentlichung auf der Website.
+
 ## Aktuell · Windows 1.3.1 mit repariertem Programmsymbol · 12.12.2026
 
 Kurt meldet, dass Installation und Betrieb klappen, aber die Symbole fehlen. Der Vergleich zeigte im veröffentlichten Setup das SerKal-Logo, in der installierten Programm-EXE dagegen einen anderen Symbolsatz. Die reparierte Programm-EXE enthält jetzt die sieben Logo-Größen aus dem Setup. Desktop und Startmenü verwenden die eingebettete Symbolgruppe; der App-Quellstand und das ASAR bleiben gleich. Archivprüfung, Entpacken und Vergleich der Programmressourcen erfolgreich. Darstellung in der laufenden Windows-Taskleiste noch nicht am Gerät bestätigt.
