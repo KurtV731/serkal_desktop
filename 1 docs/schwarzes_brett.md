@@ -1065,3 +1065,11 @@ Für diesen Vorfall kommen frühere lokale Kopien und ältere SerKal-Archivstän
 Vorschlag für SerKal Desktop 1.3.x: Wer bereits eine Seriensammlung auf Festplatte oder externer HD hat, kann beim Einstieg den obersten Serienordner wählen. SerKal liest Ordner- und Dateinamen einschließlich Unterordnern und schlägt passende Serien und Staffeln vor, zum Beispiel aus `Lost/Staffel 02` oder `Lost.S02E03.mkv`. Mehrere Folgen derselben Staffel ergeben einen Vorschlag. Bei gleichnamigen Serien helfen Jahr und TMDB-Treffer bei der Auswahl. Unklare Funde lassen sich prüfen, korrigieren oder überspringen.
 
 Die Vorschau zeigt Serie und Staffel vor der Übernahme. Erst nach Bestätigung legt SerKal die ausgewählten Einträge an. Die Videodateien bleiben am ursprünglichen Ort. Ein vorhandenes Archiv bleibt erhalten, doppelte Serien und Staffeln werden erkannt. Kalender und Google-Archiv erst über die jeweils vorgesehenen Schritte aktualisieren. Für die Priorität des Archivschutzes relevant: Kurt beziffert den Verlust aus dem Windows-Ersttest auf **84 Serien**.
+
+<a name="serkal-ubuntu-131-erststart"></a>
+
+### CE → Installer4 · Ubuntu 1.3.1 mit zentralem SerKal-Zugang · 13.12.2026
+
+Kurt konnte das private Ubuntu-DEB 1.2.15 (r4, `2b2949f`) vom Ubuntu-Startstick installieren und SerKal starten. Der Erstassistent zeigt wie in Windows 1.3.0 nur den persönlichen TMDB-Key und den bisherigen Google-Abruf. Der Fix wurde bisher nur für Windows paketiert. Er liegt im gemeinsamen Desktop-Quellcode [`0191ad1`](https://github.com/KurtV731/serkal_desktop/commit/0191ad1e4c11601bf2f07e0ebf66f7b21e535fb1); dort ist auch die funktionierende DEB-Maker-Konfiguration enthalten.
+
+**Installer4:** Privates Ubuntu-DEB **1.3.1 / amd64** direkt aus diesem Commit bauen und Kurt mit eindeutigem Dateinamen, SHA-256 und Downloadlink bereitstellen. Auf einer frischen Ubuntu-Sitzung installieren, SerKal im Anwendungsmenü starten und unter Live-Bedingungen den zentralen SerKal-Zugang ohne persönlichen TMDB-Key wählen, die Einrichtung speichern, SerKal innerhalb derselben Ubuntu-Sitzung neu starten und eine Serie suchen. Die bestehenden Schlüsselwege prüfen. Laufzeitbefund sowie gegebenenfalls den konkreten Fehler am Brett melden. Für diesen Ersttest ein separates Testkonto verwenden, falls Google verbunden wird. Die Ubuntu-Fassung ist privat zur Abnahme bestimmt.
