@@ -1807,10 +1807,36 @@ function googleOauthReadToken_() {
     }
 }
 
+function desktopGoogleAccounts_() {
+    if (calendarLab_) return [];
+    const accounts = [];
+    for (const [role, tokenPath] of [["archive", googleSharedKeyTokenFile_], ["calendar", googleOauthTokenPath_]]) {
+        try {
+            const token = JSON.parse(fs.readFileSync(tokenPath(), "utf8"));
+            if (!token.access_token && !token.refresh_token) continue;
+            let email = "";
+            try {
+                const claims = JSON.parse(Buffer.from(String(token.id_token || "").split(".")[1] || "", "base64url").toString("utf8"));
+                if (claims.email_verified === true && typeof claims.email === "string" && claims.email.includes("@")) email = claims.email;
+            } catch {}
+            accounts.push({role, email, valid:Boolean(token.access_token && Number(token.expiry_date) > Date.now())});
+        } catch {}
+    }
+    return accounts;
+}
+
+function notifyDesktopAccessChanged_() {
+    const contents = serkalMainWindow_?.webContents;
+    try {
+        if (contents && !contents.isDestroyed()) contents.send("serkal:tmdb:accessChanged");
+    } catch {}
+}
+
 function googleOauthWriteToken_(token) {
     const file = googleOauthTokenPath_();
     fs.mkdirSync(path.dirname(file), { recursive:true });
     fs.writeFileSync(file, JSON.stringify(token, null, 2) + "\n", "utf8");
+    notifyDesktopAccessChanged_();
 }
 
 async function googleOauthTokenRequest_(params) {
@@ -1973,6 +1999,7 @@ function googleSharedKeyTokenFile_() {
 function googleSharedKeyWriteToken_(token) {
     fs.mkdirSync(app.getPath("userData"), {recursive:true});
     fs.writeFileSync(googleSharedKeyTokenFile_(), JSON.stringify(token, null, 2) + "\n", "utf8");
+    notifyDesktopAccessChanged_();
 }
 let sharedKeySyncRunning_ = false;
 async function googleSharedKeySync_(interactive) {
@@ -4089,6 +4116,7 @@ function installIpc_() {
 
             pilotActive: useLocalTmdbPilot,
             googleKeyAvailable,
+            googleAccounts: desktopGoogleAccounts_(),
         };
     });
     ipcMain.handle("serkal:tmdb:usePilot", async () => {

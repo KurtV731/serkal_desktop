@@ -1884,6 +1884,8 @@
     #detailsDates { max-height: 9rem; overflow: auto; }
     #detailsDates ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0; margin: 0; list-style: none; }
     #detailsDates li { white-space: nowrap; font-variant-numeric: tabular-nums; }
+      #desktopAccessStatus { margin-top:auto; padding: 8px 10px 4px; line-height: 1.4; overflow-wrap: anywhere; }
+    #desktopAccessStatus + #globalStatus { margin-top: 6px; }
   </style>
 
 
@@ -1934,6 +1936,10 @@
             </div>
           </div>
 
+          <div id="desktopAccessStatus" class="desktopAccessStatus" aria-live="polite">
+            <div id="desktopTmdbStatus"></div>
+            <div id="desktopGoogleStatus"></div>
+          </div>
           <div class="statusZone" id="globalStatus">
             <div class="spinner" id="globalSpinner" aria-hidden="true"></div>
             <div class="statusBox" id="searchHint">Bereit.</div>
@@ -2418,6 +2424,7 @@
         var result=await window.serkal.setup.commit({useCentral:centralSelected,tmdbKey:centralSelected?'':key,useStoredKey:tmdbInput.dataset.sharedKey==='true',settings:{setupDone:true,language:setupLang_(),calendar:{mode:m,googleCalendarId:''}}});
         if(!result||result.ok!==true){commitError.textContent=(result&&result.message)||setupT_(centralSelected?'CENTRAL_FAILED':'SETUP_SAVE_FAILED',{error:''});commitError.style.display='block';return}
         hide();
+        window.dispatchEvent(new Event('serkal-access-changed'));
         if(typeof loadArchiv==='function')loadArchiv();
       }catch(e){commitError.textContent=setupT_('SETUP_SAVE_FAILED',{error:': '+String(e&&e.message||e)});commitError.style.display='block'}
       finally{this.disabled=false;this.textContent=setupT_('SAVE_ALL')}
@@ -4146,6 +4153,14 @@ const I18N = {
     DIAG_ACCEPTED: 'SerKal-Support hat den Bericht angenommen.',
     DIAG_SEND_FAILED: 'Senden fehlgeschlagen. Der Bericht bleibt gespeichert.',
     DIAG_INTERRUPTED: 'SerKal wurde zuletzt unterbrochen. Möchtest du den Diagnosebericht für den Entwickler ansehen?',
+    ACCESS_STATUS_TMDB: 'TMDB: {access}',
+    ACCESS_STATUS_GOOGLE: 'Google: {account}',
+    ACCESS_STATUS_GOOGLE_NONE: 'Google: nicht angemeldet',
+    ACCESS_STATUS_GOOGLE_UNKNOWN: 'Google: Konto gespeichert, Adresse nicht verfügbar',
+    ACCESS_STATUS_GOOGLE_SAVED: '{email} (gespeichert)',
+    ACCESS_STATUS_GOOGLE_CALENDAR: '{email} (Kalender)',
+    ACCESS_STATUS_GOOGLE_ARCHIVE: '{email} (Archiv)',
+    ACCESS_STATUS_UNAVAILABLE: 'Verbindungsstatus nicht verfügbar',
     TMDB_ACCESS_PERSONAL: 'persönlich',
     TMDB_ACCESS_UNCONFIGURED: 'Nicht eingerichtet',
     TMDB_ACCESS_ACTIVE: 'aktiv',
@@ -4500,6 +4515,14 @@ const I18N = {
     DIAG_ACCEPTED: 'SerKal Support accepted the report.',
     DIAG_SEND_FAILED: 'Could not send. The report remains saved.',
     DIAG_INTERRUPTED: 'SerKal was interrupted. Would you like to view a diagnostic report for the developer?',
+    ACCESS_STATUS_TMDB: 'TMDB: {access}',
+    ACCESS_STATUS_GOOGLE: 'Google: {account}',
+    ACCESS_STATUS_GOOGLE_NONE: 'Google: not signed in',
+    ACCESS_STATUS_GOOGLE_UNKNOWN: 'Google: account saved, address unavailable',
+    ACCESS_STATUS_GOOGLE_SAVED: '{email} (saved)',
+    ACCESS_STATUS_GOOGLE_CALENDAR: '{email} (calendar)',
+    ACCESS_STATUS_GOOGLE_ARCHIVE: '{email} (archive)',
+    ACCESS_STATUS_UNAVAILABLE: 'Connection status unavailable',
     TMDB_ACCESS_PERSONAL: 'personal',
     TMDB_ACCESS_UNCONFIGURED: 'Not configured',
     TMDB_ACCESS_ACTIVE: 'active',
@@ -4847,6 +4870,7 @@ function setLang_(lang, force) {
   uiLogSheet('setLang APPLY', { from: LANG, to: l });
   try { uiLogAction_(t('LOG_LANGUAGE_CHANGED'), { from: LANG, to: l }); } catch (_eAction) {}
   LANG = l;
+  window.dispatchEvent(new Event('serkal-access-changed'));
 
   try { if (window.localStorage) localStorage.setItem('serkal_lang', l); } catch (e) {}
   try {
@@ -10655,10 +10679,23 @@ try {
     const button = document.getElementById('btnSharedKeyDock');
     const tmdb = window.serkal?.tmdb;
     if (!button || !tmdb?.status) return;
+    const tmdbStatus = document.getElementById('desktopTmdbStatus');
+    const googleStatus = document.getElementById('desktopGoogleStatus');
     try {
       const info = await tmdb.status();
       const label = info.pilotActive ? 'SerKal'
         : info.configured ? t('TMDB_ACCESS_PERSONAL') : t('TMDB_ACCESS_UNCONFIGURED');
+      tmdbStatus.textContent = t('ACCESS_STATUS_TMDB', {access:label});
+      const accounts = info.googleAccounts || [];
+      const distinctAccounts = new Set(accounts.map(account => account.email).filter(Boolean)).size > 1;
+      const labels = accounts.filter(account => account.email).map(account => {
+        let email = account.valid ? account.email : t('ACCESS_STATUS_GOOGLE_SAVED', {email:account.email});
+        if (distinctAccounts) email = t(account.role === 'archive' ? 'ACCESS_STATUS_GOOGLE_ARCHIVE' : 'ACCESS_STATUS_GOOGLE_CALENDAR', {email});
+        return email;
+      });
+      googleStatus.textContent = labels.length
+        ? t('ACCESS_STATUS_GOOGLE', {account:[...new Set(labels)].join(' · ')})
+        : t(accounts.length ? 'ACCESS_STATUS_GOOGLE_UNKNOWN' : 'ACCESS_STATUS_GOOGLE_NONE');
       const active = t('TMDB_ACCESS_ACTIVE');
       button.textContent = info.configured ? `API-Key (${active}: ${label})` : `API-Key (${label})`;
       const googleConnection = document.getElementById('btnGoogleConnectionDock');
@@ -10669,6 +10706,8 @@ try {
       }
     } catch {
       button.textContent = 'API-Key';
+      tmdbStatus.textContent = t('ACCESS_STATUS_UNAVAILABLE');
+      googleStatus.textContent = '';
     }
   }
 
@@ -10836,6 +10875,10 @@ try {
     });
     document.getElementById('btnHelpDock')?.addEventListener('click', () => window.open(getLang_()==='en'?'https://serkal.de/serkal-app-help.html':'https://serkal.de/serkal-app-hilfe.html','_blank'));
     document.getElementById('btnAppMenu')?.addEventListener('click', refreshTmdbAccessLabel);
+    window.addEventListener('serkal-access-changed', refreshTmdbAccessLabel);
+    window.addEventListener('focus', refreshTmdbAccessLabel);
+    window.serkal?.tmdb.onAccessChanged?.(refreshTmdbAccessLabel);
+    void refreshTmdbAccessLabel();
     if (window.serkal?.tmdb.sharedKey) {
       window.serkal.archive.syncStatus()
         .then(info => { if (!info.session) return window.serkal.tmdb.sharedKey(false); })

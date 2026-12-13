@@ -48,6 +48,7 @@ contextBridge.exposeInMainWorld("serkal", {
     tmdb:{
         sharedKey:(interactive)=>ipcRenderer.invoke("serkal:tmdb:sharedKey",interactive===true),
         status:()=>ipcRenderer.invoke("serkal:tmdb:status"),
+        onAccessChanged:(notify)=>ipcRenderer.on("serkal:tmdb:accessChanged",()=>notify()),
         usePilot:(key)=>ipcRenderer.invoke("serkal:tmdb:usePilot",key),
         usePersonalKey:()=>ipcRenderer.invoke("serkal:tmdb:usePersonalKey"),
         testKey:(apiKey,lang)=>ipcRenderer.invoke("serkal:tmdb:testKey",apiKey,lang||"de"),
