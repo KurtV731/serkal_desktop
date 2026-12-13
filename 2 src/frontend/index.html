@@ -1870,7 +1870,21 @@
     .maintenanceDashboard .mrt-help:focus-visible,.maintenanceDashboard .mrt-tab:focus-visible,.maintenanceDashboard .mrt-button:focus-visible,.maintenanceDashboard .mrt-text-button:focus-visible { outline:3px solid #a9c5ff; outline-offset:3px; }
     @media(max-width:800px){.maintenanceDashboard .mrt-page{padding-top:22px}.maintenanceDashboard .mrt-heading{align-items:flex-start;flex-direction:column}.maintenanceDashboard .mrt-heading-actions{width:100%}.maintenanceDashboard .mrt-heading-actions .mrt-button{flex:1}.maintenanceDashboard .mrt-grid{grid-template-columns:1fr}}
 
-</style>
+    /* Desktop controls and season dates */
+    #pSearch .actionRow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+      gap: 8px;
+    }
+    #pSearch .actionRow button { min-width: 0; min-height: 34px; }
+    #hitNavRow { margin-left: 0; flex-wrap: wrap; margin-top: 6px; }
+    #hitCountText { margin-right: auto; }
+    #dbgDock #saveLamp, #dbgDock #btnQuitDock { flex: 0 0 auto; }
+    #dbgDock #btnQuitDock { margin-left: auto; }
+    #detailsDates { max-height: 9rem; overflow: auto; }
+    #detailsDates ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0; margin: 0; list-style: none; }
+    #detailsDates li { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  </style>
 
 
 </head>
@@ -1904,12 +1918,13 @@
 
           <div class="btnRow actionRow" aria-label="">
             <button class="btnSmall" id="btnReset" type="button" title="Reset">✖ Reset</button>
-            <button class="btnPrimary" id="btnInsert" type="button" title=""></button>
-
-            <div class="hitNavInline" id="hitNavRow" aria-label="" title="">
-              <button class="btnSmall" id="btnPrev" type="button" title="">◀</button>
-              <button class="btnSmall" id="btnNext" type="button" title="">▶</button>
-            </div>
+            <button class="btnPrimary" id="btnSearch" type="button" title=""></button>
+            <button class="btnSmall" id="btnInsert" type="button" title="" disabled></button>
+          </div>
+          <div class="hitNavInline" id="hitNavRow" aria-label="" title="">
+            <div class="statusHitCount" id="hitCountText" aria-live="polite"></div>
+            <button class="btnSmall" id="btnPrev" type="button" title="">◀</button>
+            <button class="btnSmall" id="btnNext" type="button" title="">▶</button>
           </div>
 
           <div class="previewFixed" id="tmdbPreview" aria-label="">
@@ -1922,7 +1937,6 @@
           <div class="statusZone" id="globalStatus">
             <div class="spinner" id="globalSpinner" aria-hidden="true"></div>
             <div class="statusBox" id="searchHint">Bereit.</div>
-            <div class="statusHitCount" id="hitCountText" aria-label=""></div>
           </div>
 
         </div>
@@ -1957,6 +1971,11 @@
                 <div class="hint">—</div>
               </div>
             </div>
+          </div>
+
+          <div class="block" id="detailsDatesBlock" hidden>
+            <div class="blockHead" id="hdDetDates"></div>
+            <div class="blockBody" id="detailsDates"></div>
           </div>
 
           <div class="block">
@@ -2046,9 +2065,9 @@
       
       <button id="btnHelpDock" class="btnSmall" type="button"><span data-footer-help></span></button>
       <button class="btnDanger btnSmall" id="btnDeleteFile" type="button" title=""></button><button id="btnLogDock" class="btnSmall" type="button" title="">📜 Log</button>
+      <span id="dockStatus" class="dockStatus"></span>
       <span id="saveLamp" style="width:16px;height:16px;border-radius:50%;display:inline-block;background:#2ecc71;border:1px solid rgba(0,0,0,0.25);"></span>
       <button id="btnQuitDock" class="btnSmall" type="button"></button>
-      <span id="dockStatus" class="dockStatus"></span>
     </div>
 
 
@@ -3901,11 +3920,49 @@ function getdescText_(it) {
  * @status aktiv
  * @loeschung nein
  */
+function renderDetailsDates_(entry) {
+  const block = document.getElementById('detailsDatesBlock');
+  const body = document.getElementById('detailsDates');
+  body.replaceChildren();
+  block.hidden = true;
+  if (!entry || entry.announcementOnly) return;
+
+  const values = [entry.activeDates, entry.termindaten, entry.episodeDates, entry.dates, entry.termine, entry.episodesArr]
+    .find(dates => Array.isArray(dates) && dates.length) || [];
+  const dates = new Set();
+  for (const value of values) {
+    const raw = String(value ?? '').trim();
+    const localDate = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(raw);
+    const iso = /^(\d{4}-\d{2}-\d{2})(?:T.*)?$/.exec(raw)?.[1] ||
+      (localDate ? localDate[3] + '-' + localDate[2].padStart(2, '0') + '-' + localDate[1].padStart(2, '0') : '');
+    if (!iso) continue;
+    const date = new Date(iso + 'T12:00:00Z');
+    if (!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso) dates.add(iso);
+  }
+  if (!dates.size) return;
+
+  const list = document.createElement('ul');
+  const formatter = new Intl.DateTimeFormat(LANG === 'en' ? 'en-GB' : 'de-DE', {
+    day:'2-digit', month:'2-digit', year:'numeric', timeZone:'UTC'
+  });
+  for (const iso of [...dates].sort()) {
+    const item = document.createElement('li');
+    const time = document.createElement('time');
+    time.dateTime = iso;
+    time.textContent = formatter.format(new Date(iso + 'T12:00:00Z'));
+    item.append(time);
+    list.append(item);
+  }
+  body.append(list);
+  block.hidden = false;
+}
+
 function setDetailsdesc_(it, originTag) {
   try {
     var el = document.getElementById('detailsDesc');
     if (!el) return;
 
+    renderDetailsDates_(it);
     var txt = getdescText_(it);
     if (!txt) {
       el.innerHTML = '<div class="hint">—</div>';
@@ -4356,7 +4413,7 @@ const I18N = {
     PH_SEASON: 'S',
     DETAILS_HEAD_STATUS: 'Status',
     DETAILS_HEAD_SUMMARY: 'Summary',
-    DETAILS_HEAD_DESC: 'desc',
+    DETAILS_HEAD_DESC: 'Description',
     DETAILS_HEAD_NOTE: 'Your note',
     DETAILS_STATUS_PREVIEW: 'Preview',
     PV_TITLE: 'Title',
@@ -4375,7 +4432,7 @@ const I18N = {
     FILTER_WAITING: 'waiting',
     FILTER_DONE: '✅',
     HIT_COUNT_NONE: 'Results: — (◀ ▶, ✓ Apply)',
-    HIT_COUNT_N: 'Results: {n} (◀ ▶, ✓Apply)',
+    HIT_COUNT_N: 'Results: {n}',
     TAKEN_OK: 'Applied.',
     TAKEN_INFO: 'Applied. (↵ Insert or Enter)',
     STATUS_READY: 'Ready.',
@@ -5594,6 +5651,7 @@ function isActiveSearchToken_(tok) {
     const btnPrev      = document.getElementById('btnPrev');
     const btnNext      = document.getElementById('btnNext');
     const btnReset     = document.getElementById('btnReset');
+    const btnSearch    = document.getElementById('btnSearch');
     const btnInsert    = document.getElementById('btnInsert');
     const selLang      = document.getElementById('selLang');
     const btnLangDe    = document.getElementById('btnLangDe');
@@ -5787,7 +5845,9 @@ const I18N_MAP = [
 
   // Buttons
 { sel: '#btnReset',                          text: 'BTN_RESET' },
-  { sel: '#btnInsert',                         text: 'BTN_SEARCH' },
+  { sel: '#btnSearch',                         text: 'BTN_SEARCH' },
+  { sel: '#btnInsert',                         text: 'BTN_INSERT' },
+  { sel: '#hdDetDates',                        text: 'PV_DATES' },
   { sel: '[data-footer-help]',                  text: 'HELP_OPEN' },
   { sel: '#btnDeleteFile',                     text: 'BTN_DELETE' },
   { sel: '#btnPrev',                           text: 'BTN_PREV', attr: { title: 'TT_PREV' } },
@@ -6829,7 +6889,7 @@ function uiSetBusy_(on) {
     const dis = !!on;
     if (btnPrev) btnPrev.disabled = dis;
     if (btnNext) btnNext.disabled = dis;
-if (btnInsert) btnInsert.disabled = dis;
+    updateMainUi_();
     if (btnDeleteFile) btnDeleteFile.disabled = dis;
     if (btnArchiveReload) btnArchiveReload.disabled = dis;
     // Reset bleibt bewusst verfügbar
@@ -6917,8 +6977,11 @@ function uiSetHitInfo_() {
   try {
     const n = (state && state.tmdbResults && state.tmdbResults.length) ? state.tmdbResults.length : 0;
     const nav = document.getElementById('hitNavRow');
-    if (nav) nav.style.display = (n > 1) ? '' : 'none';
-    if (hitCountText) hitCountText.textContent = (n > 1) ? t('HIT_COUNT_N', {n: n}) : '';
+    const showResults = n > 0 && state.phase === 'searched';
+    if (nav) nav.style.display = showResults ? '' : 'none';
+    if (hitCountText) hitCountText.textContent = showResults ? t('HIT_COUNT_N', {n}) : '';
+    if (btnPrev) btnPrev.hidden = n < 2;
+    if (btnNext) btnNext.hidden = n < 2;
   } catch (_e) {}
 }
 
@@ -7045,6 +7108,7 @@ function uiSetTaken_(txt, kind) {
         if (status) status.innerHTML = '<div class="hint">' + t('DETAILS_HINT_PICK') + '</div>';
         if (sum)    sum.innerHTML = '<div class="hint">' + t('DETAILS_HINT_NONE') + '</div>';
         if (desc)   desc.innerHTML   = '<div class="hint">—</div>';
+        renderDetailsDates_(null);
         if (note)   note.innerHTML   = '<div class="hint">—</div>';
 
         // Infofenster (Platzhalter-Warnung) ebenfalls zurücksetzen
@@ -7145,53 +7209,21 @@ function uiSetTaken_(txt, kind) {
  * @loeschung nein
  */
     function updateMainUi_() {
-  // Pfeile nur, wenn ein echter Trefferzustand aktiv ist
-  const hasResults = !!(state.tmdbResults && state.tmdbResults.length);
-  const canBrowse = (state.phase === 'searched') && hasResults;
+      const busy = state.busy || state.phase === 'busy';
+      const hasResults = !!state.tmdbResults?.length;
+      const canInsert = state.phase === 'searched' && hasResults;
+      setDisabled(btnPrev, busy || !canInsert);
+      setDisabled(btnNext, busy || !canInsert);
+      uiSetHitInfo_();
 
-  setDisabled(btnPrev, !canBrowse);
-  setDisabled(btnNext, !canBrowse);
+      btnSearch.textContent = t(state.phase === 'busy' ? 'BTN_BUSY' : 'BTN_SEARCH');
+      btnSearch.title = t('BTN_SEARCH');
+      btnSearch.disabled = busy;
+      btnInsert.textContent = t('BTN_INSERT');
+      btnInsert.title = t('TT_INSERT');
+      btnInsert.disabled = busy || !canInsert;
+    }
 
-  uiSetHitInfo_();
-
-  if (!btnInsert) return;
-
-  // Phase -> Buttontext (über I18N)
-  if (state.phase === 'busy') {
-    btnInsert.textContent = t('BTN_BUSY');
-    btnInsert.title = '';
-    btnInsert.disabled = true;
-    return;
-  }
-
-  if (state.phase === 'idle') {
-    btnInsert.textContent = t('BTN_SEARCH');
-    btnInsert.title = t('BTN_SEARCH');
-    btnInsert.disabled = false;
-    return;
-  }
-
-  if (state.phase === 'searched') {
-    btnInsert.textContent = t('BTN_INSERT');
-    btnInsert.title = t('TT_INSERT');
-    btnInsert.disabled = !hasResults;
-    return;
-  }
-
-  if (state.phase === 'error') {
-    btnInsert.textContent = t('BTN_RESET');
-    btnInsert.title = t('BTN_RESET');
-    btnInsert.disabled = false;
-    return;
-  }
-
-  // Fallback
-  btnInsert.textContent = t('BTN_SEARCH');
-  btnInsert.title = t('BTN_SEARCH');
-  btnInsert.disabled = false;
-}
-
-      
 // [VI] ARCHIV – Laden & Rendern
 // -------------------------------
 /**
@@ -9289,11 +9321,9 @@ refreshSortToggle_();
     btnPrev.addEventListener('click', prevResult);
     btnNext.addEventListener('click', nextResult);
     btnReset.addEventListener('click', function(){ doReset(true); });
+    btnSearch.addEventListener('click', doSearch);
     btnInsert.addEventListener('click', function() {
-      if (state.busy) return;
-      if (state.phase === 'idle') return doSearch();
-      if (state.phase === 'error') return doReset(true);
-      if (state.phase === 'searched') return doInsert();
+      if (!state.busy && state.phase === 'searched') doInsert();
     });
 btnDeleteFile.addEventListener('click', doDeleteFile);
 
