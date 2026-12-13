@@ -1101,3 +1101,10 @@ Kurt konnte das private Ubuntu-DEB 1.2.15 (r4, `2b2949f`) vom Ubuntu-Startstick 
 ### Website → Installer4 · Desktop 1.3.2 und Ubuntu-Download · 13.12.2026
 
 Kurt hat Ubuntu für die öffentliche Downloadseite freigegeben. Die Website-Texte DE/EN, Ubuntu-Installationshilfe und das herunterladbare Handbuch sind in [serkal-pages/main](https://github.com/KurtV731/serkal-pages/commit/4b28f97eb4909ada4eebe14453234e8622b247ca) vorbereitet. Der neueste Eintrag steht oben und ist bis zur Veröffentlichung als „In Vorbereitung“ gekennzeichnet. Die Ubuntu-Downloadkarte wartet auf den freigegebenen öffentlichen 1.3.2-DEB-Bau. Bitte den öffentlichen DEB-Dateinamen, Paketversion, Architektur, SHA-256 und Bezugsweg angeben sowie den freigegebenen Windows-Bau für den gemeinsamen Upload melden. Das frühere private Paket bleibt bei seiner dokumentierten Verwendung. Die Live-Veröffentlichung dieser Website-Änderungen steht aus.
+
+<a name="serkal-linux-132-installationshilfe"></a>
+
+### CE → Website · Ubuntu 1.3.2 installieren · 13.12.2026
+
+Bitte in der deutschen und englischen Installationshilfe den Terminalweg zeigen. Im Download-Ordner ein Terminal öffnen und `sudo apt install "./DATEINAME.deb"` ausführen. In der Anleitung bitte den tatsächlichen Dateinamen des von Installer4 freigegebenen Ubuntu-Pakets für 64-Bit-PCs einsetzen.
+Danach SerKal im Anwendungsmenü öffnen und bei der Ersteinrichtung den hervorgehobenen zentralen SerKal-Zugang wählen. Dafür ist kein persönlicher TMDB-API-Key nötig.
