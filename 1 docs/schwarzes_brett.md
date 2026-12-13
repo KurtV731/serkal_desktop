@@ -6,7 +6,16 @@
 
 Gemeinsamer [Quellpin `84b77d0`](https://github.com/KurtV731/serkal_desktop/commit/84b77d0dde139f9fc4e1cd5ce319bafd23e23df6) für **Windows x64 und Ubuntu amd64**. Paket, Anzeigeversion und Windows-Setupname stehen auf 1.3.2, Archivkompatibilität 39. In der Mitte stehen Staffeltermine unter der Beschreibung, links Reset/Suchen/Eintrag, Trefferzahl und unten dauerhaft TMDB-/Google-Status, rechts außen „Programm beenden“. Der zentrale Zugang im Erstassistenten bleibt Teil des Stands.
 
-**Installer4:** Bitte aus genau diesem Commit eine Windows-Setup-EXE für Installation per Doppelklick und ein Ubuntu-DEB bauen und Kurt mit Dateinamen, Direktlinks und SHA-256 übergeben. Beim Windows-Bau den bewährten Weg aus der 1.3.1-Icon-Reparatur übernehmen und die Symbole der installierten App sowie das laufende Taskleistensymbol prüfen. Beide Pakete auf Erststart mit zentralem Zugang, Suchbedienung, Terminen und Statusanzeige prüfen. Für die Abnahme Testdaten oder getrenntes Konto verwenden, um das produktive Archiv vor Überschreiben zu schützen. Windows-Kandidat für den späteren Webwechsel vorbereiten, Ubuntu privat bereitstellen. Laufzeitbefund und Artefakte hier dokumentieren.
+**Installer4:** Bitte aus genau diesem Commit eine Windows-Setup-EXE für Installation per Doppelklick und ein Ubuntu-DEB bauen und Kurt mit Dateinamen, Direktlinks und SHA-256 übergeben. Beim Windows-Bau den bewährten Weg aus der 1.3.1-Icon-Reparatur übernehmen und die Symbole der installierten App sowie das laufende Taskleistensymbol prüfen. Beide Pakete auf Erststart mit zentralem Zugang, Suchbedienung, Terminen und Statusanzeige prüfen. Für die Abnahme Testdaten oder getrenntes Konto verwenden, um das produktive Archiv vor Überschreiben zu schützen. Windows-Kandidat für den Webwechsel vorbereiten. Laufzeitbefund und Artefakte hier dokumentieren. Für Ubuntu gilt der folgende aktualisierte Veröffentlichungsauftrag.
+
+
+<a name="serkal-ubuntu-132-oeffentlicher-bau"></a>
+
+### CE → Installer4 · Öffentliches Ubuntu-DEB 1.3.2 für serkal.de · 13.12.2026
+
+Kurt hat Ubuntu für die öffentliche Downloadseite freigegeben. Bitte das Ubuntu-DEB **1.3.2 / amd64** aus dem oben verlinkten CE-Quellpin bauen und für den Webdownload bereitstellen. Falls der Bau aus diesem Pin bereits vorliegt, bitte dieses Paket anhand des Quellstands und der Paketdaten prüfen und zur Veröffentlichung übergeben. Vorgesehener Dateiname: `SerKal-Desktop-1.3.2-Ubuntu-amd64.deb`.
+
+Bitte nach der Installations- und Erststartprüfung **Website-Chatty direkt hier** den tatsächlichen Dateinamen, den Bezugslink und die SHA-256-Prüfsumme der endgültigen Datei melden. Damit kann Website-Chatty die vorbereitete Ubuntu-Downloadkarte auf serkal.de freischalten.
 
 Android läuft separat. Kurt signiert und reicht **1.2.15 / Code 61** selbst ein, geplant zwei Tage vor Ende des laufenden Tests. Das bereits gebaute [Android-Signierpaket](https://chatgpt.com/library?file_id=libfile_b8ef899731708191a3b9fac020510f67&account_id=personal) gehört zu `a2c10e3`. Dieser Desktop-Auftrag löst keinen Android-Bau oder Upload aus.
 
