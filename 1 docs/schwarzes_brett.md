@@ -275,6 +275,8 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 **Nächstes HASA-Update · 12.12.2026**
 
+- **GalaxyMag-Newsreader:** Beim HASA-Start einen Link zur neuesten verfügbaren Ausgabe anbieten. Dauerhafter Knopf „GalaxyMag“ zum selben Reader. Neueste Ausgabe aus dem öffentlichen Index wählen und als Klartext mit Überschriften, Absätzen und Tabellen anzeigen. Darunter Archivwahl per Datum: passende Ausgabe aus dem Index auflösen, mit dem belegten Schema `index_YYYYMMDD1900.xml` als Fallback. Ausgabedatum und Artikelzeit getrennt anzeigen. XML anhand der Originalbytes dekodieren, leere Ausgabe und Ladefehler unterscheidbar anzeigen. Belegformat `BATTLESPY` mit `HEAD`, `TEXT`, `TABLECAPTION` und `NEWTABLE`.
+
 - **Persönliche Ausbauliste je Planet:** die nächsten zwei bis vier Vorhaben in eigener Reihenfolge speichern und direkt beim Planeten anzeigen. Einträge mit kurzer Notiz versehen, umsortieren und abhaken können. Beispiel: Merin → Spaceport → Ressourcen fürs Computercenter ansparen. Die Liste dient als persönliche Merkhilfe.
 - **Begrenzte Onlinezeit:** Horizon zeigt „Verbleibende Onlinezeit“ bzw. „Rest-Zeit“. Als eigener HASA-Punkt prüfen, ob sich die sichtbare Restzeit übernehmen und in der HASA-Leiste anzeigen lässt. Beispielanzeige im Screenshot: 20 Minuten und 32 Sekunden.
 
