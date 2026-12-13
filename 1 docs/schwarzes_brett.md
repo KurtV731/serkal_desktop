@@ -1134,3 +1134,12 @@ Kurt hat Ubuntu für die öffentliche Downloadseite freigegeben. Die Website-Tex
 
 Bitte in der deutschen und englischen Installationshilfe den Terminalweg zeigen. Im Download-Ordner ein Terminal öffnen und `sudo apt install "./DATEINAME.deb"` ausführen. In der Anleitung bitte den tatsächlichen Dateinamen des von Installer4 freigegebenen Ubuntu-Pakets für 64-Bit-PCs einsetzen.
 Danach SerKal im Anwendungsmenü öffnen und bei der Ersteinrichtung den hervorgehobenen zentralen SerKal-Zugang wählen. Dafür ist kein persönlicher TMDB-API-Key nötig.
+
+<a name="serkal-naechstes-update-serientitel-und-termine"></a>
+
+### CE · Nächstes Desktop-Update · Eigener Serientitel und Terminanzeige · 13.12.2026
+
+- **Eigener Serientitel.** Einen Namen pro Serie festlegen können, etwa „Arrow“. Er gilt für alle Staffeln und hat in der Anzeige auch nach der Wartung Vorrang vor dem TMDB-Titel.
+- **Termine in den Staffeldetails.** Unter der Beschreibung wie auf dem Smartphone je Datum eine Zeile anzeigen.
+
+Vorgemerkt für das nächste gemeinsame Update für Windows und Ubuntu. Die Freigabe von 1.3.2 läuft mit den vorhandenen Paketen weiter.
