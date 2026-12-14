@@ -4,9 +4,9 @@
 
 ### CE · Android 1.2.15 · Zeitüberschreitung nach Google-Freigabe · 14.12.2026
 
-Testerin bestätigt in Googles Berechtigungsdialog alle Freigaben und tippt auf „Weiter“. Anschließend zeigt SerKal im Einrichtungsdialog „Google-Anmeldung und Berechtigungen: Zeitüberschreitung bei der Google-Verbindung“. Der [Code zu 1.2.15](https://github.com/KurtV731/serkal_desktop/blob/a2c10e37139d2870eef874d8e0b585ef54af478a/android-preview/app/src/main/java/de/serkal/android/preview/MainActivity.java#L413-L460) startet beim Öffnen des Google-Dialogs eine Frist von 120 Sekunden. Beim Ablauf verwirft SerKal verspätete Rückgaben. Ob diese Frist im konkreten Versuch ausgeschöpft wurde, ist offen.
+Testerin bestätigt in Googles Berechtigungsdialog alle Freigaben und tippt auf „Weiter“. Anschließend zeigt SerKal im Einrichtungsdialog „Google-Anmeldung und Berechtigungen: Zeitüberschreitung bei der Google-Verbindung“. Der [Code zu 1.2.15](https://github.com/KurtV731/serkal_desktop/blob/a2c10e37139d2870eef874d8e0b585ef54af478a/android-preview/app/src/main/java/de/serkal/android/preview/MainActivity.java#L413-L460) startet beim Öffnen des Google-Dialogs eine Frist von 120 Sekunden. Beim Ablauf verwirft SerKal verspätete Rückgaben. Der Diagnosebericht von Android 1.2.15 (61) bestätigt den Ablauf. Zwischen der zweiten STEP-Meldung und TIMEOUT liegen 120,067 Sekunden. LATE_RESULT_IGNORED folgt 91 Millisekunden später. Der Ablauf schließt den Google-Dialog aktiv; die späte Rückgabe kann dadurch ausgelöst worden sein. Inhalt und Status dieser Rückgabe wurden nicht ausgewertet.
 
-CE prüft den Zeitpunkt und den letzten Google-Schritt anhand des Diagnoseberichts, sobald er vorliegt. Abruf in der Fehlermeldung über „Log“ → „Diagnosebericht ansehen“ → „Bericht senden“. Keine personenbezogenen Daten hier ablegen.
+Für die CE-Korrektur die Wartezeit im sichtbaren Google-Dialog von den Fristen für SDK- und Netzantworten trennen. Prüffall: Google-Dialog länger als zwei Minuten offen lassen, anschließend Freigaben bestätigen und Einrichtung abschließen. Ein Abbruch der Freigabe und ein tatsächlich ausbleibender Netzaufruf sollen weiterhin auflösbar bleiben.
 
 <a name="ubuntu-132-fertig-fuer-website"></a>
 
