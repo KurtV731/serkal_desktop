@@ -1161,6 +1161,8 @@ Kurt hat Ubuntu für die öffentliche Downloadseite freigegeben. Die Website-Tex
 Bitte in der deutschen und englischen Installationshilfe den Terminalweg zeigen. Im Download-Ordner ein Terminal öffnen und `sudo apt install "./DATEINAME.deb"` ausführen. In der Anleitung bitte den tatsächlichen Dateinamen des von Installer4 freigegebenen Ubuntu-Pakets für 64-Bit-PCs einsetzen.
 Danach SerKal im Anwendungsmenü öffnen und bei der Ersteinrichtung den hervorgehobenen zentralen SerKal-Zugang wählen. Dafür ist kein persönlicher TMDB-API-Key nötig.
 
+**Ubuntu-Praxistest vom 14.12.2026:** Die Testerin meldet, dass SerKal nach Anpassung des Dateipfads installiert wurde und startet. Beim Erststart berichtet sie zusätzlichen Aufwand mit Rechten und Abhängigkeiten; konkrete Meldungen und die genaue Paketversion sind in der Rückmeldung nicht belegt. Google-Anmeldung und Abgleich vorhandener Smartphone-Einträge sind noch offen. Für die Website-Anleitung den Ordner verwenden, in dem die Datei tatsächlich liegt. Beim Archivabgleich dasselbe Google-Konto verwenden und einen bereits zu Google übertragenen Eintrag prüfen.
+
 <a name="serkal-naechstes-update-serientitel-und-termine"></a>
 
 ### CE · Nächstes Desktop-Update · Eigener Serientitel und Terminanzeige · 13.12.2026
