@@ -12,6 +12,8 @@ Für die CE-Korrektur die Wartezeit im sichtbaren Google-Dialog von den Fristen 
 
 Weitere Beobachtung auf demselben Gerät: Ein Tipp auf den Bildschirm während des laufenden Versuchs schließt die sichtbare Ansicht sofort und führt zur Meldung „Google-Verbindung abgebrochen“. Noch offen ist, welche Ansicht den Tipp empfängt. Auf dem Testgerät getrennt im Google-Dialog und in SerKals Prüfansicht kontrollieren. Sofortigen Abbruch anhand des Aktivitätsergebnisses vom Ablauf der Zweiminutenfrist unterscheiden.
 
+**Zweiter Bericht nach Neustart:** Auf demselben Xiaomi mit Android 1.2.15 (61) hat SerKal einen Bericht zur vorherigen Sitzung angeboten. Nach Bestätigung kam die Diagnosemail im Support-Postfach an. Der Bericht hat eine andere Sitzungs-ID als der erste. Zwischen dem zweiten STEP und TIMEOUT liegen 341,729 Sekunden Zeit laut Bericht; 170 Millisekunden später folgt LATE_RESULT_IGNORED. Die 120-Sekunden-Frist im Code verwendet Androids Handler. Tiefschlaf oder eine verzögerte Ausführung kommen als Erklärung für den größeren Abstand infrage. Bildschirmzustand und Ergebnis der verworfenen Rückgabe sind im Bericht nicht enthalten.
+
 <a name="ubuntu-132-fertig-fuer-website"></a>
 
 ## An Website · Ubuntu 1.3.2 für den öffentlichen Download liegt fertig vor
