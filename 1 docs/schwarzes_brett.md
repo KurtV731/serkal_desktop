@@ -8,6 +8,8 @@ Testerin bestätigt in Googles Berechtigungsdialog alle Freigaben und tippt auf 
 
 Für die CE-Korrektur die Wartezeit im sichtbaren Google-Dialog von den Fristen für SDK- und Netzantworten trennen. Prüffall: Google-Dialog länger als zwei Minuten offen lassen, anschließend Freigaben bestätigen und Einrichtung abschließen. Zusätzlich auf einem echten Gerät prüfen: während der Google-Freigabe Bildschirm ausgehen lassen, entsperren und im selben Dialog fortfahren. Wenn Android den Dialog beendet hat, muss SerKal einen sauberen neuen Versuch erlauben. Ein Abbruch der Freigabe und ein tatsächlich ausbleibender Netzaufruf sollen weiterhin auflösbar bleiben.
 
+Weitere Beobachtung auf demselben Gerät: Ein Tipp auf den Bildschirm während des laufenden Versuchs schließt die sichtbare Ansicht sofort und führt zur Meldung „Google-Verbindung abgebrochen“. Noch offen ist, welche Ansicht den Tipp empfängt. Auf dem Testgerät getrennt im Google-Dialog und in SerKals Prüfansicht kontrollieren. Sofortigen Abbruch anhand des Aktivitätsergebnisses vom Ablauf der Zweiminutenfrist unterscheiden.
+
 <a name="ubuntu-132-fertig-fuer-website"></a>
 
 ## An Website · Ubuntu 1.3.2 für den öffentlichen Download liegt fertig vor
