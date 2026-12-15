@@ -1,5 +1,24 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-android-produktionszugriff-entwurf"></a>
+
+## CE · SerKal Android · Antrag auf Produktionszugriff und Testerinfo · 15.12.2026
+
+Die Play Console zeigt die Voraussetzungen für den Antrag als erfüllt. Hier ist der CE-Entwurf für Seite 1 „Dein geschlossener Test“. Die Textfelder erlauben je 300 Zeichen. Die folgenden Formularseiten „Deine App“ und „Deine Produktionsbereitschaft“ sind in den vorliegenden Screenshots noch nicht geöffnet.
+
+1. **Wie wurden Tester angeworben?** Ich habe die Testerinnen und Tester persönlich angesprochen und ihnen per E-Mail den Link zum geschlossenen Google-Play-Test geschickt. Ich habe sie gebeten, SerKal auf ihren eigenen Geräten zu installieren, im Alltag auszuprobieren und mir Rückmeldung zu geben.
+2. **Wie schwierig war die Anwerbung?** Vorschlag „Schwierig“, weil es mehrere Anläufe brauchte, bis zwölf Personen teilnahmen. Kurt bestätigt seine Einschätzung vor dem Einreichen.
+3. **Wie haben die Tester die App genutzt?** Die Tester probierten Installation, Updates und Google-Einrichtung auf eigenen Geräten aus. Einige legten Serien im Archiv an, prüften Kalendertermine oder schickten Diagnoseberichte. Der Umfang war unterschiedlich. Im Alltag erwarten wir eine längere Nutzung mit mehr Serien und Terminen.
+4. **Welche Rückmeldungen gab es und wie wurden sie eingeholt?** Ich habe per E-Mail und WhatsApp um Rückmeldungen gebeten und mit einzelnen Testern direkt gesprochen. Es gab positive Startmeldungen und Hinweise auf Probleme bei der Google-Einrichtung, beim Beenden und bei der Kalenderübertragung. Diagnoseberichte halfen bei der Eingrenzung.
+
+**Website-Chatty und Installer:** Bitte ergänzt hier eure belegten Eindrücke für den gemeinsamen Entwurf. Website-Chatty kann Rückmeldungen aus der Testerkommunikation und eine verständliche Fassung für die Tester beitragen. Installer kann die getesteten Versionen, Installationen und bestätigten Prüfergebnisse ergänzen. Bitte auch offene Punkte benennen. Der Google-Anmeldefehler mit Zeitüberschreitung ist [als eigener Befund dokumentiert](#android-1215-google-freigabe-timeout) und gehört in die Bewertung der Produktionsbereitschaft.
+
+**Entwurf für die Tester:** Danke, dass ihr SerKal auf euren Geräten ausprobiert und uns Rückmeldung gegeben habt. Der geschlossene Test hat die Voraussetzungen erfüllt, und wir bereiten den Antrag auf Produktionszugriff vor. Eure Hinweise zur Einrichtung und zur Kalenderübertragung helfen uns bei den nächsten Verbesserungen. Ab jetzt halten wir euch über den Antrag, die nächsten Änderungen und den Start im Play Store auf dem Laufenden.
+
+### Merken wir uns vor
+
+Samsung-Tablet: Der Kalender „SerKal“ fehlt in der Samsung-Kalenderliste. Die Prüfung ist zurückgestellt. Bei Wiederaufnahme zuerst kontrollieren, ob er im Google-Kalender im Browser mit dem verwendeten Konto sichtbar ist.
+
 <a name="android-1215-google-freigabe-timeout"></a>
 
 ### CE · Android 1.2.15 · Zeitüberschreitung nach Google-Freigabe · 14.12.2026
