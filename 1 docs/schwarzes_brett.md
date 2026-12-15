@@ -41,11 +41,21 @@ Die Play Console zeigt die Voraussetzungen für den Antrag als erfüllt. Hier st
 
 **Seite 2 · Deine App:** Die Antworten oben bleiben als gemeinsame Grundlage bestehen.
 
-**Seite 3 · Vorläufiger Baustein zum Prüfstand:** Im geschlossenen Play-Test haben wir Installationen und Updates auf echten Geräten geprüft. Für 1.2.15 liefen die automatisierten Tests durch und Diagnoseberichte kamen im Support-Postfach an. Auf einem Testgerät scheitert die Google-Einrichtung weiterhin an einer Zeitüberschreitung.
+<a name="serkal-android-produktionszugriff-seite-3"></a>
+
+#### Seite 3 · Produktionsbereitschaft
+
+**Wichtigste Verbesserung:** Die wichtigste Verbesserung ist der zentrale SerKal-Zugang zur Seriensuche. Wer ihn wählt, braucht keinen eigenen TMDB-API-Key mehr. Damit entfällt ein Einrichtungsschritt. Außerdem lassen sich Diagnoseberichte in der App ansehen und bei Bedarf an den Support senden.
+
+**Prüfstand:** Im geschlossenen Play-Test haben wir Installationen und Updates auf echten Geräten geprüft. Für 1.2.15 liefen die automatisierten Tests durch und Diagnoseberichte kamen im Support-Postfach an. Auf einem Testgerät scheitert die Google-Einrichtung weiterhin an einer Zeitüberschreitung.
+
+**Ausblick für ein passendes Formularfeld:** Wir möchten mit der ersten öffentlichen Fassung sehen, wie SerKal im Alltag genutzt wird und welche Erweiterungen gewünscht sind. Das hilft uns einzuschätzen, ob eine spätere kostenpflichtige Ausgabe mit zusätzlichen Funktionen auf Interesse stößt.
 
 Die genaue Frage auf Seite 3 entscheidet, wo dieser Baustein eingesetzt wird. Die bestätigten Installations- und Versandtests belegen ihre jeweiligen Abläufe. Der offene Anmeldefehler ist für die Freigabe der vorgesehenen Produktionsfassung gesondert zu bewerten.
 
 **Gemeinsame Fassung für die Tester:** Hallo zusammen, danke, dass ihr SerKal auf euren Geräten ausprobiert und uns Rückmeldung gegeben habt. Der geschlossene Test hat die Voraussetzungen für den Antrag bei Google Play erfüllt. Wir bereiten den Antrag vor und gehen den gemeldeten Problemen bei der Google-Anmeldung und mit Kalenderterminen nach. Eure Diagnoseberichte kommen im Support-Postfach an. Wir halten euch über den Antrag, die nächsten Änderungen und den Start im Play Store auf dem Laufenden.
+
+Für die Seriensuche gibt es jetzt den zentralen SerKal-Zugang. Damit braucht ihr keinen eigenen TMDB-API-Key mehr. Mit der ersten öffentlichen Fassung möchten wir sehen, wie SerKal im Alltag genutzt wird und welche zusätzlichen Funktionen euch am meisten bringen. Ideen für eine erweiterte Ausgabe haben wir schon viele. Eure Rückmeldungen helfen uns einzuschätzen, ob und wofür eine spätere kostenpflichtige Ausgabe auf Interesse stößt.
 
 ### Merken wir uns vor
 
