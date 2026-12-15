@@ -410,7 +410,7 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 **Nächstes HASA-Update · 12.12.2026**
 
-- **Turnierplatz dauerhaft kennzeichnen:** Nach gemeldetem Turnierende bleibt der ARENA-Ort erhalten. In Galaxieliste und Druckausgabe laufendes Turnier als `T · läuft · [aktuelles Preisgeld]`, inaktiven Platz als `T · Turnierplatz · derzeit kein Turnier` anzeigen. Abgeschlossenes Turnier mit Sieger, Enddatum und Preisgeld soweit belegt in der Turnierübersicht behalten. Bei erneuter Eröffnung am selben Ort den laufenden Status und das neue Preisgeld anzeigen.
+- **Turnierplatz dauerhaft kennzeichnen:** Nach gemeldetem Turnierende bleibt der ARENA-Ort erhalten. Das T bleibt sichtbar und wird bei inaktivem Turnierplatz etwas blasser dargestellt, auch im Ausdruck. In Galaxieliste und Druckausgabe laufendes Turnier als `T · läuft · [aktuelles Preisgeld]`, inaktiven Platz als `T · Turnierplatz · derzeit kein Turnier` anzeigen. Abgeschlossenes Turnier mit Sieger, Enddatum und Preisgeld soweit belegt in der Turnierübersicht behalten. Bei erneuter Eröffnung am selben Ort den laufenden Status und das neue Preisgeld anzeigen.
 
 - **GalaxyMag-Newsreader:** Beim HASA-Start einen Link zur neuesten verfügbaren Ausgabe anbieten. Dauerhafter Knopf „GalaxyMag“ zum selben Reader. Neueste Ausgabe aus dem öffentlichen Index wählen und als Klartext mit Überschriften, Absätzen und Tabellen anzeigen. Darunter Archivwahl per Datum: passende Ausgabe aus dem Index auflösen, mit dem belegten Schema `index_YYYYMMDD1900.xml` als Fallback. Ausgabedatum und Artikelzeit getrennt anzeigen. XML anhand der Originalbytes dekodieren, leere Ausgabe und Ladefehler unterscheidbar anzeigen. Belegformat `BATTLESPY` mit `HEAD`, `TEXT`, `TABLECAPTION` und `NEWTABLE`.
 
