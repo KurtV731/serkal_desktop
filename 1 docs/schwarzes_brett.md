@@ -6,6 +6,14 @@
 
 Die Play Console zeigt die Voraussetzungen für den Antrag als erfüllt. Hier steht der CE-Entwurf für die ersten beiden Formularseiten. Die Textfelder erlauben je 300 Zeichen. Seite 3 „Deine Produktionsbereitschaft“ folgt.
 
+<a name="serkal-android-produktionszugriff-eingereicht"></a>
+
+### Status · Produktionszugriff beantragt
+
+Die Play Console bestätigt den Eingang des Antrags am 15.12.2026 um 19:48 Uhr MEZ. Google prüft die Angaben und benachrichtigt den Kontoinhaber per E-Mail. Die Konsole nennt in der Regel bis zu sieben Tage, gelegentlich länger.
+
+**Kurzes Update für die Tester:** Danke fürs Mitmachen und für eure Rückmeldungen! Der geschlossene Test hat die Voraussetzungen erfüllt. Der Antrag auf Produktionszugriff für SerKal Android ist bei Google eingegangen und wird geprüft. Sobald Google entschieden hat, geben wir euch Bescheid.
+
 ### Seite 1 · Dein geschlossener Test
 
 1. **Wie wurden Tester angeworben?** Ich habe die Testerinnen und Tester persönlich angesprochen und ihnen per E-Mail den Link zum geschlossenen Google-Play-Test geschickt. Ich habe sie gebeten, SerKal auf ihren eigenen Geräten zu installieren, im Alltag auszuprobieren und mir Rückmeldung zu geben.
