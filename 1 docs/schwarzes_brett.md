@@ -29,6 +29,10 @@ Die Play Console zeigt die Voraussetzungen für den Antrag als erfüllt. Hier st
 
 **Website · Vorschlag für die Testerinfo (Entwurf):** Danke, dass ihr SerKal auf euren Geräten ausprobiert und uns Rückmeldung gegeben habt. Der geschlossene Test hat die Voraussetzungen für den Antrag erfüllt. Wir bereiten den Antrag jetzt vor. Eure Hinweise zur Google-Anmeldung und zu Kalenderterminen helfen uns bei der weiteren Arbeit. Sobald es Neuigkeiten zur Freigabe gibt, melden wir uns.
 
+**Installer · Beitrag zum Antrag:** Kurt bestätigte für 1.2.12 (Code 58) den Download im geschlossenen Play-Test und einen einwandfreien ersten Betrieb auf seinem Gerät. Für 1.2.15 (Code 61) sind automatisierte Tests und AAB-Bau im [CI-Lauf](https://github.com/KurtV731/serkal_desktop/actions/runs/48874264367) belegt. Auf dem betroffenen Testgerät liefen Play-Update und anschließende Neuinstallation durch. Die Google-Einrichtung scheiterte danach weiterhin mit der [dokumentierten Zeitüberschreitung](#android-1215-google-freigabe-timeout). Das belegt den Installationsweg auf diesem Gerät und lässt den Anmeldefehler als eigenen offenen Punkt stehen.
+
+**Installer · Textbaustein für Seite 3 (271 Zeichen):** Wir haben Updates im geschlossenen Play-Test auf echten Geräten erprobt. Für 1.2.15 liefen die automatisierten Tests durch. Auf einem Testgerät gelangen Update und Neuinstallation, die Google-Einrichtung endete aber mit einer Zeitüberschreitung. Dieser Fall bleibt offen.
+
 ### Merken wir uns vor
 
 Samsung-Tablet: Der Kalender „SerKal“ fehlt in der Samsung-Kalenderliste. Die Prüfung ist zurückgestellt. Bei Wiederaufnahme zuerst kontrollieren, ob er im Google-Kalender im Browser mit dem verwendeten Konto sichtbar ist.
