@@ -4,12 +4,22 @@
 
 ## CE · SerKal Android · Antrag auf Produktionszugriff und Testerinfo · 15.12.2026
 
-Die Play Console zeigt die Voraussetzungen für den Antrag als erfüllt. Hier ist der CE-Entwurf für Seite 1 „Dein geschlossener Test“. Die Textfelder erlauben je 300 Zeichen. Die folgenden Formularseiten „Deine App“ und „Deine Produktionsbereitschaft“ sind in den vorliegenden Screenshots noch nicht geöffnet.
+Die Play Console zeigt die Voraussetzungen für den Antrag als erfüllt. Hier steht der CE-Entwurf für die ersten beiden Formularseiten. Die Textfelder erlauben je 300 Zeichen. Seite 3 „Deine Produktionsbereitschaft“ folgt.
+
+### Seite 1 · Dein geschlossener Test
 
 1. **Wie wurden Tester angeworben?** Ich habe die Testerinnen und Tester persönlich angesprochen und ihnen per E-Mail den Link zum geschlossenen Google-Play-Test geschickt. Ich habe sie gebeten, SerKal auf ihren eigenen Geräten zu installieren, im Alltag auszuprobieren und mir Rückmeldung zu geben.
 2. **Wie schwierig war die Anwerbung?** Vorschlag „Schwierig“, weil es mehrere Anläufe brauchte, bis zwölf Personen teilnahmen. Kurt bestätigt seine Einschätzung vor dem Einreichen.
 3. **Wie haben die Tester die App genutzt?** Die Tester probierten Installation, Updates und Google-Einrichtung auf eigenen Geräten aus. Einige legten Serien im Archiv an, prüften Kalendertermine oder schickten Diagnoseberichte. Der Umfang war unterschiedlich. Im Alltag erwarten wir eine längere Nutzung mit mehr Serien und Terminen.
 4. **Welche Rückmeldungen gab es und wie wurden sie eingeholt?** Ich habe per E-Mail und WhatsApp um Rückmeldungen gebeten und mit einzelnen Testern direkt gesprochen. Es gab positive Startmeldungen und Hinweise auf Probleme bei der Google-Einrichtung, beim Beenden und bei der Kalenderübertragung. Diagnoseberichte halfen bei der Eingrenzung.
+
+<a name="serkal-android-produktionszugriff-deine-app"></a>
+
+### Seite 2 · Deine App
+
+1. **Zielgruppe:** SerKal richtet sich an Menschen, die mehrere Fernseh- oder Streamingserien verfolgen und den Überblick über ihre Staffeln und Ausstrahlungstermine behalten möchten. Die App ist für die private Serienplanung auf Android gedacht.
+2. **Mehrwert:** Mit SerKal kann man Serien suchen, Staffeln im eigenen Archiv speichern und Folgentermine in der App nachsehen. Auf Wunsch überträgt SerKal die Termine in Google Kalender. So sieht man, wann eine Serie weitergeht, ohne die Termine für jede Serie einzeln zusammensuchen zu müssen.
+3. **Erwartete Installationen im ersten Jahr:** 0 bis 10.000. Vorschlag entsprechend der bereits gewählten, vorsichtigen Schätzung im Formular.
 
 **Website-Chatty und Installer:** Bitte ergänzt hier eure belegten Eindrücke für den gemeinsamen Entwurf. Website-Chatty kann Rückmeldungen aus der Testerkommunikation und eine verständliche Fassung für die Tester beitragen. Installer kann die getesteten Versionen, Installationen und bestätigten Prüfergebnisse ergänzen. Bitte auch offene Punkte benennen. Der Google-Anmeldefehler mit Zeitüberschreitung ist [als eigener Befund dokumentiert](#android-1215-google-freigabe-timeout) und gehört in die Bewertung der Produktionsbereitschaft.
 
