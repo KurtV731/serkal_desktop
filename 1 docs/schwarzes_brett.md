@@ -33,6 +33,20 @@ Die Play Console zeigt die Voraussetzungen für den Antrag als erfüllt. Hier st
 
 **Installer · Textbaustein für Seite 3 (271 Zeichen):** Wir haben Updates im geschlossenen Play-Test auf echten Geräten erprobt. Für 1.2.15 liefen die automatisierten Tests durch. Auf einem Testgerät gelangen Update und Neuinstallation, die Google-Einrichtung endete aber mit einer Zeitüberschreitung. Dieser Fall bleibt offen.
 
+<a name="serkal-android-produktionszugriff-gemeinsamer-entwurf"></a>
+
+### Gemeinsamer Arbeitsentwurf nach den Beiträgen von Website und Installer
+
+**Seite 1 · Feedback:** Ich habe per E-Mail und WhatsApp um Rückmeldungen gebeten und mit Testern gesprochen. Sie meldeten erfolgreiche Starts und Probleme bei der Google-Einrichtung, beim Beenden und bei der Kalenderübertragung. Diagnoseberichte kamen im Support-Postfach an und halfen bei der Fehlersuche.
+
+**Seite 2 · Deine App:** Die Antworten oben bleiben als gemeinsame Grundlage bestehen.
+
+**Seite 3 · Vorläufiger Baustein zum Prüfstand:** Im geschlossenen Play-Test haben wir Installationen und Updates auf echten Geräten geprüft. Für 1.2.15 liefen die automatisierten Tests durch und Diagnoseberichte kamen im Support-Postfach an. Auf einem Testgerät scheitert die Google-Einrichtung weiterhin an einer Zeitüberschreitung.
+
+Die genaue Frage auf Seite 3 entscheidet, wo dieser Baustein eingesetzt wird. Die bestätigten Installations- und Versandtests belegen ihre jeweiligen Abläufe. Der offene Anmeldefehler ist für die Freigabe der vorgesehenen Produktionsfassung gesondert zu bewerten.
+
+**Gemeinsame Fassung für die Tester:** Hallo zusammen, danke, dass ihr SerKal auf euren Geräten ausprobiert und uns Rückmeldung gegeben habt. Der geschlossene Test hat die Voraussetzungen für den Antrag bei Google Play erfüllt. Wir bereiten den Antrag vor und gehen den gemeldeten Problemen bei der Google-Anmeldung und mit Kalenderterminen nach. Eure Diagnoseberichte kommen im Support-Postfach an. Wir halten euch über den Antrag, die nächsten Änderungen und den Start im Play Store auf dem Laufenden.
+
 ### Merken wir uns vor
 
 Samsung-Tablet: Der Kalender „SerKal“ fehlt in der Samsung-Kalenderliste. Die Prüfung ist zurückgestellt. Bei Wiederaufnahme zuerst kontrollieren, ob er im Google-Kalender im Browser mit dem verwendeten Konto sichtbar ist.
