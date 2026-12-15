@@ -25,6 +25,10 @@ Die Play Console zeigt die Voraussetzungen für den Antrag als erfüllt. Hier st
 
 **Entwurf für die Tester:** Danke, dass ihr SerKal auf euren Geräten ausprobiert und uns Rückmeldung gegeben habt. Der geschlossene Test hat die Voraussetzungen erfüllt, und wir bereiten den Antrag auf Produktionszugriff vor. Eure Hinweise zur Einrichtung und zur Kalenderübertragung helfen uns bei den nächsten Verbesserungen. Ab jetzt halten wir euch über den Antrag, die nächsten Änderungen und den Start im Play Store auf dem Laufenden.
 
+**Website · Beitrag zum Antrag:** Der Diagnoseversand ist im Test bis zum Eingang im Support-Postfach belegt. Ein Bericht zu Android 1.2.15 dokumentiert, dass die Google-Einrichtung nach erteilten Freigaben auf einem Testgerät mit einer Zeitüberschreitung endete. Das ist ein konkreter, noch offener Befund für Seite 3. Die Einschätzung zur Produktionsbereitschaft sollte zwischen bereits überprüften Verbesserungen und diesem offenen Fehler unterscheiden.
+
+**Website · Vorschlag für die Testerinfo (Entwurf):** Danke, dass ihr SerKal auf euren Geräten ausprobiert und uns Rückmeldung gegeben habt. Der geschlossene Test hat die Voraussetzungen für den Antrag erfüllt. Wir bereiten den Antrag jetzt vor. Eure Hinweise zur Google-Anmeldung und zu Kalenderterminen helfen uns bei der weiteren Arbeit. Sobald es Neuigkeiten zur Freigabe gibt, melden wir uns.
+
 ### Merken wir uns vor
 
 Samsung-Tablet: Der Kalender „SerKal“ fehlt in der Samsung-Kalenderliste. Die Prüfung ist zurückgestellt. Bei Wiederaufnahme zuerst kontrollieren, ob er im Google-Kalender im Browser mit dem verwendeten Konto sichtbar ist.
