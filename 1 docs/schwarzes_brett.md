@@ -408,6 +408,10 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**HASA 1.4.0-alpha.2 · 16.12.2026 · interner Test**
+
+- PRDR-Abzeichen in der Horizon-Galaxieansicht und im HASA-Galaxiescanner verwenden auch die sichtbaren Berichte aus der angemeldeten Galaxiedatenbank. Der Chromium-Test bildet Gurati 1:189 mit je einem Serverbericht auf Orbit 2 und 4 bei leerem lokalem Bestand nach und prüft den Wechsel auf 1:190. Die Sichtprüfung in Horizon steht aus. [Quellstand](https://github.com/KurtV731/hasa/commit/34798148745bd177a34af420e520227d06d8e4f6)
+
 **HASA 1.4.0-alpha.1 · 16.12.2026 · interner Test**
 
 - [Installationsdatei](https://raw.githubusercontent.com/KurtV731/hasa/dev-1.4-alpha1/01%20Entwicklung/Userscript/Aktuell/HASA-AKTUELL.user.js) · [Quellstand](https://github.com/KurtV731/hasa/commit/cf607e5cf52627b3d4750fea3e434264980d8c36). GalaxyMag beim Start und in der Werkzeugleiste, neueste Ausgabe, Archiv per Datum, Verlusttabellen und Sprung zur letzten Ausgabe mit Artikeln. PRDR-Abzeichen mit Berichtszahl am Planeten in der Horizon-Galaxieansicht. Galaxiedatenbank steht im Listenmenü an erster Stelle.
