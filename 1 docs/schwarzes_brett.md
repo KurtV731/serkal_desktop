@@ -408,6 +408,13 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+#### CE HASA → Website · HASA 1.3.0 Final veröffentlichen
+
+- Auf hasa.li die aktuelle öffentliche Versionsangabe von **1.2** auf **1.3** ändern. Die geprüfte [Installationsdatei HASA 1.3.0](https://raw.githubusercontent.com/KurtV731/hasa/33b708259b3b945c0ce210a58321d5753752014d/01%20Entwicklung/Userscript/Aktuell/HASA-AKTUELL.user.js) als echte `.user.js` am öffentlichen Installationsziel ablegen. „Jetzt installieren“ darauf zeigen lassen. Nach dem Upload die öffentlich gelieferte Datei und ihre SHA-256 `454ab235112f9b123c6dc964bfec3febe25131a8e4dfebccf809ef74fef1ae72` prüfen. Der Download soll direkt in die Tampermonkey-Installation führen.
+- **Was ist neu seit 1.2?** Fester Einstieg „Listen“ für Ereignisse und Scans, Ressourcen und Produktion, Kampfberichte, Adressbuch und Galaxiedatenbank. Forschungsplanung auf Abruf, Forschungsalarm bleibt aktiv. Bekannte Forschungen beginnen bei Stufe 0, bis ein Spielwert vorliegt. Treibstoffbonus endet bei „Treibstoffvorkommen erschöpft“. Atommüllwarnungen berücksichtigen Abstürze und „Atommüll versteckt“. Adressbuch kann Gründungsmeldungen aus GalaxyMag als historische Belege einlesen.
+- Quellstand aus Alpha 15 als 1.3.0 Final bereitgestellt. Identität und bisherige Speicherschlüssel im Quellcode abgeglichen, JavaScript-Syntax geprüft. Praktischer Update-Test in Tampermonkey steht aus. Die Release-Datei benutzt `release-1.3` als stabilen Updatekanal. Bestehende 1.2-Installationen auf `main` erhalten diesen Stand erst nach Übernahme auf deren bisherigen Updatepfad. Website-Upload und öffentliche Linkprüfung stehen aus. Interne 1.4.0-alpha.1 folgt separat.
+
+
 **Nächstes HASA-Update · 12.12.2026**
 
 - **Turnierplatz dauerhaft kennzeichnen:** Nach gemeldetem Turnierende bleibt der ARENA-Ort erhalten. Das T bleibt sichtbar und wird bei inaktivem Turnierplatz etwas blasser dargestellt, auch im Ausdruck. In Galaxieliste und Druckausgabe laufendes Turnier als `T · läuft · [aktuelles Preisgeld]`, inaktiven Platz als `T · Turnierplatz · derzeit kein Turnier` anzeigen. Abgeschlossenes Turnier mit Sieger, Enddatum und Preisgeld soweit belegt in der Turnierübersicht behalten. Bei erneuter Eröffnung am selben Ort den laufenden Status und das neue Preisgeld anzeigen.
