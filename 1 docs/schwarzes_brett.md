@@ -408,6 +408,11 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**HASA 1.4.0-alpha.3 · 16.12.2026 · interner Test**
+
+- GalaxyMag: ältere und neuere Ausgabe in der festen Leiste oben, Auswahl nach Archivjahr und Ausgabe, direkter Datumssprung. Es scrollen nur die Artikel. Der Reader lädt Jahres-ZIPs bei Bedarf und entpackt die gewählte Ausgabe. Sonderzeichen in älteren XML-Dateien werden beim Lesen korrigiert.
+- Im Chromium-Test alle 21 Jahresarchive 2006–2026 mit 7.400 Ausgaben gelesen. Navigation über Jahresgrenzen, Originaltabelle und feste Leiste geprüft. [Quellstand](https://github.com/KurtV731/hasa/commit/782984215ac75a620110d894b1a63fd5b55b4b69)
+
 **HASA 1.4.0-alpha.2 · 16.12.2026 · interner Test**
 
 - PRDR-Abzeichen in der Horizon-Galaxieansicht und im HASA-Galaxiescanner verwenden auch die sichtbaren Berichte aus der angemeldeten Galaxiedatenbank. Der Chromium-Test bildet Gurati 1:189 mit je einem Serverbericht auf Orbit 2 und 4 bei leerem lokalem Bestand nach und prüft den Wechsel auf 1:190. Die Sichtprüfung in Horizon steht aus. [Quellstand](https://github.com/KurtV731/hasa/commit/34798148745bd177a34af420e520227d06d8e4f6)
