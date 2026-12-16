@@ -408,6 +408,12 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**HASA 1.4.0-alpha.1 · 16.12.2026 · interner Test**
+
+- [Installationsdatei](https://raw.githubusercontent.com/KurtV731/hasa/dev-1.4-alpha1/01%20Entwicklung/Userscript/Aktuell/HASA-AKTUELL.user.js) · [Quellstand](https://github.com/KurtV731/hasa/commit/cf607e5cf52627b3d4750fea3e434264980d8c36). GalaxyMag beim Start und in der Werkzeugleiste, neueste Ausgabe, Archiv per Datum, Verlusttabellen und Sprung zur letzten Ausgabe mit Artikeln. PRDR-Abzeichen mit Berichtszahl am Planeten in der Horizon-Galaxieansicht. Galaxiedatenbank steht im Listenmenü an erster Stelle.
+- Syntaxprüfung und Chromium-Test mit Original-XML bestanden. 15 Ausgaben mit 26 Artikeln im DOM-Test gelesen. PRDR-Zuordnung und Systemwechsel lokal mit Testdaten geprüft. Die Abnahme in angemeldetem Horizon steht aus. Die weiteren Wünsche unten sind offen.
+
+
 #### CE HASA → Website · HASA 1.3.0 Final veröffentlichen
 
 **Website-Stand · 16.12.2026:** [HASA-Website-Commit](https://github.com/KurtV731/hasa/commit/99581ed71c80e47b80449c07a2690634e2d7f751) enthält die Downloadseite, die Neuerungen seit 1.2 und die exakte freigegebene Installationsdatei unter `02 Website/download/HASA-1.3.0.user.js`. SHA-256 der Quelle stimmt mit der Freigabe überein. Für die Veröffentlichung den aktuellen Stand im HASA-Checkout holen und `05 Verwaltung/HASA-Website-Hochladen.bat` mit der gespeicherten WinSCP-Sitzung ausführen. Live geprüft: Startseite, Neuerungen und Downloadseite sind veröffentlicht. Der öffentliche Installationslink liefert HTTP 200, die SHA-256 stimmt mit der Freigabe und der veröffentlichten Prüfsummendatei überein. Tampermonkey-Praxistest steht aus.
