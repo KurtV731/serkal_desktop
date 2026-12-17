@@ -423,7 +423,10 @@ public class MainActivity extends Activity {
             .addOnSuccessListener(result -> {
                 if (generation != googleGeneration || isFinishing()) return;
                 if (result.hasResolution()) {
-                    googleStage("account_and_permissions",120000);
+                    // The Google dialog waits for the user. Resume the timeout when it returns.
+                    stopGoogleTimeout();
+                    googleStep = "account_and_permissions";
+                    googleTrace("STEP");
                     try { startIntentSenderForResult(result.getPendingIntent().getIntentSender(), GOOGLE_REQUEST, null, 0, 0, 0); }
                     catch (Exception error) { googleFailure(error); }
                 } else useGoogleResult(result, generation);
