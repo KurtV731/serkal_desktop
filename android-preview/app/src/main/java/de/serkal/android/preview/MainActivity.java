@@ -1539,7 +1539,7 @@ public class MainActivity extends Activity {
             centralTmdb=getPreferences(0).getBoolean("centralTmdb",false);
             english=getPreferences(0).getBoolean("english",false);
             dark=getPreferences(0).getBoolean("dark",true); setPalette();
-            preferLandscape_();
+            applyOrientation_();
             configureFullscreen_();
             buildScreen();
             boolean interrupted=getPreferences(0).getBoolean("googleAttemptPending",false);
@@ -1579,15 +1579,19 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void preferLandscape_() {
-        boolean flexible=getResources().getConfiguration().smallestScreenWidthDp>=600
-            || (android.os.Build.VERSION.SDK_INT>=24 && isInMultiWindowMode());
-        int preferred=flexible?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            :android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
-        if(getRequestedOrientation()!=preferred)setRequestedOrientation(preferred);
+    private void applyOrientation_() {
+        boolean flexible = getResources().getConfiguration().smallestScreenWidthDp >= 600
+            || isInMultiWindowMode();
+        int preferred = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+        if (!isInMultiWindowMode() && (getPreferences(0).contains("portraitLayout") || !flexible)) {
+            preferred = getPreferences(0).getBoolean("portraitLayout", false)
+                ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        }
+        if (getRequestedOrientation() != preferred) setRequestedOrientation(preferred);
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration configuration){
-        super.onConfigurationChanged(configuration);preferLandscape_();
+        super.onConfigurationChanged(configuration);applyOrientation_();
         if(insetRoot!=null)ViewCompat.requestApplyInsets(insetRoot);
     }
     private void configureFullscreen_() {
@@ -1619,7 +1623,7 @@ public class MainActivity extends Activity {
         int usableWidth=insetRoot.getWidth()-insetRoot.getPaddingLeft()-insetRoot.getPaddingRight();
         int usableHeight=insetRoot.getHeight();
         // Keep the established three-column landscape layout on ordinary phones.
-        boolean compact=titleTypingMode||usableWidth<dp(700)||(usableWidth<dp(840)&&usableWidth<usableHeight);
+        boolean compact = titleTypingMode || usableWidth < dp(700) || usableWidth < usableHeight;
         adaptiveTabs.setVisibility(compact&&!titleTypingMode?View.VISIBLE:View.GONE);
         float[] weights={29,42,29};
         for(int i=0;i<adaptivePanels.size();i++){
@@ -1627,7 +1631,9 @@ public class MainActivity extends Activity {
             int width=compact?-1:0;float weight=compact?0:weights[i];
             if(lp.width!=width||lp.weight!=weight){lp.width=width;lp.weight=weight;panel.setLayoutParams(lp);}
             panel.setVisibility(!compact||i==(titleTypingMode?0:activePanel)?View.VISIBLE:View.GONE);
-            if(i<adaptiveTabs.getChildCount())adaptiveTabs.getChildAt(i).setSelected(i==activePanel);
+            View tab = adaptiveTabs.getChildAt(i);
+            tab.setSelected(i == activePanel);
+            tab.setBackgroundColor(i == activePanel ? BLUE : CARD);
         }
     }
     private android.widget.HorizontalScrollView scrollBar_(View content){
@@ -1768,8 +1774,15 @@ public class MainActivity extends Activity {
         root.addView(topBar,new LinearLayout.LayoutParams(-1,-2));
         adaptiveTabs=new LinearLayout(this);adaptiveTabs.setOrientation(LinearLayout.HORIZONTAL);adaptiveTabs.setTag("adaptiveTabs");
         String[] tabs=english?new String[]{"Search","Entry","Archive"}:new String[]{"Suche","Eintrag","Archiv"};
-        for(int i=0;i<tabs.length;i++){final int index=i;Button tab=button(tabs[i]);tab.setTag("panelTab"+i);tab.setOnClickListener(v->showPanel_(index));adaptiveTabs.addView(tab);}
-        root.addView(adaptiveTabs,new LinearLayout.LayoutParams(-1,-2));
+        for (int i = 0; i < tabs.length; i++) {
+            final int index = i;
+            Button tab = button(tabs[i]);
+            tab.setTag("panelTab" + i);
+            tab.setMinWidth(0);
+            tab.setMinimumWidth(0);
+            tab.setOnClickListener(v -> showPanel_(index));
+            adaptiveTabs.addView(tab, new LinearLayout.LayoutParams(0, dp(48), 1));
+        }
 
         zoomSurface = new ZoomPanLayout(this);
         zoomSurface.setBackgroundColor(BG);
@@ -1918,6 +1931,16 @@ public class MainActivity extends Activity {
             flag.setOnClickListener(v->selectLanguage(en));footer.addView(flag,new LinearLayout.LayoutParams(dp(40),dp(32)));
         }
         theme.setTag("themeToggle");theme.setMinWidth(0);theme.setMinimumWidth(0);theme.setPadding(dp(8),0,dp(8),0);footer.addView(theme,new LinearLayout.LayoutParams(-2,dp(32)));
+        for (boolean portrait : new boolean[]{true, false}) {
+            Button orientation = footerButton(english ? (portrait ? "Portrait" : "Landscape")
+                : (portrait ? "Hochkant" : "Quer"));
+            orientation.setTag(portrait ? "portraitLayout" : "landscapeLayout");
+            orientation.setOnClickListener(v -> {
+                getPreferences(0).edit().putBoolean("portraitLayout", portrait).apply();
+                applyOrientation_();
+            });
+            footer.addView(orientation);
+        }
         Button calendarButton=footerButton(english?"Open calendar":"Kalender öffnen");calendarButton.setTag("openCalendar");calendarButton.setOnClickListener(v->openCalendar());footer.addView(calendarButton);
         Button help=footerButton(english?"Help":"Hilfe");help.setTag("help");help.setOnClickListener(v->showHelp());footer.addView(help);
         Button deleteButton = footerButton(english ? "Delete" : "Löschen");
@@ -1938,6 +1961,7 @@ public class MainActivity extends Activity {
         });
         footer.addView(exitStatus);
         Button quitButton=footerButton(english?"Exit SerKal":"SerKal beenden");quitButton.setTag("exitSerKal");quitButton.setOnClickListener(v->exitSerKal());footer.addView(quitButton);
+        root.addView(adaptiveTabs, new LinearLayout.LayoutParams(-1, -2));
         View footerBar=scrollBar_(footer);
         root.addView(footerBar,new LinearLayout.LayoutParams(-1,dp(36)));
         ViewCompat.setOnApplyWindowInsetsListener(root,(view,insets)->{
