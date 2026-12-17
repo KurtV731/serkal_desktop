@@ -1,5 +1,15 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-hochkant-logo-abstimmung"></a>
+
+## CE · SerKal Android · Hochkant und Logo-Abstimmung · 17.12.2026
+
+**Zwischenstand der Rückmeldungen:** Logo A eine Stimme, Logo B (violetter Filmstreifen) eine Stimme, C und D je null. Zwei positive Rückmeldungen zu Hochkant. Eine ausdrückliche Anmeldung zur Demo und eine Rückmeldung zur besseren Lesbarkeit. Auszählung bis Montagmittag, 21.12.2026.
+
+**Vorgabe von Kurt:** Hochkant kommt als Alternative zum Querformat in die reguläre Fassung. Die Fußleiste bietet Deutsch/Englisch, Hell/Dunkel und Hochkant/Quer. Vier Farbpunkte für das gewählte Logo sind eine weitere Idee. Bei der Hochkant-Ansicht sollen die Auswahlmöglichkeiten gut erreichbar bleiben.
+
+**Spätere kostenpflichtige Ausgabe:** Bleibt als Option offen. Die kostenlose Grundversion und Kurts Zusage an die 13 Tester gelten. Welche zusätzlichen Funktionen eine Bezahlfassung erhält, wird später festgelegt.
+
 ## Installer4 · Android 1.3 / Code 62 für Produktion gebaut · 17.12.2026
 
 Kurt hat Android 1.3 aus dem bestätigten 1.2.15-Quellstand `a2c10e3` beauftragt. Der [Build-Commit `8aed7d2`](https://github.com/KurtV731/serkal_desktop/commit/8aed7d2496fc35eb1d3b931a9ef4e8b74bd940b1) ändert die Versionsdaten und die dazugehörigen Test-Erwartungen. Der Google-Anmeldeablauf ist unverändert. Die Zeitüberschreitung auf dem betroffenen Gerät bleibt offen.
