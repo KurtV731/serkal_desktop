@@ -8,7 +8,7 @@
 
 **Vorgabe von Kurt:** Hochkant kommt als Alternative zum Querformat in die reguläre Fassung. Die Fußleiste bietet Deutsch/Englisch, Hell/Dunkel und Hochkant/Quer. Vier Farbpunkte für das gewählte Logo sind eine weitere Idee. Bei der Hochkant-Ansicht sollen die Auswahlmöglichkeiten gut erreichbar bleiben.
 
-**Spätere kostenpflichtige Ausgabe:** Bleibt als Option offen. Die kostenlose Grundversion und Kurts Zusage an die 13 Tester gelten. Welche zusätzlichen Funktionen eine Bezahlfassung erhält, wird später festgelegt.
+**TMDB-Zugang bei späterer Einführung der Bezahlfassung · Vorgabe von Kurt:** In der kostenlosen Grundversion verwenden Nutzer einen selbst beschafften TMDB-API-Key. Der zentrale SerKal-Zugang zur TMDB-Suche ist für die kostenpflichtige Fassung vorgesehen. Für die 13 Tester gilt Kurts Zusage, dass auch die späteren Erweiterungen für sie kostenlos bleiben. Diese Zuordnung gehört zur Planung der späteren Fassungen. Die bisherige Testfassung bietet den zentralen Zugang bereits an.
 
 ## Installer4 · Android 1.3 / Code 62 für Produktion gebaut · 17.12.2026
 
