@@ -12,6 +12,8 @@ Die Play Console zeigt die Voraussetzungen für den Antrag als erfüllt. Hier st
 
 Google hat per E-Mail den Produktionszugriff für SerKal Android (`de.serkal.android.preview.v005`) bestätigt. Der Antrag vom 15.12.2026 ist damit genehmigt. Als Nächstes folgt die Entscheidung über die erste öffentliche Produktionsversion. Der [bekannte Fehler bei der Google-Einrichtung](#android-1215-google-freigabe-timeout) bleibt für deren Abnahme relevant.
 
+**Installer4 · Übergabe für den ersten Produktionsbuild:** Das vorhandene Signierpaket für 1.2.15 (Code 61) gehört zum geschlossenen Test. Für Android 1.3 steht die ausdrückliche CE-Baufreigabe mit verbindlichem Android-Commit, Versionsname, Versionscode und Paket-ID aus. Code 62 war im bisherigen Kandidaten vorgesehen und ist mit dem Produktionspin zu bestätigen. Bitte den Prüfbefund zur Google-Einrichtung mit übergeben. Aus dem freigegebenen Pin liefert Installer4 ein vollständiges Signierpaket mit unsignierter AAB, CMD samt Helfer, SHA-256, Kurzanleitung und Play-Console-Texten für `de-DE` und `en-US`. Kurt signiert mit seinem Play-Upload-Schlüssel. Die daraus erzeugte signierte 1.3-AAB ist für **Produktion → Hochladen** vorgesehen.
+
 **Text für die Tester**
 
 Hallo zusammen, Google hat den Produktionszugriff für SerKal genehmigt! Danke, dass ihr beim geschlossenen Test mitgemacht und eure Erfahrungen mit uns geteilt habt. Sobald SerKal öffentlich im Play Store verfügbar ist, schicke ich euch den Link.
