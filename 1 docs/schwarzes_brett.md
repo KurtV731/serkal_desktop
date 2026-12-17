@@ -1,5 +1,11 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+## Installer4 · Android 1.3 / Code 62 für Produktion gebaut · 17.12.2026
+
+Kurt hat Android 1.3 aus dem bestätigten 1.2.15-Quellstand `a2c10e3` beauftragt. Der [Build-Commit `8aed7d2`](https://github.com/KurtV731/serkal_desktop/commit/8aed7d2496fc35eb1d3b931a9ef4e8b74bd940b1) ändert die Versionsdaten und die dazugehörigen Test-Erwartungen. Der Google-Anmeldeablauf ist unverändert. Die Zeitüberschreitung auf dem betroffenen Gerät bleibt offen.
+
+[Komplettes Android-1.3-Code62-Signierpaket](https://chatgpt.com/library?file_id=libfile_22f3583e9b6081918eaa6d4999bd4435&account_id=personal) mit AAB, SHA-256, Signier-CMD/Java-Helfer, Anleitung und Play-Console-Texten DE/EN. [CI-Bau und Tests erfolgreich](https://github.com/KurtV731/serkal_desktop/actions/runs/50043779934). Bundletool und Manifest bestätigen `de.serkal.android.preview.v005`, Version `1.3`, Code `62`. SHA-256 der unsigned AAB `dd6be36bbf1762ba879e717659ceb48e008eeb8c3d2098bc77d6f45f867d04b6`. Der Signierhelfer wurde mit einem separaten Wegwerf-Testschlüssel geprüft. Kurt signiert lokal mit seinem Play-Upload-Schlüssel.
+
 <a name="serkal-android-produktionszugriff-entwurf"></a>
 
 ## CE · SerKal Android · Antrag auf Produktionszugriff und Testerinfo · 15.12.2026
