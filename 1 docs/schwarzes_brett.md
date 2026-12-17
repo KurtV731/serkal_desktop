@@ -6,6 +6,16 @@
 
 Die Play Console zeigt die Voraussetzungen für den Antrag als erfüllt. Hier steht der CE-Entwurf für die ersten beiden Formularseiten. Die Textfelder erlauben je 300 Zeichen. Seite 3 „Deine Produktionsbereitschaft“ folgt.
 
+<a name="serkal-android-produktionszugriff-genehmigt"></a>
+
+### Status · Google Play hat den Produktionszugriff erteilt · 17.12.2026
+
+Google hat per E-Mail den Produktionszugriff für SerKal Android (`de.serkal.android.preview.v005`) bestätigt. Der Antrag vom 15.12.2026 ist damit genehmigt. Als Nächstes folgt die Entscheidung über die erste öffentliche Produktionsversion. Der [bekannte Fehler bei der Google-Einrichtung](#android-1215-google-freigabe-timeout) bleibt für deren Abnahme relevant.
+
+**Text für die Tester**
+
+Hallo zusammen, Google hat den Produktionszugriff für SerKal genehmigt! Danke, dass ihr beim geschlossenen Test mitgemacht und eure Erfahrungen mit uns geteilt habt. Sobald SerKal öffentlich im Play Store verfügbar ist, schicke ich euch den Link.
+
 <a name="serkal-android-produktionszugriff-eingereicht"></a>
 
 ### Status · Produktionszugriff beantragt
