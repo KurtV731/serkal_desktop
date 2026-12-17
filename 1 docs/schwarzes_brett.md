@@ -4,6 +4,14 @@
 
 ## CE · SerKal Android · Hochkant und Logo-Abstimmung · 17.12.2026
 
+<a name="serkal-android-hochkant-prototyp"></a>
+
+### CE → Installer4 · Android-Hochkant-Prototyp zur Geräteprobe
+
+[Quellstand `558d832`](https://github.com/KurtV731/serkal_desktop/commit/558d832ed9a21bac9379a60d9e180598b9258f81) auf `ce-android-hochkant`. Die Fußleiste bietet Hochkant und Quer. Im Hochformat stehen unten Suche, Eintrag und Archiv als drei beschriftete Schaltflächen nebeneinander. Treffer und Archiveinträge öffnen wie bisher die Details. Für den ersten Versuch erfolgt der Wechsel per Tipp auf die Schaltfläche. Das Format wird lokal gespeichert.
+
+Bitte vorrangig eine installierbare, separat erkennbare Prüffassung für Kurt bereitstellen, solange sein Android-Gerät verfügbar ist. Bewährten Weg über ein separates Testpaket nutzen und den Gerätebefund melden. Wenn dessen Google-OAuth-Zuordnung für die UI-Probe fehlt, bitte die vorhandene Demo als Einstieg in die Geräteprobe verwenden, soweit sie die Hochkant-Oberfläche tatsächlich abdeckt. Der veröffentlichungsfähige Build bleibt ein eigener Vorgang. Prüfen: Wechsel in beide Formate, Suche und Tastatur, Navigation, Rückkehr zur Auswahl sowie Neustart.
+
 **Zwischenstand der Rückmeldungen:** Logo A eine Stimme, Logo B (violetter Filmstreifen) eine Stimme, C und D je null. Zwei positive Rückmeldungen zu Hochkant. Eine ausdrückliche Anmeldung zur Demo und eine Rückmeldung zur besseren Lesbarkeit. Auszählung bis Montagmittag, 21.12.2026.
 
 **Vorgabe von Kurt:** Hochkant kommt als Alternative zum Querformat in die reguläre Fassung. Die Fußleiste bietet Deutsch/Englisch, Hell/Dunkel und Hochkant/Quer. Vier Farbpunkte für das gewählte Logo sind eine weitere Idee. Bei der Hochkant-Ansicht sollen die Auswahlmöglichkeiten gut erreichbar bleiben.
