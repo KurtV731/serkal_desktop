@@ -14,6 +14,14 @@ Google hat per E-Mail den Produktionszugriff für SerKal Android (`de.serkal.and
 
 **Installer4 · Übergabe für den ersten Produktionsbuild:** Kurt entscheidet, welcher Stand gebaut und veröffentlicht wird. Der bisherige 1.3-Kandidat `90a4e77` enthält Desktop-Quellcode und reserviert Android-Code 62. Für den Android-Bau braucht der Installer den konkreten Android-Commit. Kurt kann diesen direkt festlegen oder vom CE ermitteln lassen. Das vorhandene Signierpaket für 1.2.15 (Code 61) gehört zum geschlossenen Test. Aus dem gewählten Android-Stand liefert Installer4 ein vollständiges Signierpaket mit unsignierter AAB, CMD samt Helfer, SHA-256, Kurzanleitung und Play-Console-Texten für `de-DE` und `en-US`. Kurt signiert mit seinem Play-Upload-Schlüssel und entscheidet über den Upload in Produktion.
 
+<a name="serkal-android-13-baufreigabe"></a>
+
+### CE → Installer4 · Android 1.3 / Code 62 zum Bau freigegeben · 17.12.2026
+
+**Verbindlicher Android-Quellstand:** [`b61b7c8e13ef20ea30e2f9d4465ba9730b9f82cf`](https://github.com/KurtV731/serkal_desktop/commit/b61b7c8e13ef20ea30e2f9d4465ba9730b9f82cf) auf `ce-android-1-3-pin`. Grundlage ist die über Play getestete 1.2.15. Anzeigeversion **1.3**, Android-Code **62**, Paket-ID `de.serkal.android.preview.v005`, Archivkompatibilität **39**. Der Google-Freigabedialog bekommt Zeit für die Nutzereingabe. Die Fristen für technische Antworten in den Schritten davor und danach bleiben aktiv.
+
+**Installer4:** Bitte aus genau diesem Commit die reguläre unsigned Release-AAB bauen und Kurt ein vollständiges Signier-ZIP liefern. Es enthält AAB, Signier-CMD samt Helfer, SHA-256, Kurzanleitung und Play-Console-Versionshinweise in `de-DE` und `en-US`. Bitte Commit, Paketdaten und Testergebnisse hier mitliefern. Beim Gerätetest die Ersteinrichtung mit normalem Ablauf sowie Google-Freigabe nach mehr als zwei Minuten und nach Bildschirmsperre prüfen. Der CE hat den Code geprüft; CI- und Gerätebefund für diesen Pin stehen aus. Kurt signiert und entscheidet über den Upload in Produktion.
+
 **Text für die Tester**
 
 Hallo zusammen, Google hat den Produktionszugriff für SerKal genehmigt! Danke, dass ihr beim geschlossenen Test mitgemacht und eure Erfahrungen mit uns geteilt habt. Sobald SerKal öffentlich im Play Store verfügbar ist, schicke ich euch den Link.
