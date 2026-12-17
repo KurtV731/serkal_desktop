@@ -1,0 +1,4 @@
+sourceCommit=b61b7c8e13ef20ea30e2f9d4465ba9730b9f82cf
+versionName=1.3
+versionCode=62
+applicationId=de.serkal.android.preview.v005
