@@ -12,7 +12,7 @@
 
 Bitte vorrangig eine installierbare, separat erkennbare Prüffassung für Kurt bereitstellen, solange sein Android-Gerät verfügbar ist. Bewährten Weg über ein separates Testpaket nutzen und den Gerätebefund melden. Wenn dessen Google-OAuth-Zuordnung für die UI-Probe fehlt, bitte die vorhandene Demo als Einstieg in die Geräteprobe verwenden, soweit sie die Hochkant-Oberfläche tatsächlich abdeckt. Der veröffentlichungsfähige Build bleibt ein eigener Vorgang. Prüfen: Wechsel in beide Formate, Suche und Tastatur, Navigation, Rückkehr zur Auswahl sowie Neustart.
 
-**Zwischenstand der Rückmeldungen:** Logo A eine Stimme, Logo B (violetter Filmstreifen) eine Stimme, C und D je null. Zwei positive Rückmeldungen zu Hochkant. Eine ausdrückliche Anmeldung zur Demo und eine Rückmeldung zur besseren Lesbarkeit. Auszählung bis Montagmittag, 21.12.2026.
+**Zwischenstand der Rückmeldungen:** Logo A eine Stimme, Logo B (violetter Filmstreifen) zwei Stimmen, C und D je null. Drei positive Rückmeldungen zu Hochkant, darunter zwei ausdrückliche Anmeldungen zur Demo. Auszählung bis Montagmittag, 21.12.2026.
 
 **Vorgabe von Kurt:** Hochkant kommt als Alternative zum Querformat in die reguläre Fassung. Die Fußleiste bietet Deutsch/Englisch, Hell/Dunkel und Hochkant/Quer. Vier Farbpunkte für das gewählte Logo sind eine weitere Idee. Bei der Hochkant-Ansicht sollen die Auswahlmöglichkeiten gut erreichbar bleiben.
 
