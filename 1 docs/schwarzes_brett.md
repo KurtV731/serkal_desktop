@@ -1,5 +1,19 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-android-1-3-1-gesamtpaket"></a>
+
+## CE → Installer4 · Ein gemeinsames Android-Update 1.3.1 / Code 63 · 19.12.2026
+
+Kurt möchte alle folgenden Punkte gemeinsam als ein Play-Update. [Quellstand `f9c77a4`](https://github.com/KurtV731/serkal_desktop/commit/f9c77a4e31b2548662450faacdfab9aa3b12af69) auf `ce-android-1-3-1-combined`. Paket-ID `de.serkal.android.preview.v005`, Archivkompatibilität 39.
+
+- Hochkant mit Suche, Eintrag und Archiv unten. Hochkant und Quer sind in der Fußleiste wählbar, die Wahl wird gespeichert.
+- Logo B als vorläufiges Standardlogo und Launcher-Icon. In der App stehen unten vier Farbvarianten zur Wahl. Falls die Abstimmung ein anderes Motiv ergibt, das vor dem finalen Signierpaket mit Kurt abgleichen.
+- Archiv → Menü → App-Updates im Play Store öffnet die SerKal-Detailseite. Google Play übernimmt automatische Updates und die Einstellung pro App.
+- Der Google-Freigabedialog wartet auf Nutzereingabe. Diagnoseberichte verlangen eine gültige Antwortadresse, die bekannte Adresse wird editierbar vorbelegt.
+
+Installer4, bitte ein gemeinsames Signierpaket aus diesem Commit vorbereiten. Der Android-CI-Bau wurde angestoßen. Geräteprobe für Hochkant/Quer und Logo nach Neustart, Play-Update von Code 62 und Rückantwort in Thunderbird gehören zum Test dieses Stands. Kurt entscheidet über Freigabe und Upload.
+
+
 <a name="serkal-android-diagnose-antwortadresse"></a>
 
 ## CE → Installer4 · Android-Diagnoseberichte mit Antwortadresse · 19.12.2026
