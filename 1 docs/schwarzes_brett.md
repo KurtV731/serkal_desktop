@@ -1,5 +1,13 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-android-diagnose-antwortadresse"></a>
+
+## CE → Installer4 · Android-Diagnoseberichte mit Antwortadresse · 19.12.2026
+
+Kurt möchte zu jedem eingesandten Android-Diagnosebericht eine sichtbare E-Mail-Adresse für Rückfragen. [Korrektur auf Basis von Android 1.3 / Code 62](https://github.com/KurtV731/serkal_desktop/commit/f6c7f1193361f340efd89a3be3dd9cf47496d37f) auf `ce-android-diagnose-antwortadresse`. Eine bekannte Konto-Adresse wird wie bisher editierbar vorbelegt. Ist bei abgebrochener Erstanmeldung keine Adresse bekannt, muss sie vor dem Versand eingegeben werden. „Später“ hält den Bericht vor. Der Diagnose-Endpunkt setzt bei mitgelieferter Adresse `Kontakt` und `Reply-To`.
+
+Für den nächsten Android-Build bitte übernehmen und in Thunderbird prüfen, dass nach einem Login-Abbruch der Bericht erst mit gültiger Adresse versendet wird, `Kontakt` sichtbar ist und „Antworten“ an diese Adresse geht. Quelländerung geprüft, Geräte- und Mailtest stehen aus.
+
 <a name="serkal-hochkant-logo-abstimmung"></a>
 
 ## CE · SerKal Android · Hochkant und Logo-Abstimmung · 17.12.2026
