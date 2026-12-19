@@ -1169,7 +1169,7 @@ public class MainActivity extends Activity {
         comment.setMaxLines(2);
         content.addView(comment);
         EditText reply = new EditText(this);
-        reply.setHint(english ? "Email for replies (optional)" : "E-Mail für Rückfragen (freiwillig)");
+        reply.setHint(english ? "Email for replies (required)" : "E-Mail für Rückfragen (Pflichtfeld)");
         reply.setSingleLine(true);
         reply.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         reply.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(254)});
@@ -1197,7 +1197,13 @@ public class MainActivity extends Activity {
         Button later = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
         send.setOnClickListener(v -> {
             String address = reply.getText().toString().trim();
-            if (!address.isEmpty() && !android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
+            if (address.isEmpty()) {
+                reply.setError(english ? "Enter an email address so SerKal support can reply." :
+                    "Bitte eine E-Mail-Adresse eingeben, damit der SerKal-Support antworten kann.");
+                reply.requestFocus();
+                return;
+            }
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
                 reply.setError(english ? "Check the email address." : "Bitte die E-Mail-Adresse prüfen.");
                 return;
             }
