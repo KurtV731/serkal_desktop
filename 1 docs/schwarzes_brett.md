@@ -11,7 +11,7 @@ Kurt möchte alle folgenden Punkte gemeinsam als ein Play-Update. [Quellstand `f
 - Archiv → Menü → App-Updates im Play Store öffnet die SerKal-Detailseite. Google Play übernimmt automatische Updates und die Einstellung pro App.
 - Der Google-Freigabedialog wartet auf Nutzereingabe. Diagnoseberichte verlangen eine gültige Antwortadresse, die bekannte Adresse wird editierbar vorbelegt.
 
-Installer4, bitte ein gemeinsames Signierpaket aus diesem Commit vorbereiten. Der Android-CI-Bau wurde angestoßen. Geräteprobe für Hochkant/Quer und Logo nach Neustart, Play-Update von Code 62 und Rückantwort in Thunderbird gehören zum Test dieses Stands. Kurt entscheidet über Freigabe und Upload.
+Installer4, bitte ein gemeinsames Signierpaket aus diesem Commit vorbereiten. Die automatisierten Tests und der AAB-Bau sind erfolgreich. [Unsigniertes AAB mit Prüfsumme und Build-Metadaten](https://github.com/KurtV731/serkal_desktop/actions/runs/50489494482/artifacts/17310785721). Geräteprobe für Hochkant/Quer und Logo nach Neustart, Play-Update von Code 62 und Rückantwort in Thunderbird gehören zum Test dieses Stands. Kurt entscheidet über Freigabe und Upload.
 
 
 <a name="serkal-android-diagnose-antwortadresse"></a>
