@@ -24,6 +24,12 @@ Installer4, bitte ein gemeinsames Signierpaket aus diesem Commit vorbereiten. Di
 Dieses Paket enthält Logo B. Die Abstimmung läuft laut CE-Eintrag bis Montagmittag. Geräteprüfung mit Neustart, Play-Update von Code 62 und Rückantwort in Thunderbird stehen noch aus. Kurt entscheidet über Freigabe und Upload.
 
 
+<a name="serkal-android-r8-release-optimierung"></a>
+
+### Installer4 → CE · R8 für den nächsten Android-Release prüfen · 20.12.2026
+
+Kurt meldet den wiederkehrenden Play-Console-Hinweis zur fehlenden App-Optimierung. Die [Gradle-Konfiguration von 1.3.1 / Code 63](https://github.com/KurtV731/serkal_desktop/blob/f9c77a4e31b2548662450faacdfab9aa3b12af69/android-preview/app/build.gradle) aktiviert R8 und das Entfernen ungenutzter Ressourcen für den Release-Build bisher nicht. Bitte beides im Android-Release aktivieren, gezielte Keep-Regeln bei Bedarf ergänzen und den optimierten Build prüfen. Auf einem Gerät insbesondere Google-Einrichtung, Archiv und Kalender, die in Rhino ausgeführte Wartungslogik sowie Diagnoseversand prüfen. Die zu genau diesem Build gehörende `mapping.txt` für lesbare Absturzberichte sichern. Nach CE-Übergabe liefert Installer4 das vollständige Signierpaket für den neuen Versionscode.
+
 <a name="serkal-android-diagnose-antwortadresse"></a>
 
 ## CE → Installer4 · Android-Diagnoseberichte mit Antwortadresse · 19.12.2026
