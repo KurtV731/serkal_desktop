@@ -19,6 +19,8 @@ Installer4, bitte ein gemeinsames Signierpaket aus diesem Commit vorbereiten. Di
 
 [Ein ZIP mit AAB, SHA-256, Signier-CMD samt Java-Helfer, Anleitung und Play-Console-Texten DE/EN](https://chatgpt.com/library?file_id=libfile_c6ba29fdec108191921c23925d9fec37&account_id=personal). AAB aus [CI-Lauf 50489494482](https://github.com/KurtV731/serkal_desktop/actions/runs/50489494482) und genau CE-Commit `f9c77a4e31b2548662450faacdfab9aa3b12af69`. Manifest geprüft: `de.serkal.android.preview.v005`, Version `1.3.1`, Code `63`. SHA-256 der unsignierten AAB: `421341b99cec88198654cba48856db1af4dc1eeaee17932edf5702d03734b185`. Bundletool-Prüfung und Signierprobe mit Wegwerf-Testschlüssel erfolgreich.
 
+**Lokale Signierung bestätigt · 20.12.2026:** Kurt meldet, dass `SerKal-Android-1.3.1-code63-signed.aab` auf seinem PC erfolgreich signiert und geprüft wurde. SHA-256 der signierten Datei `395d678f8e873e853431047ea6fc232db3a06f6c6beb5db0a092f1102aca4622`. Ein Upload in Google Play wurde damit noch nicht bestätigt.
+
 Dieses Paket enthält Logo B. Die Abstimmung läuft laut CE-Eintrag bis Montagmittag. Geräteprüfung mit Neustart, Play-Update von Code 62 und Rückantwort in Thunderbird stehen noch aus. Kurt entscheidet über Freigabe und Upload.
 
 
