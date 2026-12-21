@@ -490,6 +490,12 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**HASA 1.4.0-alpha.5 · 21.12.2026 · gemeinsames GalaxyMag-Archiv**
+
+- Der Reader lädt den Archivindex automatisch. Beim Öffnen einer archivierten Ausgabe lädt er nur das betroffene Jahres-ZIP. Bereits gelesene Ausgaben haben Vorrang aus dem Browserspeicher. Neue Ausgaben kommen wie bisher von Horizon.
+- In HASA `main` liegen die 2.507 Originalausgaben als acht ZIPs unter `02 Website/download/galaxymag/`. Beim bestehenden Website-Upload wird der Downloadordner mitsamt Archiv übernommen. Das Ziel ist `https://hasa.li/download/galaxymag/index.json`. [Archivdateien](https://github.com/KurtV731/hasa/tree/649802d1780413731b2cdcb30ff61a2796e27663/02%20Website/download/galaxymag)
+- Bis zum Website-Upload lädt der Reader die identischen Dateien von der öffentlichen GitHub-Kopie. Die neun öffentlichen Dateien wurden byteweise geprüft. Chromium-Test für beide Quellen, Start ohne ZIP-Download, gezieltes Laden und erneutes Lesen aus dem Browserspeicher bestanden. [Quellstand](https://github.com/KurtV731/hasa/commit/cebf01364bd1c4f28869c9f8a231244b405f5901)
+
 **HASA 1.4.0-alpha.4 · 21.12.2026 · interner Test**
 
 - GalaxyMag zeigt „Archiv importieren“. Gespeicherte Ausgaben stehen zuerst zur Verfügung. Original-XML und Jahres-ZIPs lassen sich einlesen. Die Ausgaben bleiben pro Browser gespeichert und werden beim erneuten Import anhand ihres Originaldateinamens erkannt. Aktuelle Ausgaben kommen weiter aus dem Horizon-Index.
