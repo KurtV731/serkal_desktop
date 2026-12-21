@@ -490,6 +490,11 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**HASA 1.4.0-alpha.6 · 21.12.2026 · interne EXDR-Anzeige**
+
+- Die kleine Lampe im Galaxiekopf beruht auf einer eigenen Meldung „Neues System erforscht!“ der Abt. Aufklärung. Die Zuordnung gilt je Spieler, Spielrunde und Zielsystem. Wenn Horizon das System ausdrücklich als unerforscht meldet, wird die Lampe dunkel. Der letzte gesicherte eigene Planetenstand bleibt grau sichtbar. Eine neuere eigene Ankunft kann die Lampe wieder einschalten. Ein wieder gelesener alter Bericht genügt dafür nicht.
+- PRDR bleibt in der Galaxieansicht als kleiner Stern mit Anzahl. Chromium-Test mit Berichtsnachbau für Nenislio 1:199, sichtbares System, Sichtverlust, Wiedererscheinen und Trennung der Spieler bestanden. Praktische Prüfung im angemeldeten Horizon steht aus. [Quellstand](https://github.com/KurtV731/hasa/commit/459ddd7edc280b269d64a6e529889f42ff410edc)
+
 **HASA 1.4.0-alpha.5 · 21.12.2026 · gemeinsames GalaxyMag-Archiv**
 
 - Der Reader lädt den Archivindex automatisch. Beim Öffnen einer archivierten Ausgabe lädt er nur das betroffene Jahres-ZIP. Bereits gelesene Ausgaben haben Vorrang aus dem Browserspeicher. Neue Ausgaben kommen wie bisher von Horizon.
