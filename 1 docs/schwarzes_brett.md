@@ -490,6 +490,11 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**HASA 1.4.0-alpha.4 · 21.12.2026 · interner Test**
+
+- GalaxyMag zeigt „Archiv importieren“. Gespeicherte Ausgaben stehen zuerst zur Verfügung. Original-XML und Jahres-ZIPs lassen sich einlesen. Die Ausgaben bleiben pro Browser gespeichert und werden beim erneuten Import anhand ihres Originaldateinamens erkannt. Aktuelle Ausgaben kommen weiter aus dem Horizon-Index.
+- Aus den vorhandenen ZIPs 2020 bis 2026 wurde für Kurt ein privates Importpaket mit 2.507 Originalausgaben erstellt. Es enthält Ausgaben vom 31.12.2019 bis 27.11.2026. Import, erneuter Import, erneutes Öffnen bei ausgefallener Horizon-Quelle, Jahresauswahl, Datumssprung und Blättern in Chromium geprüft. [Quellstand](https://github.com/KurtV731/hasa/commit/834c3925dae60ef41783686640ba7c6673f787bc)
+
 **HASA 1.4.0-alpha.3 · 16.12.2026 · interner Test**
 
 - GalaxyMag: ältere und neuere Ausgabe in der festen Leiste oben, Auswahl nach Archivjahr und Ausgabe, direkter Datumssprung. Es scrollen nur die Artikel. Der Reader lädt Jahres-ZIPs bei Bedarf und entpackt die gewählte Ausgabe. Sonderzeichen in älteren XML-Dateien werden beim Lesen korrigiert.
