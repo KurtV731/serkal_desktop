@@ -490,6 +490,12 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**HASA 1.4.0-alpha.9 · 22.12.2026 · PRDR-Anzeige**
+
+- Die kleinen Sterne im Spiel haben die Schriftstärke 600 bei unveränderter Größe. [Userscript-Quellstand](https://github.com/KurtV731/hasa/commit/bd7d66c7833f66c66e9690299bf5d8d86191b1ee)
+- Die gelbe klickbare Berichtsmarke in der Galaxiedatenbank sitzt horizontal mittig in der jeweiligen Planetenspalte. In der Zeile „Sonden“ und im Berichtsdetail ist der Typ als PRDR abgekürzt. Zentrierung bei schmaler und breiter Ansicht, ältere Berichte ohne Typcode und Klick auf den richtigen Zielorbit im Chromium-Nachbau geprüft.
+- **Website-Upload offen.** Aus HASA `main` die Datei `02 Website/api/galaxy.php` nach `/api/galaxy.php` auf hasa.li übernehmen. Der API-Upload verwendet das vorhandene Server-Update-Profil `hasa-li` mit der gespeicherten WinSCP-Sitzung. Anschließend die PRDR-Spalte angemeldet prüfen. [Website-Quellstand](https://github.com/KurtV731/hasa/commit/40f09555c166751fc55990be09cf6a261ed94ce4)
+
 **HASA 1.4.0-alpha.8 · 22.12.2026 · EXDR-Lampe im Tabellenkopf**
 
 - Im gezeigten Horizon-Layout sitzt die EXDR-Lampe mittig in der freien grauen Spaltenzelle zwischen „?“ und „Planet“. Kräftiges Grün mit Kontur und ein dunkler Kreis mit heller Kontur unterscheiden aktive und erloschene Lampen. Position, Kontrast, belegtes Feld und die bisherigen Stern- und Lampenfunktionen im Chromium-Nachbau geprüft. [Quellstand](https://github.com/KurtV731/hasa/commit/fe32faffb70376c5d56f84675b99c2cdfa886581)
@@ -549,7 +555,7 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 - **Persönliche Ausbauliste je Planet:** die nächsten zwei bis vier Vorhaben in eigener Reihenfolge speichern und direkt beim Planeten anzeigen. Einträge mit kurzer Notiz versehen, umsortieren und abhaken können. Beispiel: Merin → Spaceport → Ressourcen fürs Computercenter ansparen. Die Liste dient als persönliche Merkhilfe.
 - **Begrenzte Onlinezeit:** Horizon zeigt „Verbleibende Onlinezeit“ bzw. „Rest-Zeit“. Als eigener HASA-Punkt prüfen, ob sich die sichtbare Restzeit übernehmen und in der HASA-Leiste anzeigen lässt. Beispielanzeige im Screenshot: 20 Minuten und 32 Sekunden.
 
-- In der Galaxieübersicht genügt **PRDR** als sichtbare Kurzbezeichnung für „Prospektionssonde“.
+- ~~In der Galaxieübersicht genügt **PRDR** als sichtbare Kurzbezeichnung für „Prospektionssonde“.~~ Im Quellstand umgesetzt, API-Upload siehe aktuellen Eintrag.
 
 - **Finanzüberblick für Gildenaktien:** bestätigte Einnahmen und Ausgaben mit Datum, Anlass und Betrag auswerten. Je Zeitraum Einnahmen, Ausgaben und Saldo anzeigen; aktuellen Bestand ausweisen, wenn er eingelesen wurde. Ausgeschriebenes Turnierpreisgeld erst bei bestätigter Gutschrift als Einnahme buchen.
 
