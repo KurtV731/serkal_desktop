@@ -490,6 +490,12 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**HASA 1.4.0-alpha.7 · 22.12.2026 · PRDR-Sterne und EXDR-Ziele**
+
+- Im Galaxiescanner sind die kleinen PRDR-Sterne an den Zielorbit gebunden. Die Markierungen sind auch beim letzten angezeigten Zielsystem und nach einem Wechsel der eigenen Startkolonie sichtbar. Die eigene Systemsicht bleibt bei Sichtverlust grau lesbar.
+- EXDR-Ankünfte werden direkt aus der Nachrichtenübersicht erfasst. Ältere gespeicherte Meldungen werden berücksichtigt. Unter „Galaxiescanner → Eigene EXDR-Ziele“ steht die persönliche Übersicht mit Zielkoordinate, Name und Belegstatus.
+- Chromium-Test mit nachgebauter Nachrichtenübersicht für Hiphos, Aphenis, Nenislio und Morun, Wechsel des Startplaneten, verzögertem Serverzählwert und Sichtverlust bestanden. Die Prüfung in angemeldetem Horizon steht aus. [Quellstand](https://github.com/KurtV731/hasa/commit/ad4600211b0acb56abbfc720e8e8429be6438832)
+
 **HASA 1.4.0-alpha.6 · 21.12.2026 · interne EXDR-Anzeige**
 
 - Die kleine Lampe im Galaxiekopf beruht auf einer eigenen Meldung „Neues System erforscht!“ der Abt. Aufklärung. Die Zuordnung gilt je Spieler, Spielrunde und Zielsystem. Wenn Horizon das System ausdrücklich als unerforscht meldet, wird die Lampe dunkel. Der letzte gesicherte eigene Planetenstand bleibt grau sichtbar. Eine neuere eigene Ankunft kann die Lampe wieder einschalten. Ein wieder gelesener alter Bericht genügt dafür nicht.
