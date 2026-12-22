@@ -490,6 +490,10 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**HASA 1.4.0-alpha.8 · 22.12.2026 · EXDR-Lampe im Tabellenkopf**
+
+- Im gezeigten Horizon-Layout sitzt die EXDR-Lampe mittig in der freien grauen Spaltenzelle zwischen „?“ und „Planet“. Kräftiges Grün mit Kontur und ein dunkler Kreis mit heller Kontur unterscheiden aktive und erloschene Lampen. Position, Kontrast, belegtes Feld und die bisherigen Stern- und Lampenfunktionen im Chromium-Nachbau geprüft. [Quellstand](https://github.com/KurtV731/hasa/commit/fe32faffb70376c5d56f84675b99c2cdfa886581)
+
 **HASA 1.4.0-alpha.7 · 22.12.2026 · PRDR-Sterne und EXDR-Ziele**
 
 - Im Galaxiescanner sind die kleinen PRDR-Sterne an den Zielorbit gebunden. Die Markierungen sind auch beim letzten angezeigten Zielsystem und nach einem Wechsel der eigenen Startkolonie sichtbar. Die eigene Systemsicht bleibt bei Sichtverlust grau lesbar.
