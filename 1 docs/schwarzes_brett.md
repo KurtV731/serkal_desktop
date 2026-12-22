@@ -490,6 +490,12 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+**HASA 1.4.0-alpha.10 · 22.12.2026 · Platz im rechten Rahmen**
+
+- Gebäude, Forschung, Werft und Flotte stehen als 2×2-Symbolfeld rechts neben den Statuszeilen. Die früheren Textbeschriftungen erscheinen als Mauszeigerhinweise.
+- Bei aktiver Anmeldung entfällt die separate Namenszeile. Der Punkt neben der HASA-Version zeigt den Anmeldestatus im Mauszeigerhinweis. Login- und Passwortprobleme bleiben bei der Werkzeugleiste sichtbar.
+- Chromium-Nachbau bei 260, 450 und 760 Pixeln sowie Anmeldung, fehlende Anmeldung, Passwortwechsel und Verbindungsfehler geprüft. [Quellstand](https://github.com/KurtV731/hasa/commit/3c9e27a14989e367093aeffcb1849ee7f9723a1b)
+
 **HASA 1.4.0-alpha.9 · 22.12.2026 · PRDR-Anzeige**
 
 - Die kleinen Sterne im Spiel haben die Schriftstärke 600 bei unveränderter Größe. [Userscript-Quellstand](https://github.com/KurtV731/hasa/commit/bd7d66c7833f66c66e9690299bf5d8d86191b1ee)
