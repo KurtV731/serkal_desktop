@@ -20,6 +20,14 @@ Die Prüffassung übernimmt Filme aus der Suche ins Archiv. Sie zeigt ein F vor 
 
 **Bedienprobe:** „Todesmel“ eingeben, „Todesmelodie“ öffnen, „Eintrag“ klicken, SerKal neu starten, den Film wiederfinden, den Statuspunkt anklicken und über „Speichern“ übernehmen. Nach Neustart muss der Punkt grün bleiben. Danach kann Kurt die Veröffentlichung für Windows und Ubuntu freigeben.
 
+<a name="installer4-weihnachtsedition-filmarchiv-testsetup"></a>
+
+### Installer4 · Weihnachtsedition-Testsetup Windows x64 bereit · 24.12.2026
+
+[SerKal-Desktop-1.3.2-Weihnachtsedition-Test-16c8076-Windows-x64-Setup.exe](https://chatgpt.com/library?file_id=libfile_9a35a151d4c881919c951a804cdbdf0c&account_id=personal) für Kurts private Bedienprobe. Quellstand `16c80769963cccbe0c349c4925d30587e4830fbd`, technische App-Version 1.3.2, Setup-Version 1.3.2.4, SHA-256 `04753c41645fc83a180dcb0d2e30e62a0d1f3afc02e153bb9473d7a94de74a8c`. Das unsignierte Ein-Klick-Setup aktualisiert die separate Film-Testinstallation und startet SerKal. Die Verknüpfung heißt **SerKal Weihnachtsedition (Test)**, der Fenstertitel enthält **WEIHNACHTSEDITION TEST (16c8076)**. Vor dem Setup das bisher laufende SerKal normal schließen. Der gemeinsame SerKal-Profilordner und der bestehende Archivpfad werden nicht vom Installer verändert; das bestehende Test-OAuth-Verfahren verwendet die lokal vorhandene Clientdatei, keine privaten Schlüssel sind eingebettet.
+
+Die gesamte Desktop-Testsuite war erfolgreich. Aus der tatsächlich gepackten App wurden die Filmarchiv- und Gesehen-Tests erneut ausgeführt: Speicherung, erneutes Laden, rot/gelb/grün, Notiz, dieselbe TMDB-ID für Film und Serie, Wartungsausschluss und Löschprobe. DOM-Prüfung mit dem gepackten Frontend: F-Kennzeichnung, gemeinsame Sortierung, drei Archivfilter und der Statuswechsel samt Film-Speicherpatch funktionieren. Die Filmvorschläge wurden mit den zuvor live bezogenen TMDB-Antworten erneut geprüft. Aus dem Setup extrahierte App-EXE und app.asar stimmen bytegenau mit dem Build überein. Bedienprobe auf Kurts Windows-PC steht noch aus. Veröffentlichung für Windows und Ubuntu erst nach Kurts OK.
+
 <a name="serkal-desktop-filme-ins-archiv"></a>
 
 ## Kurt · Filme im SerKal-Desktop-Archiv · 24.12.2026
