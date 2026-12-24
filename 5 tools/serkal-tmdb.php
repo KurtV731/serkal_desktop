@@ -45,6 +45,14 @@ switch ($route) {
         $path = $isMovie ? '/search/movie' : '/search/tv';
         $params += ['query' => trim($query), 'page' => $page, 'include_adult' => 'false'];
         break;
+    case 'movie':
+        $id = $_GET['id'] ?? '';
+        if (!is_string($id) || !preg_match('/\A[1-9][0-9]{0,9}\z/', $id)) {
+            reply(400, ['error' => 'invalid_movie_id']);
+        }
+        $path = '/movie/' . $id;
+        $params['append_to_response'] = 'translations';
+        break;
     case 'series':
     case 'season':
         $id = $_GET['id'] ?? '';

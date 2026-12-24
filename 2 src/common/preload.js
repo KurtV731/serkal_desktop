@@ -55,6 +55,8 @@ contextBridge.exposeInMainWorld("serkal", {
         saveKey:(apiKey)=>ipcRenderer.invoke("serkal:tmdb:saveKey",apiKey),
         test:()=>ipcRenderer.invoke("serkal:tmdb:test"),
         suggestTv:(query,lang)=>ipcRenderer.invoke("serkal:tmdb:suggestTv",query,lang||"de"),
+        suggestDesktop:(query,lang)=>ipcRenderer.invoke("serkal:tmdb:suggestDesktop",query,lang||"de"),
+        movieDetails:(id,lang)=>ipcRenderer.invoke("serkal:tmdb:movieDetails",id,lang||"de"),
         searchTv:(query,lang,options)=>ipcRenderer.invoke("serkal:tmdb:searchTv",query,lang,options||{}),
         poster:(id,lang)=>ipcRenderer.invoke("serkal:tmdb:poster",id,lang||"de")
     },

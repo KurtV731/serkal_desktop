@@ -2923,6 +2923,7 @@ function initInputWatcher_() {
   if (inpTitle) {
     inpTitle.addEventListener('input', function() {
       inpTitle.removeAttribute('data-tmdb-id');
+      inpTitle.removeAttribute('data-movie-id');
       inpTitle.removeAttribute('data-selected-title');
       markInputDirty_();
       scheduleTitleSuggestions_();
@@ -3931,7 +3932,14 @@ function getdescText_(it) {
     txt = String((it && (it.descEN || '')) || '').trim();
   }
 
-  // Kein automatisches Fallback zwischen DE und EN.
+  if (!txt && it?.mediaType === 'movie') {
+    const fallback = lang === 'de' ? it.descEN : it.descDE;
+    if (String(fallback || '').trim()) {
+      txt = t(lang === 'de' ? 'MOVIE_DESC_EN_FALLBACK' : 'MOVIE_DESC_DE_FALLBACK') + '\n' + fallback;
+    }
+  }
+
+  // Bei Serien kein automatisches Fallback zwischen DE und EN.
   // Fehlende Sprache bleibt sichtbar leer und wird in der Anzeige als „—“ gezeigt.
   if (!txt) return '';
 
@@ -4122,6 +4130,8 @@ const I18N = {
     HIT_COUNT_NONE: 'Treffer: —',
     HIT_COUNT_N: 'Treffer: {n}',
     SEARCH_TYPE_TV: 'Serie',
+    MOVIE_DESC_EN_FALLBACK: 'Englischer Infotext (kein deutscher Text bei TMDB)',
+    MOVIE_DESC_DE_FALLBACK: 'Deutscher Infotext',
     SEARCH_TYPE_MOVIE: 'Film',
     SEARCH_RELEASE_DATE: 'Veröffentlichung',
     START_MOTIF_LABEL: 'Startmotiv', START_MOTIF_AUTO: 'Automatisch nach Datum', START_MOTIF_OFF: 'Aus',
@@ -4488,6 +4498,8 @@ const I18N = {
     HIT_COUNT_NONE: 'Results: — (◀ ▶, ✓ Apply)',
     HIT_COUNT_N: 'Results: {n}',
     SEARCH_TYPE_TV: 'Series',
+    MOVIE_DESC_EN_FALLBACK: 'English synopsis',
+    MOVIE_DESC_DE_FALLBACK: 'German synopsis (no English text on TMDB)',
     SEARCH_TYPE_MOVIE: 'Film',
     SEARCH_RELEASE_DATE: 'Release date',
     START_MOTIF_LABEL: 'Startup artwork', START_MOTIF_AUTO: 'Automatic by date', START_MOTIF_OFF: 'Off',
@@ -7235,6 +7247,7 @@ function uiSetTaken_(txt, kind) {
           if (inpTitle) {
             inpTitle.value = '';
             inpTitle.removeAttribute('data-tmdb-id');
+            inpTitle.removeAttribute('data-movie-id');
             inpTitle.removeAttribute('data-selected-title');
           }
           if (inpYear) inpYear.value = '';
@@ -7262,6 +7275,7 @@ function uiSetTaken_(txt, kind) {
       if (clearTitle) {
         inpTitle.value = '';
         inpTitle.removeAttribute('data-tmdb-id');
+        inpTitle.removeAttribute('data-movie-id');
         inpTitle.removeAttribute('data-selected-title');
         try { closeTitleSuggestions_(); } catch (_eSuggest2) {}
       }
@@ -8626,7 +8640,9 @@ function doSearch() {
   closeTitleSuggestions_();
   const qVisible = (inpTitle.value || '').trim();
   const selectedTmdbId = Number(inpTitle.getAttribute('data-tmdb-id') || 0) || 0;
-  const q = selectedTmdbId ? ('#' + String(selectedTmdbId)) : qVisible;
+  const selectedMovieId = Number(inpTitle.getAttribute('data-movie-id') || 0) || 0;
+  const seriesQuery = selectedTmdbId ? ('#' + String(selectedTmdbId)) : qVisible;
+  const q = selectedMovieId ? ('movie:' + String(selectedMovieId)) : seriesQuery;
   // Folgeabfragen (z. B. nach einem Wartungslauf) behalten ebenfalls die
   // eindeutige ID und fallen nicht wieder auf eine mehrdeutige Titelsuche zurück.
   state.lastQuery = q;
@@ -8734,7 +8750,7 @@ function renderTitleSuggestions_() {
     name.textContent = String(item.name || '—');
     var meta = document.createElement('span');
     meta.className = 'titleSuggestionMeta';
-    var details = [];
+    var details = [t(item.mediaType === 'movie' ? 'SEARCH_TYPE_MOVIE' : 'SEARCH_TYPE_TV')];
     if (item.year) details.push(String(item.year));
     if (item.originalName && item.originalName !== item.name) details.push(String(item.originalName));
     details.push('TMDB ' + String(item.tmdbId || item.id || ''));
@@ -8754,7 +8770,13 @@ function chooseTitleSuggestion_(index) {
   var item = titleSuggestionItems_[index];
   if (!item || !inpTitle) return;
   inpTitle.value = String(item.name || '');
-  inpTitle.setAttribute('data-tmdb-id', String(item.tmdbId || item.id || ''));
+  if (item.mediaType === 'movie') {
+    inpTitle.removeAttribute('data-tmdb-id');
+    inpTitle.setAttribute('data-movie-id', String(item.tmdbId || item.id || ''));
+  } else {
+    inpTitle.removeAttribute('data-movie-id');
+    inpTitle.setAttribute('data-tmdb-id', String(item.tmdbId || item.id || ''));
+  }
   inpTitle.setAttribute('data-selected-title', String(item.name || ''));
   var yearInput = document.getElementById('inpYear');
   if (yearInput && !String(yearInput.value || '').trim() && item.year) yearInput.value = String(item.year);
@@ -8771,7 +8793,7 @@ function moveTitleSuggestion_(direction) {
 }
 
 function scheduleTitleSuggestions_() {
-  if (!inpTitle || !window.serkal || !window.serkal.tmdb || typeof window.serkal.tmdb.suggestTv !== 'function') return;
+  if (!inpTitle || !window.serkal || !window.serkal.tmdb || typeof window.serkal.tmdb.suggestDesktop !== 'function') return;
   if (titleSuggestionTimer_) window.clearTimeout(titleSuggestionTimer_);
   var query = String(inpTitle.value || '').trim();
   var token = ++titleSuggestionToken_;
@@ -8781,7 +8803,7 @@ function scheduleTitleSuggestions_() {
   }
   titleSuggestionTimer_ = window.setTimeout(async function() {
     try {
-      var res = await window.serkal.tmdb.suggestTv(query, getLang_());
+      var res = await window.serkal.tmdb.suggestDesktop(query, getLang_());
       if (token !== titleSuggestionToken_ || String(inpTitle.value || '').trim() !== query) return;
       if (!res || res.ok === false) { closeTitleSuggestions_(); return; }
       titleSuggestionItems_ = Array.isArray(res.results) ? res.results.slice(0, 6) : [];
@@ -8823,6 +8845,20 @@ function selectDesktopTitle_(index) {
   const keepQuery = state.tmdbResults.length > 1 || hit.mediaType === 'movie';
   enrichAndRender(hit, keepQuery);
   updateMainUi_();
+  if (hit.mediaType === 'movie') {
+    if (!hit.hasMovieDetails) {
+      window.serkal.tmdb.movieDetails(hit.tmdbId, getLang_()).then(res => {
+        if (!isActiveSearchToken_(token) || state.tmdbIndex !== index || state.archivSelected || state.searchDirty) return;
+        if (res?.ok) {
+          const details = res.result;
+          // A search hit may have a synopsis even when the detail endpoint omits it.
+          enrichAndRender({ ...details, descDE:details.descDE || hit.descDE,
+            descEN:details.descEN || hit.descEN }, keepQuery);
+        }
+      }).catch(() => {});
+    }
+    return;
+  }
   if (!hit.needsSeriesDetails) return;
 
   google.script.run

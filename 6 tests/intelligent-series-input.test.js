@@ -50,10 +50,45 @@ async function suggest(query, responses) {
   let searches = 0;
   const attrs = {};
   const ui = {state:{busy:false}, titleSuggestionItems_:[{name:'Star City',id:252107,year:2026}],
-    inpTitle:{setAttribute:(key,value)=>attrs[key]=value,focus:()=>{}}, document:{getElementById:()=>({value:''})},
+    inpTitle:{setAttribute:(key,value)=>attrs[key]=value,removeAttribute:key=>delete attrs[key],focus:()=>{}}, document:{getElementById:()=>({value:''})},
     closeTitleSuggestions_:()=>{},setSearchMode_:()=>{},doSearch:()=>{searches++;}};
   vm.createContext(ui); vm.runInContext(chooseCode, ui); ui.chooseTitleSuggestion_(0);
   assert.equal(searches, 1); assert.equal(attrs['data-tmdb-id'], '252107');
   ui.state.busy = true; ui.chooseTitleSuggestion_(0); assert.equal(searches, 1);
+  ui.state.busy = false;
+  ui.titleSuggestionItems_ = [{name:'Avatar: Fire and Ash', id:83533, mediaType:'movie'}];
+  ui.chooseTitleSuggestion_(0);
+  assert.equal(attrs['data-tmdb-id'], undefined);
+  assert.equal(attrs['data-movie-id'], '83533');
+  assert.equal(searches, 2);
+
+  const searchCode = backend.slice(backend.indexOf('function matchesMovieSubtitle_'), backend.indexOf('\nfunction calendarPad2_'));
+  const film = {id:83533, title:'Avatar: Fire and Ash', original_title:'Avatar: Fire and Ash', release_date:'2025-12-17'};
+  const section = (language, country, overview) => ({iso_639_1:language, iso_3166_1:country, data:{overview}});
+  const calls = [];
+  const movieContext = {
+    tmdbLang_: lang => lang === 'en' ? 'en-US' : 'de-DE',
+    normTitle_: title => String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(),
+    yearFromDate_: date => String(date || '').slice(0, 4),
+    tmdbRequest_: async (path, params) => {
+      calls.push({path, ...params});
+      if (path === '/movie/83533') return {ok:true, data:{...film, original_language:'en', overview:'English',
+        translations:{translations:[section('en','US','English'),section('de','DE','Deutscher Text')]}}};
+      if (path === '/search/tv') return {ok:true, data:{results:[{id:83533, name:'Avatar', original_name:'Avatar', original_language:'en'}]}};
+      return {ok:true, data:{results:params.query === 'Avatar' ? [film] : []}};
+    }
+  };
+  vm.createContext(movieContext);
+  vm.runInContext(searchCode, movieContext);
+  const mixed = await movieContext.tmdbSuggestDesktop_('Avatar', 'de');
+  assert.equal(mixed.results.length, 2, 'Film- und Serien-IDs haben separate Namensräume');
+  assert.equal(mixed.results[1].mediaType, 'movie');
+  const partial = await movieContext.tmdbSuggestDesktop_('Avatar fire and ashes', 'de');
+  assert.equal(partial.results[1].tmdbId, 83533);
+  const chosen = await movieContext.searchDesktopTitles_('movie:83533', 'de', {includeMovies:true});
+  assert.equal(chosen.results[0].descDE, 'Deutscher Text');
+  assert.equal(chosen.results[0].descEN, 'English');
+  assert.equal(calls.at(-1).path, '/movie/83533');
+  assert.equal(calls.at(-1).language, 'de-DE');
   console.log('Intelligente Serieneingabe: Sortierung, Leerzeichen und direkte Suche OK');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1214,6 +1214,7 @@ function setPilotAccess_(active) {
 
 function hostedPilotRequest_(pathname, params) {
     const url = new URL("https://serkal.de/serkal-tmdb.php");
+    const movieDetails = /^\/movie\/(\d+)$/.exec(pathname);
     const tv = /^\/tv\/(\d+)(?:(?:\/season\/(\d+))|(\/watch\/providers))?$/.exec(pathname);
     if (pathname === "/configuration") {
         url.searchParams.set("route", "search");
@@ -1225,6 +1226,9 @@ function hostedPilotRequest_(pathname, params) {
         if (params.page) url.searchParams.set("page", params.page);
         const yearKey = movie ? "year" : "first_air_date_year";
         if (params[yearKey]) url.searchParams.set(yearKey, params[yearKey]);
+    } else if (movieDetails) {
+        url.searchParams.set("route", "movie");
+        url.searchParams.set("id", movieDetails[1]);
     } else if (tv) {
         url.searchParams.set("route", tv[3] ? "providers" : tv[2] === undefined ? "series" : "season");
         url.searchParams.set("id", tv[1]);
@@ -1553,75 +1557,147 @@ function matchesMovieSubtitle_(query, candidate) {
     });
 }
 
+async function searchDesktopMedia_(mediaType, params, year, pageLimit = 500) {
+    const title = params.query;
+    const movie = mediaType === "movie";
+    const path = "/search/" + mediaType;
+    const filters = { ...params, [movie ? "year" : "first_air_date_year"]:year };
+    let first = await tmdbRequest_(path, { ...filters, page:"1" });
+    if (!first.ok) return first;
+
+    // Try the English catalogue when the translated title search finds nothing.
+    if (movie && filters.language !== "en-US" && Array.isArray(first.data?.results) && !first.data.results.length) {
+        filters.language = "en-US";
+        first = await tmdbRequest_(path, { ...filters, page:"1" });
+        if (!first.ok) return first;
+    }
+
+    let narrowMovieMatches = false;
+    const subtitleSeparator = title.indexOf(":");
+    if (movie && Array.isArray(first.data?.results) && !first.data.results.length && subtitleSeparator > 0) {
+        filters.query = title.slice(0, subtitleSeparator).trim();
+        if (filters.query) {
+            narrowMovieMatches = true;
+            first = await tmdbRequest_(path, { ...filters, page:"1" });
+            if (!first.ok) return first;
+        }
+    }
+
+    if (movie && pageLimit === 1 && Array.isArray(first.data?.results) && !first.data.results.length) {
+        const firstWord = title.split(/[\s:]+/, 1)[0];
+        if (firstWord.length >= 2 && firstWord !== filters.query) {
+            filters.query = firstWord;
+            narrowMovieMatches = false;
+            first = await tmdbRequest_(path, { ...filters, page:"1" });
+            if (!first.ok) return first;
+        }
+    }
+
+    const hits = new Map();
+    function collect(data) {
+        for (const row of Array.isArray(data?.results) ? data.results : []) {
+            const id = Number(row?.id);
+            const name = movie ? row?.title || row?.original_title : row?.name || row?.original_name;
+            const start = movie ? row?.release_date : row?.first_air_date;
+            const hitYear = yearFromDate_(start);
+            if (!id || !name || hits.has(id) || (year && hitYear !== year)) continue;
+            if (narrowMovieMatches && pageLimit !== 1 && ![row.title, row.original_title].some(candidate =>
+                matchesMovieSubtitle_(title, candidate))) continue;
+            hits.set(id, {
+                id, tmdbId:id, mediaType, name, title:name, year:hitYear, start,
+                originalName:movie ? row.original_title : row.original_name,
+                descDE:filters.language === "de-DE" ? row.overview || "" : "",
+                descEN:filters.language === "en-US" ? row.overview || "" : "",
+                posterPath:row.poster_path || "",
+                needsSeriesDetails:!movie
+            });
+        }
+    }
+    collect(first.data);
+    const pages = Math.min(pageLimit, Number(first.data?.total_pages) || 1);
+    let incomplete = false;
+    for (let page = 2; page <= pages; page += 4) {
+        const batch = await Promise.all(Array.from({ length:Math.min(4, pages - page + 1) }, (_, index) =>
+            tmdbRequest_(path, { ...filters, page:String(page + index) })));
+        for (const response of batch) {
+            if (response.ok) collect(response.data);
+            else incomplete = true;
+        }
+    }
+    return { ok:true, results:[...hits.values()], incomplete };
+}
+
 async function searchDesktopTitles_(query, lang, options = {}) {
     const title = String(query || "").trim();
+    const movieId = options.includeMovies && /^movie:([1-9]\d{0,9})$/.exec(title);
+    if (movieId) {
+        const movie = await tmdbMovieDetails_(Number(movieId[1]), lang);
+        if (!movie.ok) return movie;
+        return { ok:true, results:[movie.result] };
+    }
     if (!title || parseIdMode_(title) || !options.includeMovies) {
         return serkalSearchComplete_(query, lang, options);
     }
 
     const year = parseYear_(options.yearOverride || options.year);
     const params = { query:title, language:tmdbLang_(lang), include_adult:"false" };
-    async function searchType(mediaType) {
-        const movie = mediaType === "movie";
-        const path = "/search/" + mediaType;
-        const filters = { ...params, [movie ? "year" : "first_air_date_year"]:year };
-        let first = await tmdbRequest_(path, { ...filters, page:"1" });
-        if (!first.ok) return first;
 
-        // Try the English catalogue when the translated title search finds nothing.
-        if (movie && filters.language !== "en-US" && Array.isArray(first.data?.results) && !first.data.results.length) {
-            filters.language = "en-US";
-            first = await tmdbRequest_(path, { ...filters, page:"1" });
-            if (!first.ok) return first;
-        }
-
-        let narrowMovieMatches = false;
-        const subtitleSeparator = title.indexOf(":");
-        if (movie && Array.isArray(first.data?.results) && !first.data.results.length && subtitleSeparator > 0) {
-            filters.query = title.slice(0, subtitleSeparator).trim();
-            if (filters.query) {
-                narrowMovieMatches = true;
-                first = await tmdbRequest_(path, { ...filters, page:"1" });
-                if (!first.ok) return first;
-            }
-        }
-
-        const hits = new Map();
-        function collect(data) {
-            for (const row of Array.isArray(data?.results) ? data.results : []) {
-                const id = Number(row?.id);
-                const name = movie ? row?.title || row?.original_title : row?.name || row?.original_name;
-                const start = movie ? row?.release_date : row?.first_air_date;
-                const hitYear = yearFromDate_(start);
-                if (!id || !name || hits.has(id) || (year && hitYear !== year)) continue;
-                if (narrowMovieMatches && ![row.title, row.original_title].some(candidate =>
-                    matchesMovieSubtitle_(title, candidate))) continue;
-                hits.set(id, {
-                    id, tmdbId:id, mediaType, name, title:name, year:hitYear, start,
-                    descDE:row.overview || "", descEN:row.overview || "", posterPath:row.poster_path || "",
-                    needsSeriesDetails:!movie
-                });
-            }
-        }
-        collect(first.data);
-        const pages = Math.min(500, Number(first.data?.total_pages) || 1);
-        let incomplete = false;
-        for (let page = 2; page <= pages; page += 4) {
-            const batch = await Promise.all(Array.from({ length:Math.min(4, pages - page + 1) }, (_, index) =>
-                tmdbRequest_(path, { ...filters, page:String(page + index) })));
-            for (const response of batch) {
-                if (response.ok) collect(response.data);
-                else incomplete = true;
-            }
-        }
-        return { ok:true, results:[...hits.values()], incomplete };
-    }
-
-    const [series, movies] = await Promise.all([searchType("tv"), searchType("movie")]);
+    const [series, movies] = await Promise.all([
+        searchDesktopMedia_("tv", params, year), searchDesktopMedia_("movie", params, year)
+    ]);
     if (!series.ok && !movies.ok) return series;
     const out = [...(series.results || []), ...(movies.results || [])];
     return { ok:true, anzahl:out.length, results:out, treffer:out, daten:out,
         incomplete:!series.ok || !movies.ok || series.incomplete || movies.incomplete };
+}
+
+async function tmdbMovieDetails_(id, lang) {
+    if (!Number.isInteger(id) || id < 1 || id > 9999999999) return { ok:false };
+    const language = tmdbLang_(lang);
+    const path = "/movie/" + id;
+    const response = await tmdbRequest_(path, { language, append_to_response:"translations" });
+    if (!response.ok) return response;
+    const row = response.data;
+    const translations = row?.translations?.translations;
+    const overviewFor = locale => {
+        const [code, country] = locale.split("-");
+        const localized = (Array.isArray(translations) ? translations : []).filter(item =>
+            item.iso_639_1 === code && String(item.data?.overview || "").trim());
+        return (localized.find(item => item.iso_3166_1 === country) || localized[0])?.data.overview ||
+            (code === row?.original_language ? row?.overview || "" : "");
+    };
+    const name = row?.title || row?.original_title;
+    if (!name) return { ok:false };
+    return { ok:true, result:{
+        id, tmdbId:id, mediaType:"movie", name, title:name,
+        titleDE:language === "de-DE" ? name : "", titleEN:language === "en-US" ? name : "",
+        year:yearFromDate_(row.release_date), start:row.release_date,
+        descDE:overviewFor("de-DE"), descEN:overviewFor("en-US"),
+        posterPath:row.poster_path || "", hasMovieDetails:true
+    } };
+}
+
+async function tmdbSuggestDesktop_(query, lang) {
+    const title = String(query || "").trim();
+    if (title.length < 2) return { ok:true, results:[] };
+    const [tv, movies] = await Promise.all([
+        tmdbSuggestTv_(title, lang),
+        searchDesktopMedia_("movie", { query:title, language:tmdbLang_(lang), include_adult:"false" }, "", 1)
+    ]);
+    if (!tv.ok && !movies.ok) return tv;
+    const series = tv.results || [];
+    const films = movies.results || [];
+    const queryText = normTitle_(title);
+    const rank = item => {
+        const titles = [item.name, item.originalName];
+        if (titles.some(name => normTitle_(name) === queryText)) return 0;
+        if (titles.some(name => normTitle_(name).startsWith(queryText) || matchesMovieSubtitle_(title, name))) return 1;
+        return 2;
+    };
+    films.sort((a, b) => rank(a) - rank(b));
+    const tvSlots = Math.max(3, 6 - films.length);
+    const filmSlots = Math.max(3, 6 - series.length);
+    return { ok:true, results:[...series.slice(0, tvSlots), ...films.slice(0, filmSlots)] };
 }
 
 async function tmdbSuggestTv_(query, lang) {
@@ -4243,6 +4319,8 @@ function installIpc_() {
     });
     ipcMain.handle("serkal:tmdb:searchTv", async (_event, query, lang, options) => searchDesktopTitles_(query, lang, options));
     ipcMain.handle("serkal:tmdb:suggestTv", async (_event, query, lang) => tmdbSuggestTv_(query, lang));
+    ipcMain.handle("serkal:tmdb:suggestDesktop", async (_event, query, lang) => tmdbSuggestDesktop_(query, lang));
+    ipcMain.handle("serkal:tmdb:movieDetails", async (_event, id, lang) => tmdbMovieDetails_(Number(id), lang));
     ipcMain.handle("serkal:tmdb:poster", async (_event, id, lang) => {
         const tmdbId = Number(id || 0);
         logWrite_("TRACE", "TMDB", bt_("POSTER_STARTED"), { tmdbId, lang:String(lang || "de") });
