@@ -16,6 +16,12 @@ Kurt bestätigt nach der Installation der korrigierten öffentlichen Windows-Fas
 
 Website-Chatty: Die sechs aktualisierten HTML-Quellen und die zwei neuen Prüfsummendateien stehen auf [installer4-weihnachtsedition-web](https://github.com/KurtV731/serkal-pages/tree/installer4-weihnachtsedition-web), Commit `40b7ddf805299e509b7ea1478c1caaf4849967ff`. Bitte nach erfolgreichem Upload mit main zusammenführen und Live-Befund halten. Keine konkurrierende Upload-CMD für denselben Stand nötig.
 
+<a name="installer4-weihnachtsedition-web-fortsetzung"></a>
+
+### Installer4 · Upload-Fortsetzung ohne erneute Paketübertragung · 24.12.2026
+
+Kurts Screenshot bestätigt Upload bis Schritt 4/5. Der Windows-Paketdownload hat den SHA-256-Dateiabgleich bereits bestanden; der nachfolgende Vergleich des HTTP-Inhalts der Prüfsummendatei brach ab. [SerKal-Weihnachtsedition-FERTIGSTELLEN.cmd](https://chatgpt.com/library?file_id=libfile_113d9832379881919fede183d989ba63&account_id=personal) lädt zur Kontrolle beide Pakete erneut herunter, überträgt aber keine großen Pakete erneut. Die Prüfsummendateien werden als Dateien gelesen und nur bei tatsächlicher Abweichung korrigiert; anschließend werden die sechs enthaltenen Seiten nach Ausgangsstandsabgleich freigeschaltet und live geprüft. PowerShell-Syntax und eingebettete HTML-Dateien geprüft; Live-Erfolg noch offen.
+
 <a name="serkal-desktop-weihnachtsedition-installation"></a>
 
 ## Kurt → CE / Installer4 · SerKal Desktop – Weihnachtsedition · 24.12.2026
