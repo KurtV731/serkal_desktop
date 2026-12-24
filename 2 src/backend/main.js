@@ -677,7 +677,71 @@ function archiveStatusText_(status) {
     return ({0:"warten",1:"geplant",2:"läuft",3:"ungesehen",4:"geschaut",5:"fehler"})[Number(status)] || "warten";
 }
 
+function archiveMovieStatus_(date, seen) {
+    const status = archiveStatus_(date ? [date] : [], seen);
+    return status === 2 ? 3 : status;
+}
+
+function archiveInsertMovie_(data) {
+    const id = Number(data.tmdbId || data.id);
+    const title = String(data.titel || data.title || data.name || "").trim();
+    if (!title || !Number.isInteger(id) || id < 1 || id > 9999999999) {
+        return {ok:false, message:bt_("ENTRY_INCOMPLETE")};
+    }
+    const folder = archiveFolderPath_();
+    if (!folder || !archiveEnsureFolder_(folder)) {
+        return {ok:false, message:bt_("ARCHIVE_FOLDER_MISSING", {folder})};
+    }
+
+    // A movie uses its own ID field so older series clients cannot match it.
+    const fileName = "Film - " + id + ".txt";
+    const fullPath = path.join(folder, fileName);
+    if (fs.existsSync(fullPath)) {
+        const existing = fs.readFileSync(fullPath, "utf8").trim();
+        if (existing.startsWith("F;") && Number(archiveField_(existing, "movieId")) === id) {
+            return {ok:true, unchanged:true, fileName};
+        }
+        throw new Error(bt_("ARCHIVE_FILENAME_INVALID"));
+    }
+
+    const year = /^\d{4}$/.test(String(data.year || data.jahr || "")) ? (data.year || data.jahr) : "";
+    const start = require(path.join(__dirname,"../common/season-policy")).validDate(data.start) ? data.start : "";
+    const fields = {
+        movieId:id, title:archiveEncode_(title), year, startOriginal:start,
+        titleDE:archiveEncode_(data.titleDE), titleEN:archiveEncode_(data.titleEN),
+        descDE:archiveEncode_(data.descDE), descEN:archiveEncode_(data.descEN),
+        posterPath:archiveEncode_(data.posterPath), seen:0
+    };
+    const line = ["F", ...Object.entries(fields).map(([key,value]) => key + "=" + value)].join("; ");
+    const tempPath = fullPath + ".serkal-tmp";
+    fs.writeFileSync(tempPath, line + "\n", "utf8");
+    fs.renameSync(tempPath, fullPath);
+    return {ok:true, fileName};
+}
+
 function archiveEntryFromLine_(fileName, stats, line) {
+    if (/^F;/i.test(line) && /^Film - \d+\.txt$/i.test(fileName)) {
+        const id = Number(archiveField_(line, "movieId"));
+        const title = archiveDecode_(archiveField_(line, "title"));
+        if (!id || !title) return null;
+        const year = Number(archiveField_(line, "year")) || null;
+        const start = archiveField_(line, "startOriginal");
+        const seen = Number(archiveField_(line, "seen")) === 1 ? 1 : 0;
+        const status = archiveMovieStatus_(start, seen);
+        return {
+            fileName, name:title, id:fileName, mediaType:"movie", tmdbId:id,
+            titel:title, title, jahr:year, year, staffelLabel:"", seasonLabel:"",
+            start, startDate:start, endDate:start, startOriginal:start,
+            seen, buttonPressed:seen, status, statusText:archiveStatusText_(status),
+            titleDE:archiveDecode_(archiveField_(line, "titleDE")),
+            titleEN:archiveDecode_(archiveField_(line, "titleEN")),
+            descDE:archiveDecode_(archiveField_(line, "descDE")),
+            descEN:archiveDecode_(archiveField_(line, "descEN")),
+            posterPath:archiveDecode_(archiveField_(line, "posterPath")),
+            note:archiveDecode_(archiveField_(line, "note")),
+            updatedMs:stats?.mtime?.getTime() || 0
+        };
+    }
     const labelMatch = String(line || "").match(/^(S\d{1,2})(?:\b|;|\|)/i);
     if (!labelMatch) return null;
     const base = fileName.replace(/\.txt$/i, "");
@@ -754,6 +818,7 @@ function archiveLoad_() {
 function archiveInsert_(payload) {
     try {
         const data = payload || {};
+        if (data.mediaType === "movie") return archiveInsertMovie_(data);
         const title = String(data.titel || data.title || data.name || "").trim();
         const year = String(data.jahr || data.year || "").trim();
         const seasonNumber = Number(data.staffelNummer || data.seasonNumber || String(data.staffelLabel || data.seasonLabel || "").replace(/\D/g,""));
@@ -774,6 +839,9 @@ function archiveInsert_(payload) {
         const desiredLines = fs.existsSync(desiredPath)
             ? fs.readFileSync(desiredPath,"utf8").split(/\r?\n/).map(x=>String(x||"").trim()).filter(Boolean)
             : [];
+        if (desiredLines.some(line => /^F;/i.test(line))) {
+            return {ok:false, message:bt_("ARCHIVE_FILENAME_INVALID")};
+        }
         const desiredHasOtherTmdb = desiredLines.some(line => {
             const lineId = Number(archiveField_(line,"tmdb") || 0);
             return lineId && tmdbId && lineId !== tmdbId;
@@ -879,6 +947,13 @@ async function archiveDeleteSeries_(payload) {
         const entries = lines
             .map(line => archiveEntryFromLine_(fileName, stats, line))
             .filter(Boolean);
+
+        if (entries.length === 1 && entries[0].mediaType === "movie") {
+            if (data.mediaType !== "movie") return {ok:false, message:bt_("ARCHIVE_FILENAME_INVALID")};
+            fs.unlinkSync(fullPath);
+            return {ok:true, fileName};
+        }
+        if (data.mediaType === "movie") return {ok:false, message:bt_("ARCHIVE_FILENAME_INVALID")};
 
         // The archive stores a whole series in one file. When the user deletes
         // one displayed season, preserve the newest other season in memory so
@@ -1074,7 +1149,7 @@ async function archiveSaveChanges_(dirtyMap) {
             if (!fileName || path.basename(fileName) !== fileName || !fileName.toLowerCase().endsWith(".txt")) {
                 return { ok:false, message:bt_("ARCHIVE_FILENAME_INVALID") };
             }
-            if (!/^S\d{1,2}$/.test(staffelLabel)) return { ok:false, message:bt_("SEASON_LABEL_INVALID") };
+            if (patch?.mediaType !== "movie" && !/^S\d{1,2}$/.test(staffelLabel)) return { ok:false, message:bt_("SEASON_LABEL_INVALID") };
             if (!byFile.has(fileName)) byFile.set(fileName, []);
             byFile.get(fileName).push(Object.assign({}, patch, { staffelLabel }));
         }
@@ -1088,7 +1163,10 @@ async function archiveSaveChanges_(dirtyMap) {
             let changed = false;
 
             for (const patch of patches) {
-                const lineIndex = lines.findIndex(line => new RegExp("^" + patch.staffelLabel + "(?:\\b|;|\\|)", "i").test(String(line || "").trim()));
+                const movie = patch.mediaType === "movie";
+                const lineIndex = movie
+                    ? lines.findIndex(line => archiveEntryFromLine_(fileName, null, line)?.mediaType === "movie")
+                    : lines.findIndex(line => new RegExp("^" + patch.staffelLabel + "(?:\\b|;|\\|)", "i").test(String(line || "").trim()));
                 if (lineIndex < 0) return { ok:false, message:bt_("SEASON_NOT_FOUND", { value:fileName + " / " + patch.staffelLabel }) };
 
                 let line = String(lines[lineIndex] || "").trim();
@@ -1103,6 +1181,17 @@ async function archiveSaveChanges_(dirtyMap) {
                     /^\d{4}-\d{2}-\d{2}$/.test(patch.pressStatus.date) &&
                     serienjunkiesUrl_(patch.pressStatus.url)) {
                     line = archiveSetField_(line,"pressStatus",archiveEncode_(JSON.stringify(patch.pressStatus)));
+                }
+                if (movie) {
+                    if (Object.prototype.hasOwnProperty.call(patch, "note")) {
+                        line = archiveSetField_(line, "note", archiveEncode_(patch.note || ""));
+                    }
+                    if (line !== lines[lineIndex].trim()) {
+                        lines[lineIndex] = line;
+                        changed = true;
+                        savedCount++;
+                    }
+                    continue;
                 }
                 if (Object.prototype.hasOwnProperty.call(patch, "note")) {
                     const noteText = String(patch.note || "");
@@ -2405,11 +2494,11 @@ function sharedArchiveIsSource_() {
 function archiveUiView_() {
     if(!sharedArchiveView_ || sharedArchiveIsSource_())return archiveLoad_();
     const entries=sharedArchiveView_.entries.map(e=>{
-        const dates=e.dates.slice(),fileName=archiveFileName_(e.title,e.year);
+        const dates=e.dates.slice(),fileName=e.mediaType === "movie" ? "Film - " + e.tmdbId + ".txt" : archiveFileName_(e.title,e.year);
         return {...e,titel:e.title,jahr:e.year,fileName,name:fileName,id:fileName,staffelLabel:e.seasonLabel,
             episoden:e.eps,termindaten:dates,activeDates:dates,datesOriginal:dates,
             start:dates[0]||"",startDate:dates[0]||"",endDate:dates[dates.length-1]||"",
-            status:archiveStatus_(dates,e.seen),updatedMs:Date.parse(sharedArchiveView_.generatedAt),manualFlags:0};
+            status:e.mediaType === "movie" ? archiveMovieStatus_(dates[0], e.seen) : archiveStatus_(dates,e.seen),updatedMs:Date.parse(sharedArchiveView_.generatedAt),manualFlags:0};
     });
     return {ok:true,daten:{entries,meta:{source:"shared-google",generatedAt:sharedArchiveView_.generatedAt}},count:entries.length};
 }
@@ -2571,6 +2660,7 @@ async function calendarRebuildRun_() {
     const loaded = archiveLoad_();
     if (!loaded.ok || !loaded.daten.entries.length) throw new Error(loaded.message || bt_("CALENDAR_REBUILD_EMPTY"));
     const payloads = loaded.daten.entries.filter(entry => {
+        if (entry.mediaType === "movie") return false;
         const dates = entry.termindaten || [];
         return dates.some(date => Number(String(date).slice(0, 4)) >= new Date().getFullYear());
     }).map(entry => ({titel:entry.titel, jahr:entry.jahr, tmdbId:entry.tmdbId,
@@ -3330,6 +3420,7 @@ function maintenanceGroups_(entries) {
     const withoutTmdbId = [];
 
     for (const entry of Array.isArray(entries) ? entries : []) {
+        if (entry?.mediaType === "movie") continue;
         const tmdbId = Number(entry && entry.tmdbId || 0);
         if (!tmdbId) {
             withoutTmdbId.push(entry);
@@ -4245,7 +4336,7 @@ async function intensiveAnalysis_(sender) {
     });
     if (scanned.errors.length) return {ok:false,failed:scanned.errors.length,checked:scanned.checked};
 
-    const entries = loaded.daten.entries;
+    const entries = loaded.daten.entries.filter(entry => entry.mediaType !== "movie");
     const matches = provider.match(entries,scanned.records);
     const series = new Set();
     const patches = [];
@@ -4563,6 +4654,11 @@ function installDesktopTmdbBridge_(hauptfenster) {
           const archiveRes = await window.serkal.archive.insert(payload || {});
           if (!archiveRes || archiveRes.ok === false) {
             success(archiveRes || {ok:false,message:bridgeText_('ARCHIVE_NOT_SAVED')});
+            return;
+          }
+
+          if (payload?.mediaType === 'movie') {
+            success(Object.assign({}, archiveRes, {archiveSaved:true, calendarMode:'none'}));
             return;
           }
 

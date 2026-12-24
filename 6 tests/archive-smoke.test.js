@@ -51,7 +51,7 @@ const context = {
 vm.createContext(context);
 const mainSource = "(function(){\n" +
     fs.readFileSync(path.resolve("2 src/backend/main.js"),"utf8") +
-    "\nglobalThis.__archiveTest={archiveInsert_,archiveLoad_,buildHit_,calendarCreateIcs_,mockSeason:(response)=>{tmdbSeasonDetails_=async()=>response;}};\n})();";
+    "\nglobalThis.__archiveTest={archiveInsert_,archiveLoad_,archiveSaveChanges_,archiveDeleteSeries_,maintenanceGroups_,buildHit_,calendarCreateIcs_,mockSeason:(response)=>{tmdbSeasonDetails_=async()=>response;}};\n})();";
 vm.runInContext(mainSource,context,{filename:"main.js"});
 
 const api = context.__archiveTest;
@@ -185,3 +185,30 @@ assert.match(icsText,/DTSTART;VALUE=DATE:20990119/);
 assert.doesNotMatch(icsText,/S04E01/);
 assert.equal(api.calendarCreateIcs_({...announcedPayload,announcedStart:''}).ok,false);
 console.log('ICS export: one provisional start hint, no episode fabrication and no invented date: OK');
+
+(async () => {
+    const groupsBefore = api.maintenanceGroups_(api.archiveLoad_().daten.entries);
+    const movieId = api.archiveLoad_().daten.entries.find(entry => entry.tmdbId).tmdbId;
+    const film = {mediaType:"movie", tmdbId:movieId, title:"Todesmelodie", year:"1971",
+        start:"1971-10-29", descDE:"Deutscher Text", posterPath:"/poster.jpg"};
+    const inserted = api.archiveInsert_(film);
+    assert.equal(inserted.ok,true,inserted.message);
+    const readFilm = () => api.archiveLoad_().daten.entries.find(entry => entry.mediaType === "movie" && entry.tmdbId === movieId);
+    assert.equal(readFilm().status,3);
+    assert.equal(readFilm().seasonLabel,"");
+    assert.equal(readFilm().posterPath,"/poster.jpg");
+    assert.equal(readFilm().descDE,"Deutscher Text");
+    assert.equal(api.archiveInsert_({...film,tmdbId:999997,start:"2099-12-24"}).ok,true);
+    assert.equal(api.archiveLoad_().daten.entries.find(entry => entry.tmdbId === 999997).status,1);
+    const watched = await api.archiveSaveChanges_([{fileName:inserted.fileName,mediaType:"movie",seen:1,note:"Filmnotiz"}]);
+    assert.equal(watched.ok,true,watched.message);
+    assert.equal(readFilm().note,"Filmnotiz");
+    assert.equal(api.archiveInsert_(film).unchanged,true);
+    assert.equal(readFilm().status,4);
+    assert.equal(JSON.stringify(api.maintenanceGroups_(api.archiveLoad_().daten.entries)),JSON.stringify(groupsBefore));
+    const removed = await api.archiveDeleteSeries_({fileName:inserted.fileName,mediaType:"movie"});
+    assert.equal(removed.ok,true,removed.message);
+    assert.equal(readFilm(),undefined);
+    assert.ok(api.archiveLoad_().daten.entries.some(entry => entry.tmdbId === movieId));
+    console.log("Movie archive: persistence, ID collision, status, retry, maintenance and deletion passed");
+})().catch(error=>{console.error(error);process.exitCode=1;});

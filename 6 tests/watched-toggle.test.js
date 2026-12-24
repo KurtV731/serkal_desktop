@@ -10,5 +10,5 @@ assert.equal(context.toggleWatched_(entry).seen,0);assert.equal(entry.status,3);
 assert.equal(entry.note,'Keep my note');assert.equal(entry.tmdbId,42);
 entry.startDate='2090-01-01';entry.endDate='2090-02-01';entry.status=4;entry.buttonPressed=1;entry.seen=1;
 context.toggleWatched_(entry);assert.equal(entry.status,1);assert.equal(entry.seen,0);
-assert.match(source,/if \(st === 2 \|\| st === 3 \|\| st === 4\)/);
+assert.match(source,/if \(st === 2 \|\| st === 3 \|\| st === 4 \|\| it.mediaType === 'movie'\)/);
 console.log('Watched state: red-to-green, green-to-red, future date status and notes preserved: OK');

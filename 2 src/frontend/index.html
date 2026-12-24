@@ -2943,6 +2943,7 @@ function initInputWatcher_() {
     inpTitle.removeAttribute('data-tmdb-id');
     inpTitle.removeAttribute('data-movie-id');
     setSearchMode_();
+    renderArchivList();
     inpTitle.focus();
     scheduleTitleSuggestions_();
   });
@@ -3626,7 +3627,7 @@ function renderPreviewFromResult(r) {
     } catch (_e0) {}
 
     // Archiv-Objekt -> Preview-Objekt (tolerant)
-    const r = {};
+    const r = {mediaType:it?.mediaType};
     r.name = (it && (it.titel || it.title || it.name)) ? (it.titel || it.title || it.name) : '';
     r.year = (it && (it.year || it.jahr)) ? (it.year || it.jahr) : '';
     r.seasonNumber = (it && (it.seasonNumber != null || it.staffelNum != null))
@@ -4189,6 +4190,8 @@ const I18N = {
     ERR_DELETE_FAILED: 'Löschen fehlgeschlagen.',
     ERR_BAD_ENTRY: 'Kein gültiger Archiv-Staffel-Eintrag gewählt.',
     HINT_NONE_SELECTED: 'Kein Eintrag gewählt.',
+    MOVIE_DELETE_TITLE: 'Film löschen?',
+    MOVIE_DELETE_BODY: '„{title}“ aus dem Archiv entfernen?',
     CONF_DELETE_TITLE: 'Staffel löschen?',
     CONF_DELETE_KEEP_BODY: '{title} · Staffel {season}\nDie neueste übrige Staffel {retainedSeason} bleibt im Archiv.\n(Datei: {file})',
     CONF_DELETE_LAST_BODY: '{title} · Staffel {season}\nDas ist die einzige Staffel. Die Archivdatei wird gelöscht.\n(Datei: {file})',
@@ -4563,6 +4566,8 @@ const I18N = {
     ERR_DELETE_FAILED: 'Delete failed.',
     ERR_BAD_ENTRY: 'No valid archive season entry selected.',
     HINT_NONE_SELECTED: 'No entry selected.',
+    MOVIE_DELETE_TITLE: 'Delete movie?',
+    MOVIE_DELETE_BODY: 'Remove “{title}” from the archive?',
     CONF_DELETE_TITLE: 'Delete season?',
     CONF_DELETE_KEEP_BODY: '{title} · Season {season}\nThe newest remaining season, {retainedSeason}, will stay in the archive.\n(File: {file})',
     CONF_DELETE_LAST_BODY: '{title} · Season {season}\nThis is the only season. The archive file will be deleted.\n(File: {file})',
@@ -5177,7 +5182,7 @@ const state = {
 function entryKeyFromArchiv_(it) {
   if (!it) return '';
   var fn = String(it.fileName || '').trim();
-  var sl = String(it.staffelLabel || '').trim();
+  var sl = it.mediaType === 'movie' ? 'F' : String(it.staffelLabel || '').trim();
   if (!fn || !sl) return '';
   return fn + '|' + sl;
 }
@@ -5269,6 +5274,7 @@ function setDirtyForEntry_(it, patch) {
     var key = entryKeyFromArchiv_(it);
     if (!key) return;
     var base = state.dirtyMap[key] || { fileName: String(it.fileName || ''), staffelLabel: String(it.staffelLabel || '') };
+    if (it.mediaType === 'movie') base.mediaType = 'movie';
     Object.keys(patch || {}).forEach(function(k){ base[k] = patch[k]; });
     state.dirtyMap[key] = base;
     recomputeDirtyState_();
@@ -5571,7 +5577,7 @@ function saveDirtyChanges_(onComplete) {
     for (var i = 0; i < dirtyKeys.length; i++) {
       var dk = dirtyKeys[i];
       var patch = state.dirtyMap[dk] || {};
-      if (Object.prototype.hasOwnProperty.call(patch, 'note')) {
+      if (patch.mediaType !== 'movie' && Object.prototype.hasOwnProperty.call(patch, 'note')) {
         var checked = validateNoteText_(patch.note || '');
         if (!checked.ok) {
           var bad = checked.problems[0] || {};
@@ -7352,7 +7358,7 @@ function uiSetTaken_(txt, kind) {
       const hasResults = !!state.tmdbResults?.length;
       const hasSearchResults = state.phase === 'searched' && hasResults;
       const hit = state.tmdbResults?.[state.tmdbIndex];
-      const canInsert = hasSearchResults && hit?.mediaType !== 'movie' && !hit?.needsSeriesDetails && !state.archivSelected;
+      const canInsert = hasSearchResults && !hit?.needsSeriesDetails && !state.archivSelected;
       setDisabled(btnPrev, busy || !hasSearchResults);
       setDisabled(btnNext, busy || !hasSearchResults);
       uiSetHitInfo_();
@@ -7640,7 +7646,7 @@ function deriveStatus_(it) {
 
     // 5) Start <= heute <= Ende -> Status 2
     if (startDate <= today && endDate >= today) {
-      return 2;
+      return it.mediaType === 'movie' ? 3 : 2;
     }
 
     // 6) Ende liegt in der Vergangenheit, aber nicht bestätigt -> Status 3
@@ -7980,7 +7986,14 @@ async function runIntensiveAnalysis_() {
 function renderArchivList() {
   archivList.innerHTML = '';
 
-  const arr = Array.isArray(state.archivEntries) ? state.archivEntries.slice() : [];
+  const scope = document.getElementById('searchMediaType').value;
+  const arr = (state.archivEntries || []).filter(it => scope === 'all' || (it.mediaType || 'tv') === scope);
+  if (state.archivSelected && !arr.includes(state.archivSelected) &&
+      !arr.some(it => entryKeyFromArchiv_(it) === entryKeyFromArchiv_(state.archivSelected))) {
+    state.archivSelected = null;
+    clearPreview();
+    uiResetDetails_();
+  }
   setArchivCount_(arr.length);
 
   const titleNorm_ = (it) => {
@@ -8026,13 +8039,12 @@ function renderArchivList() {
 
   if (!sorted.length) {
     archivList.innerHTML = '<div class="listItem"><div class="liTitle">—</div><div class="liMeta"></div></div>';
-    state.archivSelected = null;
-    uiResetDetails_();
     return;
   }
 
   const series = new Map();
   for (const entry of arr) {
+    if (entry.mediaType === 'movie') continue;
     const key = archiveSeriesKey_(entry) || entry;
     if (!series.has(key)) series.set(key,[]);
     series.get(key).push(entry);
@@ -8053,7 +8065,7 @@ function renderArchivList() {
 
     const titleEl = document.createElement('div');
     titleEl.className = 'liTitle';
-    titleEl.textContent = buildTitle_(it, { fallback:t('ENTRY_N',{n:String(idx + 1)}) });
+    titleEl.textContent = (it.mediaType === 'movie' ? 'F · ' : '') + buildTitle_(it, { fallback:t('ENTRY_N',{n:String(idx + 1)}) });
 
     const meta = document.createElement('div');
     meta.className = 'liMeta';
@@ -8075,7 +8087,7 @@ function renderArchivList() {
     dateSpan.title=ownAnnouncement ? t('MAINT_FUTURE_SEASON') + ' · ' + formatDateShort_(ownAnnouncement.date) : '';
     meta.appendChild(dateSpan);
 
-    if (st === 2 || st === 3 || st === 4) {
+    if (st === 2 || st === 3 || st === 4 || it.mediaType === 'movie') {
       const btnSeen = document.createElement('span');
       btnSeen.className = 'amSym';
       applyArchiveStatusPresentation_(btnSeen,st);
@@ -8111,11 +8123,13 @@ function renderArchivList() {
     }
 
 
-    const { entries, info, last, lastPublished } = continuation.get(archiveSeriesKey_(it) || it);
-    const number = archiveSeasonNumber_(it);
-    const anchor = info.seasons.length ? last : lastPublished || last;
-    if (number === anchor) {
-      meta.insertBefore(continuationButton_(it,entries,info),dateSpan);
+    if (it.mediaType !== 'movie') {
+      const { entries, info, last, lastPublished } = continuation.get(archiveSeriesKey_(it) || it);
+      const number = archiveSeasonNumber_(it);
+      const anchor = info.seasons.length ? last : lastPublished || last;
+      if (number === anchor) {
+        meta.insertBefore(continuationButton_(it,entries,info),dateSpan);
+      }
     }
     row.appendChild(titleEl);
     row.appendChild(meta);
@@ -8469,6 +8483,7 @@ function fillDetailsFromArchiv_(it) {
   const note   = document.getElementById('detailsNote');
   const dash = t('DETAILS_HINT_DASH');
 
+  const movie = it.mediaType === 'movie';
   const statusNum = statusValueFromAny_(it);
   const statusTxt = statusToLabel_(statusNum) || dash;
   if (status) status.textContent = String(statusTxt);
@@ -8494,12 +8509,12 @@ function fillDetailsFromArchiv_(it) {
     let html = '';
     html += '<div class="summaryTitleRow"><span class="summaryStatusIcon" title="' + escapeHtml(String(statusTxt)) + '">' + escapeHtml(statusToIcon_(statusNum)) + '</span><span class="summaryTitleText">' + escapeHtml(String(title)) + '</span></div>';
     html += '<div class="summaryGrid">';
-    if (start) html += '<div class="summaryCell"><span class="summaryLabel">' + escapeHtml(t('PV_START')) + ':</span>' + escapeHtml(formatDateShort_(start) || String(start)) + '</div>';
-    if (eps !== '') html += '<div class="summaryCell"><span class="summaryLabel">' + escapeHtml(t('PV_EPISODES')) + ':</span>' + escapeHtml(String(eps)) + '</div>';
+    if (start) html += '<div class="summaryCell"><span class="summaryLabel">' + escapeHtml(t(movie ? 'SEARCH_RELEASE_DATE' : 'PV_START')) + ':</span>' + escapeHtml(formatDateShort_(start) || String(start)) + '</div>';
+    if (!movie && eps !== '') html += '<div class="summaryCell"><span class="summaryLabel">' + escapeHtml(t('PV_EPISODES')) + ':</span>' + escapeHtml(String(eps)) + '</div>';
     if (deStart) html += '<div class="summaryCell"><span class="summaryLabel">DE:</span>' + escapeHtml(formatDateShort_(deStart)) + '</div>';
-    if (tc !== '') html += '<div class="summaryCell"><span class="summaryLabel">' + escapeHtml(t('PV_DATES')) + ':</span>' + escapeHtml(String(tc)) + '</div>';
+    if (!movie && tc !== '') html += '<div class="summaryCell"><span class="summaryLabel">' + escapeHtml(t('PV_DATES')) + ':</span>' + escapeHtml(String(tc)) + '</div>';
     html += '</div>';
-    html += summaryInfoHtml_(it);
+    if (!movie) html += summaryInfoHtml_(it);
     if(it && it.providerText)html += '<div style="white-space:pre-wrap">'+escapeHtml(it.providerText)+'</div>';
     sum.innerHTML = html;
     try { appendTmdbIdToSummary_(it); } catch (_eTmdb) {}
@@ -8547,6 +8562,7 @@ function fillDetailsFromArchiv_(it) {
       setDirtyForEntry_(it, { note: String(ta.value || '') });
       ta.style.boxShadow = '0 0 0 2px rgba(231,111,81,0.22) inset';
 
+      if (movie) return;
       window.clearTimeout(noteNormalizeTimer);
       noteNormalizeTimer = window.setTimeout(function() {
         var noteBefore = String(ta.value || '');
@@ -8561,10 +8577,10 @@ function fillDetailsFromArchiv_(it) {
     });
     ta.addEventListener('blur', function() {
       window.clearTimeout(noteNormalizeTimer);
-      applyNoteAutofill_(ta, it);
+      if (!movie) applyNoteAutofill_(ta, it);
     });
     note.appendChild(ta);
-    note.appendChild(noteHelp);
+    if (!movie) note.appendChild(noteHelp);
 
     var helpButton = document.getElementById('btnNoteSyntaxHelp');
     if (helpButton) {
@@ -8620,7 +8636,8 @@ function selectArchivItem(it) {
     });
   } catch (_e) {}
   try {
-    scheduleArchivPosterLoad_(it);
+    if (it.mediaType === 'movie') cancelArchivPosterLoad_();
+    else scheduleArchivPosterLoad_(it);
   } catch (e) {
     try { uiLogAction_(t('LOG_POSTER_START_FAILED'), { fehler:String(e && e.message || e) }); } catch (_ePoster) {}
   }
@@ -9071,42 +9088,44 @@ function nextResult() {
       if (!uiDebounceOk_()) return;
       state.insertLock = true;
       const cur = (state && state.currentPreview) ? state.currentPreview : ((state.tmdbResults && state.tmdbResults.length) ? state.tmdbResults[state.tmdbIndex] : null);
-      if (!cur || cur.mediaType === 'movie' || cur.needsSeriesDetails) { state.insertLock = false; return; }
+      if (state.phase !== 'searched' || !cur || cur.needsSeriesDetails) { state.insertLock = false; return; }
       try { uiLogAction_(t('LOG_INSERT_STARTED'), uiActionEntryInfo_(cur)); } catch (_eAction) {}
 
-      // G2-Fix: Eintrag nur mit vollständigem Preview-Datensatz zulassen.
-      // S00/null deutet darauf hin, dass noch ein roher Treffer statt der angereicherten Vorschau aktiv ist.
-      try {
-        const sn = Number(cur.seasonNumber != null ? cur.seasonNumber : cur.staffelNummer);
-        const sl = seasonLabelFromAny_(cur.seasonLabel || cur.staffelLabel || cur.season || '');
-        if ((!isFinite(sn) || sn <= 0) && (!sl || sl === 'S00')) {
-          state.insertLock = false;
-          uiSetBusy_(false);
-          state.phase='searched';
-          updateMainUi_();
-          uiStatus(window.SerKalEntryFlow.text(LANG, 'previewIncomplete'), {spinner:false, kind:'warn', sound:true});
-          try { uiLogSheet('G2 block insert', { seasonNumber: cur.seasonNumber || cur.staffelNummer || null, seasonLabel: cur.seasonLabel || cur.staffelLabel || null, tmdbId: cur.tmdbId || cur.id || null }); } catch (_eBlock) {}
-          return;
-        }
-      } catch (_eSeasonGuard) {}
+      if (cur.mediaType !== 'movie') {
+        // G2-Fix: Eintrag nur mit vollständigem Preview-Datensatz zulassen.
+        // S00/null deutet darauf hin, dass noch ein roher Treffer statt der angereicherten Vorschau aktiv ist.
+        try {
+          const sn = Number(cur.seasonNumber != null ? cur.seasonNumber : cur.staffelNummer);
+          const sl = seasonLabelFromAny_(cur.seasonLabel || cur.staffelLabel || cur.season || '');
+          if ((!isFinite(sn) || sn <= 0) && (!sl || sl === 'S00')) {
+            state.insertLock = false;
+            uiSetBusy_(false);
+            state.phase='searched';
+            updateMainUi_();
+            uiStatus(window.SerKalEntryFlow.text(LANG, 'previewIncomplete'), {spinner:false, kind:'warn', sound:true});
+            try { uiLogSheet('G2 block insert', { seasonNumber: cur.seasonNumber || cur.staffelNummer || null, seasonLabel: cur.seasonLabel || cur.staffelLabel || null, tmdbId: cur.tmdbId || cur.id || null }); } catch (_eBlock) {}
+            return;
+          }
+        } catch (_eSeasonGuard) {}
 
-      // Maßgeblich ist immer die aktuell angezeigte Vorschau.
-      // Nur wenn DIESE Staffel selbst keine echten Termine hat, blockieren wir hier den Kalenderweg.
-      try {
-        const df = String(cur.dateFlag || '').trim();
-        const td = Array.isArray(cur.termindaten || cur.episodeDates) ? (cur.termindaten || cur.episodeDates) : [];
-        const eps = Number(cur.episodes != null ? cur.episodes : cur.episoden != null ? cur.episoden : cur.episodeCount || 0);
-        if (!cur.announcementOnly && ((df && !(td.length > 0 && eps > 0)) || (!td.length && !eps))) {
-          state.insertLock = false;
-          uiSetBusy_(false);
-          state.phase='searched';
-          updateMainUi_();
-          setInfoBox_(true, window.SerKalEntryFlow.text(LANG, 'unclearSeasonTitle'),
-            window.SerKalEntryFlow.text(LANG, 'unclearSeasonBody') + ' (' + (df || 'ANNOUNCED') + ')');
-          uiStatus(window.SerKalEntryFlow.text(LANG, 'unclearSeasonStatus'), {spinner:false, kind:'warn', sound:true});
-          return;
-        }
-      } catch(_eDf) {}
+        // Maßgeblich ist immer die aktuell angezeigte Vorschau.
+        // Nur wenn DIESE Staffel selbst keine echten Termine hat, blockieren wir hier den Kalenderweg.
+        try {
+          const df = String(cur.dateFlag || '').trim();
+          const td = Array.isArray(cur.termindaten || cur.episodeDates) ? (cur.termindaten || cur.episodeDates) : [];
+          const eps = Number(cur.episodes != null ? cur.episodes : cur.episoden != null ? cur.episoden : cur.episodeCount || 0);
+          if (!cur.announcementOnly && ((df && !(td.length > 0 && eps > 0)) || (!td.length && !eps))) {
+            state.insertLock = false;
+            uiSetBusy_(false);
+            state.phase='searched';
+            updateMainUi_();
+            setInfoBox_(true, window.SerKalEntryFlow.text(LANG, 'unclearSeasonTitle'),
+              window.SerKalEntryFlow.text(LANG, 'unclearSeasonBody') + ' (' + (df || 'ANNOUNCED') + ')');
+            uiStatus(window.SerKalEntryFlow.text(LANG, 'unclearSeasonStatus'), {spinner:false, kind:'warn', sound:true});
+            return;
+          }
+        } catch(_eDf) {}
+      }
       uiSetBusy_(true);
       state.phase = 'busy';
       updateMainUi_();
@@ -9343,7 +9362,8 @@ function nextResult() {
 
       const fileName = it.fileName || it.datei || it.filename || it.file;
       try { uiLogAction_(t('LOG_DELETE_REQUESTED'), uiActionEntryInfo_(it)); } catch (_eAction) {}
-      if (!fileName || !seasonLabelFromAny_(it.staffelLabel || it.seasonLabel || it.staffel || '')) {
+      const movie = it.mediaType === 'movie';
+      if (!fileName || (!movie && !seasonLabelFromAny_(it.staffelLabel || it.seasonLabel || it.staffel || ''))) {
         setHint(archivHint, t('ERR_BAD_ENTRY'));
         return;
       }
@@ -9370,11 +9390,11 @@ function nextResult() {
       showSerKalDialog_({
         kind: 'danger',
         icon: '🗑️',
-        title: t('CONF_DELETE_TITLE'),
-        message: retainedSeasonLabel
+        title: t(movie ? 'MOVIE_DELETE_TITLE' : 'CONF_DELETE_TITLE'),
+        message: movie ? t('MOVIE_DELETE_BODY', {title}) : retainedSeasonLabel
           ? t('CONF_DELETE_KEEP_BODY', { title:title, season:staffelLabel, retainedSeason:retainedSeasonLabel, file:fileName })
           : t('CONF_DELETE_LAST_BODY', { title:title, season:staffelLabel, file:fileName }),
-        confirmText: t('DELETE_SERIES'),
+        confirmText: t(movie ? 'MOVIE_DELETE_TITLE' : 'DELETE_SERIES'),
         cancelText: t('CANCEL'),
         onCancel: function() {
           uiStatus(t('STATUS_CANCELLED'), {kind:'error', sound:true, spinner:false});
@@ -9429,6 +9449,7 @@ function nextResult() {
             fileName: String(fileName),
             titel: String(it.titel || it.title || ''),
             jahr: String(jahr || ''),
+            mediaType: it.mediaType,
             staffelLabel: String(staffelLabel || '')
           });
       } catch (e) {

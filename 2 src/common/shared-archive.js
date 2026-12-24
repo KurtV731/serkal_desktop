@@ -16,8 +16,9 @@ function validate(record, owner) {
 // Export only display fields. Never upload raw files, paths, tokens or API credentials.
 function displayEntries(entries) {
     return entries.map(e => ({title:String(e.title || e.titel || ''), year:e.year || null,
+        ...(e.mediaType === 'movie' ? {mediaType:'movie', posterPath:e.posterPath || ''} : {}),
         seasonLabel:String(e.seasonLabel || ''), tmdbId:e.tmdbId || null,
-        eps:Number(e.eps || 0), dates:Array.isArray(e.activeDates) ? e.activeDates : [],
+        eps:Number(e.eps || 0), dates:e.mediaType === "movie" && e.start ? [e.start] : Array.isArray(e.activeDates) ? e.activeDates : [],
         descDE:String(e.descDE || ''), descEN:String(e.descEN || ''), note:String(e.note || ''),
         seen:Number(e.seen || 0)}));
 }
