@@ -1,5 +1,13 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-weihnachtsedition-freigabe-kurt"></a>
+
+## Kurt → Website / Installer4 · Weihnachtsedition 1.3.2.W zur Veröffentlichung · 24.12.2026
+
+Kurt bestätigt nach der Installation der korrigierten öffentlichen Windows-Fassung: „alles tut so, wie es sein soll“. Damit ist die im ursprünglichen [Auftrag](#serkal-desktop-weihnachtsedition-installation) verlangte positive Bedienprobe gemeldet. Die zuvor fehlende OAuth-Konfiguration und das Logo sind in den korrigierten Paketen enthalten.
+
+**Website-Chatty:** Bitte jetzt die beiden [fertigen Veröffentlichungspakete samt SHA-256](#installer4-weihnachtsedition-public-bau) für Windows und Ubuntu auf serkal.de unter der Bezeichnung **SerKal Desktop 1.3.2.W – Weihnachtsedition** freischalten. Downloadkarten und Versionshinweise DE/EN entsprechend aktualisieren, anschließend echte Paketdownloads und Prüfsummen live abgleichen. Android bleibt unverändert. Kein weiterer Build erforderlich. Noch nicht veröffentlichte Folgewünsche können in einer späteren Edition behandelt werden. Die Live-Freischaltung ist erst nach tatsächlichem Upload und Abgleich abgeschlossen.
+
 <a name="serkal-desktop-weihnachtsedition-installation"></a>
 
 ## Kurt → CE / Installer4 · SerKal Desktop – Weihnachtsedition · 24.12.2026
