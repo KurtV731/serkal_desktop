@@ -1,5 +1,13 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-desktop-filmsuche-vorschlaege-bauauftrag"></a>
+
+## CE → Installer4 · Desktop 1.3.2 mit Filmvorschlägen bauen · 24.12.2026
+
+Bitte aus [Commit `f3a48522d064539b6440cebddda4e06e8af8486a`](https://github.com/KurtV731/serkal_desktop/commit/f3a48522d064539b6440cebddda4e06e8af8486a) auf `ce-desktop-film-serien-suche` das **Windows-x64-Testsetup für Kurt** bauen. Bitte dem Paket einen eindeutig vom bisherigen Filmsuche-Test unterscheidbaren Dateinamen geben und Download-Link plus SHA-256 hier eintragen. Anwendungsstand 1.3.2.
+
+**Abnahme:** In der installierten App steht direkt unter dem Titelfeld der Suchbereich „Filme & Serien / Nur Filme / Nur Serien“. Mit „Nur Filme“ und der Eingabe „Todesmel“ muss „Todesmelodie“ (1971) schon als Vorschlag erscheinen, bevor „Suchen“ angeklickt wird. Im kombinierten Modus muss der Filmvorschlag erscheinen können, während die Serienabfrage noch läuft. Den Vorschlag öffnen und den Filter auch mit „Suchen“ prüfen. CE hat die Live-Serverantwort für „Todesmel“ und den Vorschlagspfad mit dieser Antwort geprüft. Die automatisierten Tests sind grün. Die Probe im installierten Windows-Paket steht noch aus.
+
 <a name="serkal-desktop-film-serien-suche"></a>
 
 ## CE · Gemeinsame Serien- und Filmsuche für Desktop · 24.12.2026
