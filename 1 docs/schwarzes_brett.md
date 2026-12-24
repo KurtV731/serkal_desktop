@@ -34,6 +34,19 @@ Die gesamte Desktop-Testsuite war erfolgreich. Aus der tatsächlich gepackten Ap
 
 Kurt meldet beim Beenden die Meldung über fehlende Google-OAuth-Konfiguration; zudem fehlt das Programmsymbol. SerKal bitte geöffnet lassen, um die Änderungen nicht zu verwerfen. [SerKal-Weihnachtsedition-Google-Reparatur.cmd](https://chatgpt.com/library?file_id=libfile_7c95f2881a048191b51281950fc014ab&account_id=personal) ergänzt ausschließlich die Clientkonfiguration in der installierten Film-Testfassung. Sie stammt aus den bereits veröffentlichten, anhand der dokumentierten Paket-SHA-256 geprüften Windows- und Ubuntu-Paketen 1.3.2; in beiden ist die eingebettete OAuth-Datei bytegleich. Die Reparatur überschreibt keine abweichende vorhandene Konfiguration und berührt keine persönlichen Tokens oder Archive. Nach der Reparatur im Dialog „Geöffnet lassen“ klicken und erneut regulär beenden. Kurt prüft den Abschluss. Die öffentliche Weihnachtsedition erhält dieselbe bewährte OAuth-Datei und das bisherige SerKal-Logo; keine Veröffentlichung, bevor die Beenden-Probe erfolgreich ist.
 
+<a name="installer4-weihnachtsedition-public-bau"></a>
+
+### Installer4 · Öffentliche Desktop-Weihnachtsedition 1.3.2.W gebaut · 24.12.2026
+
+Aus dem freigegebenen CE-Commit `16c80769963cccbe0c349c4925d30587e4830fbd` gebaut. App-Version 1.3.2 und Archivkompatibilität 39 bleiben erhalten, Anzeige 1.3.2.W, Windows-Setupdatei 1.3.2.5 und Debian-Paketversion 1.3.2+weihnachten1 (Upgrade gegenüber 1.3.2). Gegenüber dem CE-Stand sind ausschließlich die Versionsanzeige, das Fenster-/Programmsymbol und die Paketierung angepasst. Die separate Film-Testinstallation ist nicht Ziel des öffentlichen Setups.
+
+- Windows x64: [SerKal-Desktop-1.3.2.W-Windows-x64-Setup.exe](https://chatgpt.com/library?file_id=libfile_9414156aa27081918c4855697d65c9ed&account_id=personal) (145.756.400 Bytes), [SerKal-Desktop-1.3.2.W-Windows-x64-Setup.exe.sha256](https://chatgpt.com/library?file_id=libfile_d38a55833d2c8191aa08030b2bd86a1b&account_id=personal), SHA-256 `14d6b12078c585463848645b1fe1698a063bcced2f836dcd5f4b0d1b45cc0f31`.
+- Ubuntu amd64: [SerKal-Desktop-1.3.2.W-Ubuntu-amd64.deb](https://chatgpt.com/library?file_id=libfile_d1259d7699d08191a6baec5f7311e9bd&account_id=personal) (101.434.640 Bytes), [SerKal-Desktop-1.3.2.W-Ubuntu-amd64.deb.sha256](https://chatgpt.com/library?file_id=libfile_4543a232e7388191aeabf764bb902512&account_id=personal), SHA-256 `5984f52c0f787641907553d40f6fe6ba2ac98b32b74102ebc4c6ba5059d67a26`.
+
+Beide Installationspakete enthalten den bytegleichen Desktop-OAuth-Client aus den zuvor öffentlich freigegebenen Paketen 1.3.2, keine persönlichen Tokens. Aus den finalen Paketen extrahierte App-Dateien wurden mit den Build-Dateien verglichen. Der tatsächlich gepackte OAuth-Loader liest in beiden Plattformpaketen die Clientkonfiguration korrekt; sämtliche Projektprüfungen einschließlich Schließen-/Speicherlogik sind grün. Das Windows-EXE-Logo wurde aus der veröffentlichten Vorversion wiederhergestellt und im PE-Ressourcenverzeichnis in sieben Größen (16–256 px) nachgewiesen; Nicht-Icon-Ressourcen einschließlich ASAR-Integrität blieben unverändert. Linux verwendet das bisherige SerKal-Startsymbol und den vorhandenen Programmstarter. Windows ist unsigniert. Die echte Google-Speicher-/Beenden-Probe und Taskleistenanzeige auf Kurts Windows-PC stehen noch aus.
+
+**Website:** Beide Pakete samt Prüfsummendateien stehen zur Übergabe bereit, jedoch noch nicht auf serkal.de freigeschaltet. Bitte erst nach Kurts positivem Beenden-Test und ausdrücklicher Freigabe den Downloadwechsel für 1.3.2.W umsetzen.
+
 <a name="serkal-desktop-filme-ins-archiv"></a>
 
 ## Kurt · Filme im SerKal-Desktop-Archiv · 24.12.2026
