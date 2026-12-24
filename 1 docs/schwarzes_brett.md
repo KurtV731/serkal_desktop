@@ -1,5 +1,23 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-desktop-filme-ins-archiv"></a>
+
+## Kurt · Filme im SerKal-Desktop-Archiv · 24.12.2026
+
+Filme aus der Suchvorschau ins Archiv übernehmen und dauerhaft speichern. Sie werden in die bestehende Titelsortierung zwischen die Serien eingeordnet. Ein **F** vor dem Titel kennzeichnet Filme. Filme haben keine Staffeln und keinen blauen Punkt für laufende Serien.
+
+| Punkt | Bedeutung bei Filmen |
+| --- | --- |
+| Rot | Der Erscheinungstermin ist vorbei und der Film wurde noch nicht gesehen. |
+| Gelb | Der Erscheinungstermin liegt in der Zukunft und der Film wurde noch nicht gesehen. |
+| Grün | Der Film wurde als gesehen markiert. |
+
+**Optionale Archivansicht:** Die links gewählte Einstellung **Filme & Serien / Nur Filme / Nur Serien** kann auch die Archivliste rechts filtern. Bei **Filme & Serien** bleibt es eine gemeinsame, durchgehend sortierte Liste.
+
+Filme bleiben in dieser ersten Fassung außerhalb der automatischen Wartung. Zuordnungen von Fortsetzungen, Filmreihen und Filmen zu Serien sind für später vorgemerkt.
+
+**Abnahme:** Einen Film aus der Suche eintragen, SerKal neu starten, den Film zwischen den Serien wiederfinden und als gesehen markieren. Der Punkt wechselt auf Grün. Die Wartung überspringt Filme.
+
 <a name="serkal-desktop-filmsuche-vorschlaege-bauauftrag"></a>
 
 ## CE → Installer4 · Desktop 1.3.2 mit Filmvorschlägen bauen · 24.12.2026
