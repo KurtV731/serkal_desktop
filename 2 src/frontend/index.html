@@ -169,18 +169,18 @@
     }
 
     .titleSuggestions {
-      position: absolute;
-      z-index: 12000;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
       display: none;
-      overflow: hidden;
+      max-height: 12rem;
+      overflow: auto;
       border: 1px solid var(--border, #cbd5e1);
       border-radius: 10px;
       background: var(--panel, #fff);
       box-shadow: 0 14px 34px rgba(15, 23, 42, .24);
     }
+
+    .searchMediaRow { display:flex; align-items:center; gap:8px; margin:4px 0; }
+    .searchMediaRow label { margin:0; }
+    .searchMediaRow select { font:inherit; padding:4px 8px; color:CanvasText; background:Canvas; }
 
     .titleSuggestions.is-open { display: block; }
     .titleSuggestion { display:block; width:100%; padding:8px 10px; border:0; border-bottom:1px solid rgba(148,163,184,.25); border-radius:0; background:transparent; color:var(--text,#172033); text-align:left; cursor:pointer; }
@@ -1932,11 +1932,20 @@
             <div class="titleSuggestWrap">
               <input id="inpTitle" class="fieldTitle" type="text" autocomplete="off" placeholder=""
                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="titleSuggestions" />
-              <div id="titleSuggestions" class="titleSuggestions" role="listbox" aria-label=""></div>
             </div>
             <input id="inpYear" class="fieldYear" type="number" inputmode="numeric" placeholder="" title="" />
             <input id="inpSeason" class="fieldSeason" type="number" inputmode="numeric" placeholder="S" title="" />
           </div>
+
+          <div class="searchMediaRow">
+            <label id="searchMediaLabel" for="searchMediaType"></label>
+            <select id="searchMediaType">
+              <option value="all" id="searchMediaAll"></option>
+              <option value="movie" id="searchMediaMovies"></option>
+              <option value="tv" id="searchMediaSeries"></option>
+            </select>
+          </div>
+          <div id="titleSuggestions" class="titleSuggestions" role="listbox" aria-label=""></div>
 
           <div class="btnRow actionRow" aria-label="">
             <button class="btnSmall" id="btnReset" type="button" title="Reset">✖ Reset</button>
@@ -2929,6 +2938,14 @@ function initInputWatcher_() {
       scheduleTitleSuggestions_();
     });
   }
+
+  document.getElementById('searchMediaType').addEventListener('change', function() {
+    inpTitle.removeAttribute('data-tmdb-id');
+    inpTitle.removeAttribute('data-movie-id');
+    setSearchMode_();
+    inpTitle.focus();
+    scheduleTitleSuggestions_();
+  });
 
   if (inpYear) {
     inpYear.addEventListener('input', markInputDirty_);
@@ -4129,6 +4146,12 @@ const I18N = {
     FILTER_DONE: '✅',
     HIT_COUNT_NONE: 'Treffer: —',
     HIT_COUNT_N: 'Treffer: {n}',
+    SEARCH_MEDIA_LABEL: 'Suchbereich',
+    SEARCH_MEDIA_ALL: 'Filme & Serien',
+    SEARCH_MEDIA_MOVIES: 'Nur Filme',
+    SEARCH_MEDIA_SERIES: 'Nur Serien',
+    SEARCH_SUGGEST_NONE: 'Keine Titelvorschläge',
+    SEARCH_SUGGEST_FAILED: 'Titelvorschläge konnten nicht vollständig geladen werden.',
     SEARCH_TYPE_TV: 'Serie',
     MOVIE_DESC_EN_FALLBACK: 'Englischer Infotext (kein deutscher Text bei TMDB)',
     MOVIE_DESC_DE_FALLBACK: 'Deutscher Infotext',
@@ -4497,6 +4520,12 @@ const I18N = {
     FILTER_DONE: '✅',
     HIT_COUNT_NONE: 'Results: — (◀ ▶, ✓ Apply)',
     HIT_COUNT_N: 'Results: {n}',
+    SEARCH_MEDIA_LABEL: 'Search scope',
+    SEARCH_MEDIA_ALL: 'Movies & series',
+    SEARCH_MEDIA_MOVIES: 'Movies only',
+    SEARCH_MEDIA_SERIES: 'Series only',
+    SEARCH_SUGGEST_NONE: 'No title suggestions',
+    SEARCH_SUGGEST_FAILED: 'Unable to load all title suggestions.',
     SEARCH_TYPE_TV: 'Series',
     MOVIE_DESC_EN_FALLBACK: 'English synopsis',
     MOVIE_DESC_DE_FALLBACK: 'German synopsis (no English text on TMDB)',
@@ -4871,7 +4900,7 @@ function reloadResultsForLang_() {
         uiSetBusy_(false);
         uiStatus(cleanUserErrorMessage_(err), {spinner:false, kind:'error', sound:true});
       })
-      .apiSucheSerieKomplett(state.lastQuery, getLang_(), { yearOverride: getYearOverride_(), seasonOverride: getSeasonOverride_(), includeMovies: true });
+      .apiSucheSerieKomplett(state.lastQuery, getLang_(), { yearOverride: getYearOverride_(), seasonOverride: getSeasonOverride_(), includeMovies: true, mediaType: document.getElementById("searchMediaType").value });
   } catch (e) {
     stopMaintenanceStatusPolling_();
     uiSetBusy_(false);
@@ -5882,6 +5911,10 @@ const I18N_MAP = [
   // Labels / Placeholders / Tooltips
   { sel: 'label[for="inpTitle"]',              text: 'LABEL_TITLE' },
   { sel: '#inpTitle',                          attr: { placeholder: 'PH_TITLE' } },
+  { sel: '#searchMediaLabel', text: 'SEARCH_MEDIA_LABEL' },
+  { sel: '#searchMediaAll', text: 'SEARCH_MEDIA_ALL' },
+  { sel: '#searchMediaMovies', text: 'SEARCH_MEDIA_MOVIES' },
+  { sel: '#searchMediaSeries', text: 'SEARCH_MEDIA_SERIES' },
   { sel: '#titleSuggestions',                  attr: { 'aria-label': 'ARIA_TITLE_SUGGESTIONS' } },
   { sel: '#inpYear',                           attr: { placeholder: 'PH_YEAR',   title: 'TT_YEAR_OPT' } },
   { sel: '#inpSeason',                         attr: { placeholder: 'PH_SEASON', title: 'TT_SEASON_OPT' } },
@@ -8709,7 +8742,7 @@ clearPreview();
         uiSetHitInfo_();
         try { uiLogAction_(t('LOG_SEARCH_FAILED'), { titel: q, message: msg }); } catch (_eAction) {}
       })
-      .apiSucheSerieKomplett(q, getLang_(), { yearOverride: getYearOverride_(), seasonOverride: getSeasonOverride_(), includeMovies: true });
+      .apiSucheSerieKomplett(q, getLang_(), { yearOverride: getYearOverride_(), seasonOverride: getSeasonOverride_(), includeMovies: true, mediaType: document.getElementById("searchMediaType").value });
   } catch (e) {
     state.phase = 'idle';
     updateMainUi_();
@@ -8793,25 +8826,35 @@ function moveTitleSuggestion_(direction) {
 }
 
 function scheduleTitleSuggestions_() {
-  if (!inpTitle || !window.serkal || !window.serkal.tmdb || typeof window.serkal.tmdb.suggestDesktop !== 'function') return;
-  if (titleSuggestionTimer_) window.clearTimeout(titleSuggestionTimer_);
-  var query = String(inpTitle.value || '').trim();
-  var token = ++titleSuggestionToken_;
-  if (query.length < 2 || /^#?\d{5,8}(?:\s|$)/.test(query)) {
-    closeTitleSuggestions_();
-    return;
-  }
+  closeTitleSuggestions_();
+  const tmdb = window.serkal?.tmdb;
+  if (!inpTitle || typeof tmdb?.suggestDesktop !== 'function') return;
+  const query = inpTitle.value.trim();
+  if (query.length < 2 || /^#?\d{5,8}(?:\s|$)/.test(query)) return;
+  const mode = document.getElementById('searchMediaType').value;
+  const token = titleSuggestionToken_;
   titleSuggestionTimer_ = window.setTimeout(async function() {
-    try {
-      var res = await window.serkal.tmdb.suggestDesktop(query, getLang_());
-      if (token !== titleSuggestionToken_ || String(inpTitle.value || '').trim() !== query) return;
-      if (!res || res.ok === false) { closeTitleSuggestions_(); return; }
-      titleSuggestionItems_ = Array.isArray(res.results) ? res.results.slice(0, 6) : [];
-      titleSuggestionIndex_ = -1;
+    const groups = mode === 'all' ? ['movie', 'tv'] : [mode];
+    const results = new Map();
+    const update = async type => {
+      try {
+        const response = await tmdb.suggestDesktop(query, getLang_(), type);
+        results.set(type, response?.ok ? response.results || [] : null);
+      } catch {
+        results.set(type, null);
+      }
+      if (token !== titleSuggestionToken_ || inpTitle.value.trim() !== query) return;
+      const previous = titleSuggestionItems_[titleSuggestionIndex_];
+      titleSuggestionItems_ = groups.flatMap(type => (results.get(type) || []).slice(0,
+        (results.get(type === 'movie' ? 'tv' : 'movie') || []).length ? 3 : 6));
+      titleSuggestionIndex_ = titleSuggestionItems_.indexOf(previous);
       renderTitleSuggestions_();
-    } catch (_eSuggest) {
-      if (token === titleSuggestionToken_) closeTitleSuggestions_();
-    }
+      if (!titleSuggestionItems_.length && results.size === groups.length) {
+        titleSuggestions.textContent = t([...results.values()].includes(null) ? 'SEARCH_SUGGEST_FAILED' : 'SEARCH_SUGGEST_NONE');
+        titleSuggestions.classList.add('is-open');
+      }
+    };
+    await Promise.all(groups.map(update));
   }, 320);
 }
 

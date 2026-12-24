@@ -1642,6 +1642,10 @@ async function searchDesktopTitles_(query, lang, options = {}) {
     const year = parseYear_(options.yearOverride || options.year);
     const params = { query:title, language:tmdbLang_(lang), include_adult:"false" };
 
+    if (options.mediaType === "tv" || options.mediaType === "movie") {
+        return searchDesktopMedia_(options.mediaType, params, year);
+    }
+
     const [series, movies] = await Promise.all([
         searchDesktopMedia_("tv", params, year), searchDesktopMedia_("movie", params, year)
     ]);
@@ -1677,14 +1681,16 @@ async function tmdbMovieDetails_(id, lang) {
     } };
 }
 
-async function tmdbSuggestDesktop_(query, lang) {
+async function tmdbSuggestDesktop_(query, lang, mediaType) {
     const title = String(query || "").trim();
     if (title.length < 2) return { ok:true, results:[] };
     const [tv, movies] = await Promise.all([
-        tmdbSuggestTv_(title, lang),
-        searchDesktopMedia_("movie", { query:title, language:tmdbLang_(lang), include_adult:"false" }, "", 1)
+        mediaType === "movie" ? { ok:true, results:[] } : tmdbSuggestTv_(title, lang),
+        mediaType === "tv" ? { ok:true, results:[] } :
+            searchDesktopMedia_("movie", { query:title, language:tmdbLang_(lang), include_adult:"false" }, "", 1)
     ]);
-    if (!tv.ok && !movies.ok) return tv;
+    if (!tv.ok && (mediaType === "tv" || !movies.ok)) return tv;
+    if (!movies.ok && mediaType === "movie") return movies;
     const series = tv.results || [];
     const films = movies.results || [];
     const queryText = normTitle_(title);
@@ -4319,7 +4325,7 @@ function installIpc_() {
     });
     ipcMain.handle("serkal:tmdb:searchTv", async (_event, query, lang, options) => searchDesktopTitles_(query, lang, options));
     ipcMain.handle("serkal:tmdb:suggestTv", async (_event, query, lang) => tmdbSuggestTv_(query, lang));
-    ipcMain.handle("serkal:tmdb:suggestDesktop", async (_event, query, lang) => tmdbSuggestDesktop_(query, lang));
+    ipcMain.handle("serkal:tmdb:suggestDesktop", async (_event, query, lang, mediaType) => tmdbSuggestDesktop_(query, lang, mediaType));
     ipcMain.handle("serkal:tmdb:movieDetails", async (_event, id, lang) => tmdbMovieDetails_(Number(id), lang));
     ipcMain.handle("serkal:tmdb:poster", async (_event, id, lang) => {
         const tmdbId = Number(id || 0);
