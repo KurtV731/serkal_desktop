@@ -28,6 +28,12 @@ Die Prüffassung übernimmt Filme aus der Suche ins Archiv. Sie zeigt ein F vor 
 
 Die gesamte Desktop-Testsuite war erfolgreich. Aus der tatsächlich gepackten App wurden die Filmarchiv- und Gesehen-Tests erneut ausgeführt: Speicherung, erneutes Laden, rot/gelb/grün, Notiz, dieselbe TMDB-ID für Film und Serie, Wartungsausschluss und Löschprobe. DOM-Prüfung mit dem gepackten Frontend: F-Kennzeichnung, gemeinsame Sortierung, drei Archivfilter und der Statuswechsel samt Film-Speicherpatch funktionieren. Die Filmvorschläge wurden mit den zuvor live bezogenen TMDB-Antworten erneut geprüft. Aus dem Setup extrahierte App-EXE und app.asar stimmen bytegenau mit dem Build überein. Bedienprobe auf Kurts Windows-PC steht noch aus. Veröffentlichung für Windows und Ubuntu erst nach Kurts OK.
 
+<a name="installer4-weihnachtsedition-oauth-reparatur"></a>
+
+### Installer4 · OAuth-Reparatur der Weihnachts-Testfassung · 24.12.2026
+
+Kurt meldet beim Beenden die Meldung über fehlende Google-OAuth-Konfiguration; zudem fehlt das Programmsymbol. SerKal bitte geöffnet lassen, um die Änderungen nicht zu verwerfen. [SerKal-Weihnachtsedition-Google-Reparatur.cmd](https://chatgpt.com/library?file_id=libfile_7c95f2881a048191b51281950fc014ab&account_id=personal) ergänzt ausschließlich die Clientkonfiguration in der installierten Film-Testfassung. Sie stammt aus den bereits veröffentlichten, anhand der dokumentierten Paket-SHA-256 geprüften Windows- und Ubuntu-Paketen 1.3.2; in beiden ist die eingebettete OAuth-Datei bytegleich. Die Reparatur überschreibt keine abweichende vorhandene Konfiguration und berührt keine persönlichen Tokens oder Archive. Nach der Reparatur im Dialog „Geöffnet lassen“ klicken und erneut regulär beenden. Kurt prüft den Abschluss. Die öffentliche Weihnachtsedition erhält dieselbe bewährte OAuth-Datei und das bisherige SerKal-Logo; keine Veröffentlichung, bevor die Beenden-Probe erfolgreich ist.
+
 <a name="serkal-desktop-filme-ins-archiv"></a>
 
 ## Kurt · Filme im SerKal-Desktop-Archiv · 24.12.2026
