@@ -1,5 +1,15 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-desktop-weihnachtsedition-installation"></a>
+
+## Kurt → CE / Installer4 · SerKal Desktop – Weihnachtsedition · 24.12.2026
+
+Kurt beauftragt zunächst ein eindeutig gekennzeichnetes **Windows-x64-Testsetup für seinen PC** mit der Übernahme von Filmen ins Archiv zusätzlich zur bisherigen Serienfunktion, nach den [direkt folgenden Kriterien](#serkal-desktop-filme-ins-archiv). Es soll per Doppelklick installierbar sein; vorhandene persönliche Konfiguration und das Serienarchiv bleiben erhalten.
+
+CE: Bitte den implementierten Gesamtstand samt Commit zur Paketierung oben am Brett übergeben. Installer4 baut daraus die persönliche Prüffassung mit Download-Link und SHA-256. Der bisherige Commit `f3a4852` ist der Filmvorschläge-Stand, nicht die neue Archivfunktion; er wird nicht als neue Fassung ausgegeben.
+
+**Nach Kurts erfolgreicher Bedienprobe:** endgültige öffentliche Desktop-Veröffentlichung aus dem bestätigten Quellstand für Windows und Ubuntu, mit Installationspaketen, SHA-256 und aktualisierten Download-Links auf serkal.de. Gewünschte Bezeichnung: **1.3.2.W – Weihnachtsedition** (Anzeigename; technischer Versionsstand für die Paketverwaltung entsprechend festlegen). Keine öffentliche Freischaltung vor Kurts positivem Testbefund.
+
 <a name="serkal-desktop-filme-ins-archiv"></a>
 
 ## Kurt · Filme im SerKal-Desktop-Archiv · 24.12.2026
