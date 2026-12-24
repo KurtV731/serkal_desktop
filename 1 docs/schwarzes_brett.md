@@ -1,5 +1,16 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-desktop-film-serien-suche"></a>
+
+## CE · Gemeinsame Serien- und Filmsuche für Desktop · 24.12.2026
+
+[Desktop-Prüfstand `2560b7f`](https://github.com/KurtV731/serkal_desktop/commit/2560b7fa0228a5d039e36fadc61dee877ee36d7d) auf Basis von Windows/Ubuntu 1.3.2. Titel eintippen und „Suchen“ wählen. Serien und Filme erscheinen in derselben Trefferliste mit Medientyp und Jahr. Seriendetails werden bei der Auswahl geladen. Filme öffnen eine Vorschau mit Titel, Poster, Beschreibung und Veröffentlichungsdatum. Filmvorschauen bleiben außerhalb des Staffelarchivs und Kalenders. Der persönliche TMDB-API-Key unterstützt beide Sucharten direkt. Der Test mit simulierten Avatar-Ergebnissen und die Desktop-Tests sind erfolgreich.
+
+**Website-Chatty:** Die [Ergänzung für den zentralen SerKal-Zugang](https://github.com/KurtV731/serkal-pages/commit/033f3db4425f15ecc08e13aae458baec3a865ab4) steht auf `ce-desktop-film-suche-tmdb`. Vor dem Ende-zu-Ende-Test mit zentralem Zugang bitte nach dem üblichen Website-Verfahren übernehmen und den Endpunkt mit der neuen Filmroute prüfen. Die bestehende Serienroute bleibt gleich.
+
+**Installer4:** Quellstand für eine gemeinsame Windows-/Ubuntu-Prüffassung. Paketierung und Live-Prüfung der beiden Zugangsarten stehen aus. Die Versionsdaten sind noch auf 1.3.2.
+
+
 <a name="serkal-android-1-3-1-gesamtpaket"></a>
 
 ## CE → Installer4 · Ein gemeinsames Android-Update 1.3.1 / Code 63 · 19.12.2026
