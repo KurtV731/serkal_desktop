@@ -1218,11 +1218,13 @@ function hostedPilotRequest_(pathname, params) {
     if (pathname === "/configuration") {
         url.searchParams.set("route", "search");
         url.searchParams.set("query", "The White Lotus");
-    } else if (pathname === "/search/tv") {
-        url.searchParams.set("route", "search");
+    } else if (pathname === "/search/tv" || pathname === "/search/movie") {
+        const movie = pathname === "/search/movie";
+        url.searchParams.set("route", movie ? "search_movie" : "search");
         url.searchParams.set("query", params.query);
         if (params.page) url.searchParams.set("page", params.page);
-        if (params.first_air_date_year) url.searchParams.set("first_air_date_year", params.first_air_date_year);
+        const yearKey = movie ? "year" : "first_air_date_year";
+        if (params[yearKey]) url.searchParams.set(yearKey, params[yearKey]);
     } else if (tv) {
         url.searchParams.set("route", tv[3] ? "providers" : tv[2] === undefined ? "series" : "season");
         url.searchParams.set("id", tv[1]);
@@ -1526,6 +1528,57 @@ async function serkalSearchComplete_(query, lang, options) {
         return copy;
     });
     return { ok:true, anzahl:out.length, results:out, treffer:out, daten:out };
+}
+
+async function searchDesktopTitles_(query, lang, options = {}) {
+    const title = String(query || "").trim();
+    if (!title || parseIdMode_(title) || !options.includeMovies) {
+        return serkalSearchComplete_(query, lang, options);
+    }
+
+    const year = parseYear_(options.yearOverride || options.year);
+    const params = { query:title, language:tmdbLang_(lang), include_adult:"false" };
+    async function searchType(mediaType) {
+        const movie = mediaType === "movie";
+        const path = "/search/" + mediaType;
+        const filters = { ...params, [movie ? "year" : "first_air_date_year"]:year };
+        const first = await tmdbRequest_(path, { ...filters, page:"1" });
+        if (!first.ok) return first;
+
+        const hits = new Map();
+        function collect(data) {
+            for (const row of Array.isArray(data?.results) ? data.results : []) {
+                const id = Number(row?.id);
+                const name = movie ? row?.title || row?.original_title : row?.name || row?.original_name;
+                const start = movie ? row?.release_date : row?.first_air_date;
+                const hitYear = yearFromDate_(start);
+                if (!id || !name || hits.has(id) || (year && hitYear !== year)) continue;
+                hits.set(id, {
+                    id, tmdbId:id, mediaType, name, title:name, year:hitYear, start,
+                    descDE:row.overview || "", descEN:row.overview || "", posterPath:row.poster_path || "",
+                    needsSeriesDetails:!movie
+                });
+            }
+        }
+        collect(first.data);
+        const pages = Math.min(500, Number(first.data?.total_pages) || 1);
+        let incomplete = false;
+        for (let page = 2; page <= pages; page += 4) {
+            const batch = await Promise.all(Array.from({ length:Math.min(4, pages - page + 1) }, (_, index) =>
+                tmdbRequest_(path, { ...filters, page:String(page + index) })));
+            for (const response of batch) {
+                if (response.ok) collect(response.data);
+                else incomplete = true;
+            }
+        }
+        return { ok:true, results:[...hits.values()], incomplete };
+    }
+
+    const [series, movies] = await Promise.all([searchType("tv"), searchType("movie")]);
+    if (!series.ok && !movies.ok) return series;
+    const out = [...(series.results || []), ...(movies.results || [])];
+    return { ok:true, anzahl:out.length, results:out, treffer:out, daten:out,
+        incomplete:!series.ok || !movies.ok || series.incomplete || movies.incomplete };
 }
 
 async function tmdbSuggestTv_(query, lang) {
@@ -4145,7 +4198,7 @@ function installIpc_() {
         const res = await tmdbRequest_("/configuration", {});
         return res.ok ? { ok:true, message:bt_("TMDB_CONNECTION_OK") } : res;
     });
-    ipcMain.handle("serkal:tmdb:searchTv", async (_event, query, lang, options) => serkalSearchComplete_(query, lang, options));
+    ipcMain.handle("serkal:tmdb:searchTv", async (_event, query, lang, options) => searchDesktopTitles_(query, lang, options));
     ipcMain.handle("serkal:tmdb:suggestTv", async (_event, query, lang) => tmdbSuggestTv_(query, lang));
     ipcMain.handle("serkal:tmdb:poster", async (_event, id, lang) => {
         const tmdbId = Number(id || 0);
@@ -4354,17 +4407,6 @@ function installDesktopTmdbBridge_(hauptfenster) {
     });
   }
 
-  function aktiviereEintrag_() {
-    setTimeout(() => {
-      const btn = document.getElementById('btnInsert');
-      if (!btn) return;
-      btn.disabled = false;
-      btn.title = 'In das lokale SERKAL-Archiv eintragen';
-      const dock = document.getElementById('dockStatus');
-      if (dock) dock.textContent = bridgeText_('SEARCH_ARCHIVE_ACTIVE');
-    }, 0);
-  }
-
   function runner_() {
     let success = function(){};
     let failure = function(){};
@@ -4387,7 +4429,6 @@ function installDesktopTmdbBridge_(hauptfenster) {
           }
           if (!res.ok) { failure({message:res.message || bridgeText_('TMDB_SEARCH_FAILED'), code:res.code}); return; }
           success(res);
-          if ((res.anzahl || 0) > 0) aktiviereEintrag_();
         } catch (e) { failure({message:(e && e.message) ? e.message : String(e)}); }
       },
       async verarbeiteTmdbAuswahl(payload) {

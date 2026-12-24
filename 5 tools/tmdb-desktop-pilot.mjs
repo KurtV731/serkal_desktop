@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 const key = process.env.TMDB_API_KEY?.trim();
 if (!key) throw new Error('TMDB_API_KEY fehlt.');
-const routes = /^\/(?:configuration|search\/tv|tv\/[1-9]\d{0,9}(?:\/season\/(?:0|[1-9]\d{0,2})|\/watch\/providers)?)$/;
+const routes = /^\/(?:configuration|search\/(?:tv|movie)|tv\/[1-9]\d{0,9}(?:\/season\/(?:0|[1-9]\d{0,2})|\/watch\/providers)?)$/;
 const filters = ['language', 'query', 'include_adult', 'page', 'first_air_date_year', 'year', 'append_to_response'];
 const server = createServer(async (req, res) => {
     const reply = (status, value) => {

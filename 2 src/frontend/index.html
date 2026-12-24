@@ -1929,6 +1929,8 @@
             <button class="btnSmall" id="btnNext" type="button" title="">▶</button>
           </div>
 
+          <select id="desktopTitleResults" class="fieldTitle" hidden></select>
+
           <div class="previewFixed" id="tmdbPreview" aria-label="">
             <div class="posterBox" id="posterBox">Pic</div>
             <div class="previewText" id="previewText">
@@ -4088,6 +4090,11 @@ const I18N = {
     FILTER_DONE: '✅',
     HIT_COUNT_NONE: 'Treffer: —',
     HIT_COUNT_N: 'Treffer: {n}',
+    SEARCH_TYPE_TV: 'Serie',
+    SEARCH_TYPE_MOVIE: 'Film',
+    SEARCH_RELEASE_DATE: 'Veröffentlichung',
+    SEARCH_PARTIAL: 'Ein Teil der Treffer konnte nicht geladen werden.',
+    SEARCH_FILM_PREVIEW: 'Filmvorschau',
     TAKEN_OK: 'ܢ✓ übernommen.',
     TAKEN_INFO: '✓ übernommen. (↵ Eintrag oder Enter)',
     STATUS_READY: 'Bereit.',
@@ -4448,6 +4455,11 @@ const I18N = {
     FILTER_DONE: '✅',
     HIT_COUNT_NONE: 'Results: — (◀ ▶, ✓ Apply)',
     HIT_COUNT_N: 'Results: {n}',
+    SEARCH_TYPE_TV: 'Series',
+    SEARCH_TYPE_MOVIE: 'Film',
+    SEARCH_RELEASE_DATE: 'Release date',
+    SEARCH_PARTIAL: 'Some results could not be loaded.',
+    SEARCH_FILM_PREVIEW: 'Film preview',
     TAKEN_OK: 'Applied.',
     TAKEN_INFO: 'Applied. (↵ Insert or Enter)',
     STATUS_READY: 'Ready.',
@@ -4770,6 +4782,7 @@ function reloadResultsForLang_() {
   const keep = state.tmdbResults[state.tmdbIndex] || null;
   const keepId = keep && (keep.id || keep.tmdbId || keep.seriesId) ? (keep.id || keep.tmdbId || keep.seriesId) : null;
 
+  const _tok = bumpSearchToken_();
   uiSetBusy_(true);
   uiStatus(t('STATUS_SEARCHING'), {spinner:true, kind:'info'});
 
@@ -4790,7 +4803,7 @@ function reloadResultsForLang_() {
         if (keepId != null) {
           const found = state.tmdbResults.findIndex(function(x){
             const xid = x && (x.id || x.tmdbId || x.seriesId);
-            return String(xid) === String(keepId);
+            return String(xid) === String(keepId) && (x.mediaType || "tv") === (keep.mediaType || "tv");
           });
           if (found >= 0) idx = found;
         }
@@ -4800,10 +4813,10 @@ function reloadResultsForLang_() {
         uiSetBusy_(false);
 
         if (state.tmdbResults.length) {
-          enrichAndRender(state.tmdbResults[state.tmdbIndex]);
+          selectDesktopTitle_(state.tmdbIndex);
         } else {
           clearPreview();
-          clearDetails_();
+          uiResetDetails_();
           uiStatus(t('STATUS_NO_RESULTS'), {spinner:false, kind:'warn'});
         }
       })
@@ -4813,7 +4826,7 @@ function reloadResultsForLang_() {
         uiSetBusy_(false);
         uiStatus(cleanUserErrorMessage_(err), {spinner:false, kind:'error', sound:true});
       })
-      .apiSucheSerieKomplett(state.lastQuery, getLang_(), { yearOverride: getYearOverride_(), seasonOverride: getSeasonOverride_() });
+      .apiSucheSerieKomplett(state.lastQuery, getLang_(), { yearOverride: getYearOverride_(), seasonOverride: getSeasonOverride_(), includeMovies: true });
   } catch (e) {
     stopMaintenanceStatusPolling_();
     uiSetBusy_(false);
@@ -7004,6 +7017,24 @@ function uiSetHitInfo_() {
     const showResults = n > 0 && state.phase === 'searched';
     if (nav) nav.style.display = showResults ? '' : 'none';
     if (hitCountText) hitCountText.textContent = showResults ? t('HIT_COUNT_N', {n}) : '';
+    const picker = document.getElementById('desktopTitleResults');
+    picker.hidden = !showResults;
+    picker.disabled = state.busy;
+    picker.setAttribute('aria-label', t('HIT_COUNT_N', {n}));
+    if (showResults) {
+      picker.replaceChildren(...state.tmdbResults.map((item, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = [
+          t(item.mediaType === 'movie' ? 'SEARCH_TYPE_MOVIE' : 'SEARCH_TYPE_TV'),
+          localizedTitleFromAny_(item, '—'), item.year
+        ].filter(Boolean).join(' · ');
+        return option;
+      }));
+      picker.selectedIndex = state.tmdbIndex;
+    } else {
+      picker.replaceChildren();
+    }
     if (btnPrev) btnPrev.hidden = n < 2;
     if (btnNext) btnNext.hidden = n < 2;
   } catch (_e) {}
@@ -7235,9 +7266,11 @@ function uiSetTaken_(txt, kind) {
     function updateMainUi_() {
       const busy = state.busy || state.phase === 'busy';
       const hasResults = !!state.tmdbResults?.length;
-      const canInsert = state.phase === 'searched' && hasResults;
-      setDisabled(btnPrev, busy || !canInsert);
-      setDisabled(btnNext, busy || !canInsert);
+      const hasSearchResults = state.phase === 'searched' && hasResults;
+      const hit = state.tmdbResults?.[state.tmdbIndex];
+      const canInsert = hasSearchResults && hit?.mediaType !== 'movie' && !hit?.needsSeriesDetails && !state.archivSelected;
+      setDisabled(btnPrev, busy || !hasSearchResults);
+      setDisabled(btnNext, busy || !hasSearchResults);
       uiSetHitInfo_();
 
       btnSearch.textContent = t(state.phase === 'busy' ? 'BTN_BUSY' : 'BTN_SEARCH');
@@ -8044,7 +8077,8 @@ function fillDetailsFromPreview_(p) {
   const sum    = document.getElementById('detailsSummary');
   const desc   = document.getElementById('detailsDesc');
   const note   = document.getElementById('detailsNote');
-  if (status) status.textContent = t('DETAILS_STATUS_PREVIEW');
+  const movie = pp.mediaType === 'movie';
+  if (status) status.textContent = t(movie ? 'SEARCH_FILM_PREVIEW' : 'DETAILS_STATUS_PREVIEW');
 
   const baseTitle = localizedTitleFromAny_(pp, t('DETAILS_HINT_DASH'));
   const yearVal = (pp && pp.year != null && String(pp.year).trim()) ? String(pp.year).trim() : '';
@@ -8061,12 +8095,12 @@ function fillDetailsFromPreview_(p) {
     let html = '';
     html += '<div class="summaryTitleRow"><span class="summaryStatusIcon" title="' + escapeHtml(statusToLabel_(st)) + '">' + escapeHtml(statusToIcon_(st)) + '</span><span class="summaryTitleText">' + escapeHtml(String(title)) + '</span></div>';
     html += '<div class="summaryGrid">';
-    if (start) html += '<div class="summaryCell"><span class="summaryLabel">' + escapeHtml(t('PV_START')) + ':</span>' + escapeHtml(formatDateShort_(start) || String(start)) + '</div>';
+    if (start) html += '<div class="summaryCell"><span class="summaryLabel">' + escapeHtml(t(movie ? 'SEARCH_RELEASE_DATE' : 'PV_START')) + ':</span>' + escapeHtml(formatDateShort_(start) || String(start)) + '</div>';
     if (eps !== '' && eps != null) html += '<div class="summaryCell"><span class="summaryLabel">' + escapeHtml(t('PV_EPISODES')) + ':</span>' + escapeHtml(String(eps)) + '</div>';
     if (deStart) html += '<div class="summaryCell"><span class="summaryLabel">DE:</span>' + escapeHtml(formatDateShort_(deStart)) + '</div>';
     if (tc) html += '<div class="summaryCell"><span class="summaryLabel">' + escapeHtml(t('PV_DATES')) + ':</span>' + escapeHtml(String(tc)) + '</div>';
     html += '</div>';
-    html += summaryInfoHtml_(pp);
+    if (!movie) html += summaryInfoHtml_(pp);
     sum.innerHTML = html;
     try { appendTmdbIdToSummary_(pp); } catch (_eTmdb) {}
   }
@@ -8085,7 +8119,7 @@ function fillDetailsFromPreview_(p) {
   }
   if (note) note.textContent = noteText;
 
-  try { updateInfoFromPreview_(pp); } catch (e) { try { uiLogSheet('updateInfoFromPreview_ ERROR', String(e)); } catch (x) {} }
+  try { if (!movie) updateInfoFromPreview_(pp); } catch (e) { try { uiLogSheet('updateInfoFromPreview_ ERROR', String(e)); } catch (x) {} }
 }
 
 
@@ -8488,6 +8522,7 @@ function fillDetailsFromArchiv_(it) {
 function selectArchivItem(it) {
   state.archivSelected = it;
   state.currentPreview = null;
+  updateMainUi_();
   try { uiLogAction_(t('LOG_ARCHIVE_SELECTED'), uiActionEntryInfo_(it)); } catch (_eAction) {}
   try {
     uiLogSheet('TRACE UI Archivklick', {
@@ -8576,6 +8611,7 @@ clearPreview();
   try {
     google.script.run
       .withSuccessHandler(function(res) {
+        if (!isActiveSearchToken_(_tok)) return;
         let arr = [];
         if (Array.isArray(res)) arr = res;
         else if (res && Array.isArray(res.daten)) arr = res.daten;
@@ -8590,7 +8626,8 @@ clearPreview();
           state.phase = 'idle';
           state.searchDirty = false;
           updateMainUi_();
-          uiStatusNoHit_();
+          if (res?.incomplete) uiStatus(t('SEARCH_PARTIAL'), {spinner:false, kind:'warn'});
+          else uiStatusNoHit_();
           uiSetBusy_(false);
           uiSetHitInfo_();
           return;
@@ -8599,13 +8636,14 @@ clearPreview();
         state.phase = 'searched';
         state.searchDirty = false;
         updateMainUi_();
-        uiStatus(t('STATUS_RESULTS_LOADED'), {spinner:false, kind:'info'});
+        uiStatus(t(res?.incomplete ? 'SEARCH_PARTIAL' : 'STATUS_RESULTS_LOADED'), {spinner:false, kind:res?.incomplete ? 'warn' : 'info'});
         uiSetBusy_(false);
 
         uiSetHitInfo_();
-        enrichAndRender(state.tmdbResults[state.tmdbIndex]);
+        selectDesktopTitle_(state.tmdbIndex);
       })
       .withFailureHandler(function(err) {
+        if (!isActiveSearchToken_(_tok)) return;
         var msg = cleanUserErrorMessage_(err);
         state.tmdbResults = [];
         state.tmdbIndex = 0;
@@ -8616,7 +8654,7 @@ clearPreview();
         uiSetHitInfo_();
         try { uiLogAction_(t('LOG_SEARCH_FAILED'), { titel: q, message: msg }); } catch (_eAction) {}
       })
-      .apiSucheSerieKomplett(q, getLang_(), { yearOverride: getYearOverride_(), seasonOverride: getSeasonOverride_() });
+      .apiSucheSerieKomplett(q, getLang_(), { yearOverride: getYearOverride_(), seasonOverride: getSeasonOverride_(), includeMovies: true });
   } catch (e) {
     state.phase = 'idle';
     updateMainUi_();
@@ -8737,7 +8775,34 @@ function scheduleTitleSuggestions_() {
  * @status aktiv
  * @loeschung nein
  */
-function enrichAndRender(d) {
+function selectDesktopTitle_(index) {
+  const hit = state.tmdbResults[index];
+  if (!hit) return;
+  const token = bumpSearchToken_();
+  state.tmdbIndex = index;
+  state.currentPreview = null;
+  const keepQuery = state.tmdbResults.length > 1 || hit.mediaType === 'movie';
+  enrichAndRender(hit, keepQuery);
+  updateMainUi_();
+  if (!hit.needsSeriesDetails) return;
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!isActiveSearchToken_(token) || state.tmdbIndex !== index || state.archivSelected || state.searchDirty) return;
+      const details = res.results?.[0];
+      if (!details) return;
+      enrichAndRender({ ...details, mediaType:'tv', needsSeriesDetails:false }, keepQuery);
+      updateMainUi_();
+    })
+    .withFailureHandler(function(error) {
+      if (isActiveSearchToken_(token) && state.tmdbIndex === index && !state.archivSelected && !state.searchDirty) {
+        uiStatus(cleanUserErrorMessage_(error), {spinner:false, kind:'warn'});
+      }
+    })
+    .apiSucheSerieKomplett('#' + hit.tmdbId, getLang_(), { seasonOverride:getSeasonOverride_() });
+}
+
+function enrichAndRender(d, keepQuery = false) {
   try {
     if (!d || typeof d !== 'object') return;
 
@@ -8749,10 +8814,13 @@ function enrichAndRender(d) {
     // verkürzte oder falsch geschriebene Anfrage stehen bleiben, sondern der
     // tatsächlich gefundene Titel in der aktuell gewählten Sprache.
     try {
-      if (inpTitle) {
+      if (inpTitle && !keepQuery) {
         inpTitle.value = localizedTitleFromAny_(state.currentPreview, inpTitle.value || '');
         var resolvedTmdbId = Number(state.currentPreview && (state.currentPreview.tmdbId || state.currentPreview.id) || 0) || 0;
-        if (resolvedTmdbId) inpTitle.setAttribute('data-tmdb-id', String(resolvedTmdbId));
+        if (resolvedTmdbId && d.mediaType !== 'movie' && !d.needsSeriesDetails) inpTitle.setAttribute('data-tmdb-id', String(resolvedTmdbId));
+        else inpTitle.removeAttribute('data-tmdb-id');
+      } else if (inpTitle) {
+        inpTitle.removeAttribute('data-tmdb-id');
       }
     } catch (_eTitle) {}
 
@@ -8788,13 +8856,13 @@ function enrichAndRender(d) {
     } catch (_e) {}
 
     renderPreviewFromResult(state.currentPreview);
-    if (!(state.currentPreview.posterPath || state.currentPreview.poster_path || state.currentPreview.poster || state.currentPreview.posterUrl)) {
+    if (d.mediaType !== 'movie' && !(state.currentPreview.posterPath || state.currentPreview.poster_path || state.currentPreview.poster || state.currentPreview.posterUrl)) {
       schedulePreviewPosterLoad_(state.currentPreview);
     }
     fillDetailsFromPreview_(state.currentPreview);
 
     try {
-      if (typeof updateInfoFromPreview_ === 'function') {
+      if (d.mediaType !== 'movie' && typeof updateInfoFromPreview_ === 'function') {
         updateInfoFromPreview_(state.currentPreview);
       }
     } catch (e) {
@@ -8829,7 +8897,7 @@ function prevResult() {
   if (!state.tmdbResults.length) return;
   state.tmdbIndex = (state.tmdbIndex - 1 + state.tmdbResults.length) % state.tmdbResults.length;
   try { uiLogAction_(t('LOG_PREVIOUS_RESULT'), { index: state.tmdbIndex + 1, anzahl: state.tmdbResults.length }); } catch (_eAction) {}
-  enrichAndRender(state.tmdbResults[state.tmdbIndex]);
+  selectDesktopTitle_(state.tmdbIndex);
 }
 
 
@@ -8856,7 +8924,7 @@ function nextResult() {
   if (!state.tmdbResults.length) return;
   state.tmdbIndex = (state.tmdbIndex + 1) % state.tmdbResults.length;
   try { uiLogAction_(t('LOG_NEXT_RESULT'), { index: state.tmdbIndex + 1, anzahl: state.tmdbResults.length }); } catch (_eAction) {}
-  enrichAndRender(state.tmdbResults[state.tmdbIndex]);
+  selectDesktopTitle_(state.tmdbIndex);
 }
 
 
@@ -8885,7 +8953,7 @@ function nextResult() {
       if (!uiDebounceOk_()) return;
       state.insertLock = true;
       const cur = (state && state.currentPreview) ? state.currentPreview : ((state.tmdbResults && state.tmdbResults.length) ? state.tmdbResults[state.tmdbIndex] : null);
-      if (!cur) { state.insertLock = false; return; }
+      if (!cur || cur.mediaType === 'movie' || cur.needsSeriesDetails) { state.insertLock = false; return; }
       try { uiLogAction_(t('LOG_INSERT_STARTED'), uiActionEntryInfo_(cur)); } catch (_eAction) {}
 
       // G2-Fix: Eintrag nur mit vollständigem Preview-Datensatz zulassen.
@@ -9342,6 +9410,9 @@ refreshSortToggle_();
 
 
     // --------- Buttons ----------
+    document.getElementById('desktopTitleResults').addEventListener('change', function() {
+      if (!state.busy) selectDesktopTitle_(this.selectedIndex);
+    });
     btnPrev.addEventListener('click', prevResult);
     btnNext.addEventListener('click', nextResult);
     btnReset.addEventListener('click', function(){ doReset(true); });
@@ -10456,7 +10527,8 @@ function appendTmdbIdToSummary_(obj) {
     var div = document.createElement('div');
     div.className = 'summaryCell';
     div.setAttribute('data-sk-tmdb-id-cell', '1');
-    div.innerHTML = '<span class="summaryLabel">TMDB-ID:</span><span onclick="openTmdb_(' + id + ')" style="cursor:pointer; text-decoration:underline; font-weight:700;">' + escapeHtml(String(id)) + '</span>';
+    const mediaType = obj.mediaType === 'movie' ? 'movie' : 'tv';
+    div.innerHTML = '<span class="summaryLabel">TMDB-ID:</span><span onclick="openTmdb_(' + id + ', &quot;' + mediaType + '&quot;)" style="cursor:pointer; text-decoration:underline; font-weight:700;">' + escapeHtml(String(id)) + '</span>';
     grid.appendChild(div);
   } catch (_e) {}
 }
@@ -10571,9 +10643,9 @@ window.addEventListener('load', function(){ initUI(); });
  * @status aktiv
  * @loeschung nein
  */
-function openTmdb_(id) {
+function openTmdb_(id, mediaType) {
   if (!id) return;
-  var url = 'https://www.themoviedb.org/tv/' + id;
+  var url = 'https://www.themoviedb.org/' + (mediaType === 'movie' ? 'movie' : 'tv') + '/' + id;
   window.open(url, '_blank', 'width=1200,height=800');
 }
 
