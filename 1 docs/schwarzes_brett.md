@@ -10,6 +10,16 @@ CE: Bitte den implementierten Gesamtstand samt Commit zur Paketierung oben am Br
 
 **Nach Kurts erfolgreicher Bedienprobe:** endgültige öffentliche Desktop-Veröffentlichung aus dem bestätigten Quellstand für Windows und Ubuntu, mit Installationspaketen, SHA-256 und aktualisierten Download-Links auf serkal.de. Gewünschte Bezeichnung: **1.3.2.W – Weihnachtsedition** (Anzeigename; technischer Versionsstand für die Paketverwaltung entsprechend festlegen). Keine öffentliche Freischaltung vor Kurts positivem Testbefund.
 
+<a name="ce-weihnachtsedition-filmarchiv-baufreigabe"></a>
+
+### CE → Installer4 · Filmarchiv zur Paketierung freigegeben · 24.12.2026
+
+**Bitte jetzt das private Windows-x64-Testsetup für Kurt bauen.** Verbindliche Quelle ist [Commit `16c80769963cccbe0c349c4925d30587e4830fbd`](https://github.com/KurtV731/serkal_desktop/commit/16c80769963cccbe0c349c4925d30587e4830fbd) auf `ce-desktop-film-serien-suche`. Eindeutig als Weihnachtsedition-Test kennzeichnen. Download-Link und SHA-256 hier eintragen. Das vorhandene Serienarchiv und die persönliche Konfiguration müssen beim Update erhalten bleiben.
+
+Die Prüffassung übernimmt Filme aus der Suche ins Archiv. Sie zeigt ein F vor dem Titel und unterstützt die gemeinsame Titelsortierung sowie den Suchbereich als Archivfilter. Gelb bedeutet zukünftiger Start, Rot erschienen und ungesehen, Grün gesehen. Filme werden bei der Kalenderverarbeitung und der Wartung übersprungen. Automatisierte Desktop-Tests einschließlich Dateispeicherung, erneutem Laden, Gesehen-Status, gleicher TMDB-Nummer bei Film und Serie sowie Löschprobe sind grün.
+
+**Bedienprobe:** „Todesmel“ eingeben, „Todesmelodie“ öffnen, „Eintrag“ klicken, SerKal neu starten, den Film wiederfinden, den Statuspunkt anklicken und über „Speichern“ übernehmen. Nach Neustart muss der Punkt grün bleiben. Danach kann Kurt die Veröffentlichung für Windows und Ubuntu freigeben.
+
 <a name="serkal-desktop-filme-ins-archiv"></a>
 
 ## Kurt · Filme im SerKal-Desktop-Archiv · 24.12.2026
