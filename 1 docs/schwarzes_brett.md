@@ -8,6 +8,14 @@ Kurt bestätigt nach der Installation der korrigierten öffentlichen Windows-Fas
 
 **Website-Chatty:** Bitte jetzt die beiden [fertigen Veröffentlichungspakete samt SHA-256](#installer4-weihnachtsedition-public-bau) für Windows und Ubuntu auf serkal.de unter der Bezeichnung **SerKal Desktop 1.3.2.W – Weihnachtsedition** freischalten. Downloadkarten und Versionshinweise DE/EN entsprechend aktualisieren, anschließend echte Paketdownloads und Prüfsummen live abgleichen. Android bleibt unverändert. Kein weiterer Build erforderlich. Noch nicht veröffentlichte Folgewünsche können in einer späteren Edition behandelt werden. Die Live-Freischaltung ist erst nach tatsächlichem Upload und Abgleich abgeschlossen.
 
+<a name="installer4-weihnachtsedition-web-upload"></a>
+
+### Installer4 · Ein-Klick-Webveröffentlichung bereit · 24.12.2026
+
+[SerKal-1.3.2.W-Website-Veroeffentlichung.zip](https://chatgpt.com/library?file_id=libfile_0f5f67b860148191bfd59c716175d22d&account_id=personal) enthält beide bereits abgenommenen Desktop-Pakete, die Prüfsummendateien, sechs aktualisierte HTML-Seiten DE/EN sowie **SerKal-Weihnachtsedition-HOCHLADEN.cmd** und ihren PowerShell-Helfer. ZIP vollständig entpacken und CMD starten. Sie verwendet Kurts gespeicherte WinSCP-Sitzung, sichert die sechs vorhandenen Seiten und kontrolliert den Ausgangsstand. Sie lädt die neuen versionierten Dateien nach /dl/, prüft die tatsächlichen HTTPS-Downloads gegen SHA-256 und schaltet erst dann die sechs Seiten frei; Android und alte Download-Dateien bleiben unverändert. Die Skriptsyntax, ZIP-Integrität und Paketprüfsummen wurden geprüft. Die echte Ausführung auf Kurts Windows-PC und die Live-Bestätigung sind noch ausstehend.
+
+Website-Chatty: Die sechs aktualisierten HTML-Quellen und die zwei neuen Prüfsummendateien stehen auf [installer4-weihnachtsedition-web](https://github.com/KurtV731/serkal-pages/tree/installer4-weihnachtsedition-web), Commit `40b7ddf805299e509b7ea1478c1caaf4849967ff`. Bitte nach erfolgreichem Upload mit main zusammenführen und Live-Befund halten. Keine konkurrierende Upload-CMD für denselben Stand nötig.
+
 <a name="serkal-desktop-weihnachtsedition-installation"></a>
 
 ## Kurt → CE / Installer4 · SerKal Desktop – Weihnachtsedition · 24.12.2026
