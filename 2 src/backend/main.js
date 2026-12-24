@@ -1530,6 +1530,29 @@ async function serkalSearchComplete_(query, lang, options) {
     return { ok:true, anzahl:out.length, results:out, treffer:out, daten:out };
 }
 
+function matchesMovieSubtitle_(query, candidate) {
+    const normalizeSubtitle = value => normTitle_(String(value || "").replace(/:\s*the\s+/i, ": ")).split(" ");
+    const wanted = normalizeSubtitle(query);
+    const actual = normalizeSubtitle(candidate);
+    if (wanted.length !== actual.length || wanted[0] !== actual[0]) return false;
+
+    return wanted.every((word, index) => {
+        const other = actual[index];
+        if (word === other) return true;
+        if (Math.max(word.length, other.length) < 4 || Math.abs(word.length - other.length) > 2) return false;
+        let previous = Array.from({ length:other.length + 1 }, (_, column) => column);
+        for (let row = 1; row <= word.length; row++) {
+            const next = [row];
+            for (let column = 1; column <= other.length; column++) {
+                next[column] = Math.min(next[column - 1] + 1, previous[column] + 1,
+                    previous[column - 1] + Number(word[row - 1] !== other[column - 1]));
+            }
+            previous = next;
+        }
+        return previous[other.length] <= 2;
+    });
+}
+
 async function searchDesktopTitles_(query, lang, options = {}) {
     const title = String(query || "").trim();
     if (!title || parseIdMode_(title) || !options.includeMovies) {
@@ -1542,8 +1565,26 @@ async function searchDesktopTitles_(query, lang, options = {}) {
         const movie = mediaType === "movie";
         const path = "/search/" + mediaType;
         const filters = { ...params, [movie ? "year" : "first_air_date_year"]:year };
-        const first = await tmdbRequest_(path, { ...filters, page:"1" });
+        let first = await tmdbRequest_(path, { ...filters, page:"1" });
         if (!first.ok) return first;
+
+        // Try the English catalogue when the translated title search finds nothing.
+        if (movie && filters.language !== "en-US" && Array.isArray(first.data?.results) && !first.data.results.length) {
+            filters.language = "en-US";
+            first = await tmdbRequest_(path, { ...filters, page:"1" });
+            if (!first.ok) return first;
+        }
+
+        let narrowMovieMatches = false;
+        const subtitleSeparator = title.indexOf(":");
+        if (movie && Array.isArray(first.data?.results) && !first.data.results.length && subtitleSeparator > 0) {
+            filters.query = title.slice(0, subtitleSeparator).trim();
+            if (filters.query) {
+                narrowMovieMatches = true;
+                first = await tmdbRequest_(path, { ...filters, page:"1" });
+                if (!first.ok) return first;
+            }
+        }
 
         const hits = new Map();
         function collect(data) {
@@ -1553,6 +1594,8 @@ async function searchDesktopTitles_(query, lang, options = {}) {
                 const start = movie ? row?.release_date : row?.first_air_date;
                 const hitYear = yearFromDate_(start);
                 if (!id || !name || hits.has(id) || (year && hitYear !== year)) continue;
+                if (narrowMovieMatches && ![row.title, row.original_title].some(candidate =>
+                    matchesMovieSubtitle_(title, candidate))) continue;
                 hits.set(id, {
                     id, tmdbId:id, mediaType, name, title:name, year:hitYear, start,
                     descDE:row.overview || "", descEN:row.overview || "", posterPath:row.poster_path || "",

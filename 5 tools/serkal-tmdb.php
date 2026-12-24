@@ -26,13 +26,23 @@ $params = ['language' => $language];
 
 switch ($route) {
     case 'search':
+    case 'search_movie':
         $query = $_GET['query'] ?? null;
         $page = $_GET['page'] ?? '1';
         if (!is_string($query) || trim($query) === '' || strlen($query) > 200 ||
             !is_string($page) || !preg_match('/\A[1-9][0-9]{0,2}\z/', $page) || (int) $page > 500) {
             reply(400, ['error' => 'invalid_search']);
         }
-        $path = '/search/tv';
+        $isMovie = $route === 'search_movie';
+        $yearKey = $isMovie ? 'year' : 'first_air_date_year';
+        $year = $_GET[$yearKey] ?? '';
+        if (!is_string($year) || ($year !== '' && !preg_match('/\A[1-9][0-9]{3}\z/', $year))) {
+            reply(400, ['error' => 'invalid_year']);
+        }
+        if ($year !== '') {
+            $params[$yearKey] = $year;
+        }
+        $path = $isMovie ? '/search/movie' : '/search/tv';
         $params += ['query' => trim($query), 'page' => $page, 'include_adult' => 'false'];
         break;
     case 'series':

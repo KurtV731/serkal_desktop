@@ -1231,6 +1231,26 @@
     .liMeta .amSym { min-width: 12px; }
 
     #pDetails .panelBody { padding: 6px 8px; }
+    #startMotifImage { display: none; }
+    #pDetails.has-start-motif:not(.has-detail-selection) .panelBody > .block { display: none; }
+    #pDetails.has-start-motif:not(.has-detail-selection) #startMotifImage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-height: 480px;
+      object-fit: contain;
+      object-position: center;
+    }
+    #startMotifChoice {
+      display: block;
+      width: 100%;
+      padding: .5em;
+      font: inherit;
+      color: CanvasText;
+      background: Canvas;
+    }
+    #startMotifLabel { display: block; margin-top: .75em; }
+
     #pDetails .block { margin-bottom: 7px; border-radius: 9px; }
     #pDetails .blockHead { padding: 5px 9px; font-size: 12px; letter-spacing: 0.1px; }
     #pDetails .blockBody { padding: 6px 8px; }
@@ -1954,6 +1974,7 @@
       <section class="panel" id="pDetails">
         <div class="panelHeader">STAFFELDETAILS</div>
         <div class="panelBody">
+          <img id="startMotifImage" alt="">
 
           <div class="block detailsStatusBlock">
             <div class="blockHead" id="hdDetStatus">Status</div>
@@ -2082,6 +2103,15 @@
 <dialog id="appMenuDialog" aria-labelledby="appMenuTitle">
   <div class="appMenuHeading"><h2 id="appMenuTitle"></h2><button id="btnAppMenuClose" type="button" class="btnSmall"></button></div>
   <div class="appMenuActions"><button id="btnSaveDock" class="btnSmall btnPrimary" type="button" title="">💾 Speichern</button><button class="btnSmall" id="btnArchiveSync" type="button"></button><button class="btnSmall" id="btnArchiveReload" type="button" title=""></button><button id="btnWartung" class="btnSmall" type="button" title=""></button><button id="btnSharedKeyDock" class="btnSmall" type="button">API-Key</button><button id="btnGoogleConnectionDock" class="btnSmall" type="button" style="display:none"></button></div>
+  <label id="startMotifLabel" for="startMotifChoice"></label>
+  <select id="startMotifChoice">
+    <option value="auto" id="startMotifAuto"></option>
+    <option value="off" id="startMotifOff"></option>
+    <option value="christmas">Christmas Edition</option>
+    <option value="new-year">New Year Edition</option>
+    <option value="easter">Easter Edition</option>
+    <option value="holiday">Holiday Edition</option>
+  </select>
 </dialog>
     <div id="logPanel" class="logPanel" aria-label="">
       <div id="logPanelResizeHandle" class="logPanelResizeHandle" role="separator" aria-orientation="horizontal"
@@ -2211,6 +2241,7 @@
     </section>
   </div>
   <script src="../common/entry-flow.js"></script>
+  <script src="start-motifs.js"></script>
   <script>
   (function(){
     var SETUP_I18N={
@@ -4093,6 +4124,7 @@ const I18N = {
     SEARCH_TYPE_TV: 'Serie',
     SEARCH_TYPE_MOVIE: 'Film',
     SEARCH_RELEASE_DATE: 'Veröffentlichung',
+    START_MOTIF_LABEL: 'Startmotiv', START_MOTIF_AUTO: 'Automatisch nach Datum', START_MOTIF_OFF: 'Aus',
     SEARCH_PARTIAL: 'Ein Teil der Treffer konnte nicht geladen werden.',
     SEARCH_FILM_PREVIEW: 'Filmvorschau',
     TAKEN_OK: 'ܢ✓ übernommen.',
@@ -4458,6 +4490,7 @@ const I18N = {
     SEARCH_TYPE_TV: 'Series',
     SEARCH_TYPE_MOVIE: 'Film',
     SEARCH_RELEASE_DATE: 'Release date',
+    START_MOTIF_LABEL: 'Startup artwork', START_MOTIF_AUTO: 'Automatic by date', START_MOTIF_OFF: 'Off',
     SEARCH_PARTIAL: 'Some results could not be loaded.',
     SEARCH_FILM_PREVIEW: 'Film preview',
     TAKEN_OK: 'Applied.',
@@ -5848,6 +5881,9 @@ const I18N_MAP = [
   { sel: '#btnAppMenu', text:'APP_MENU' },
   { sel: '#appMenuTitle', text:'APP_MENU_TITLE' },
   { sel: '#btnAppMenuClose', text:'APP_MENU_CLOSE' },
+  { sel: '#startMotifLabel', text:'START_MOTIF_LABEL' },
+  { sel: '#startMotifAuto', text:'START_MOTIF_AUTO' },
+  { sel: '#startMotifOff', text:'START_MOTIF_OFF' },
   { sel: '#btnMaintenanceLast', text:'MAINT_EXTRA_0' },
   { sel: '#btnMaintenanceOutlook', text:'MAINT_OUTLOOK' },
   { sel: '#btnIntensiveAnalysis', text:'MAINT_INTENSIVE' },
@@ -7153,6 +7189,7 @@ function uiSetTaken_(txt, kind) {
  * @loeschung nein
  */
     function uiResetDetails_() {
+      document.getElementById('pDetails').classList.remove('has-detail-selection');
       // Mittelspalte wieder in Grundzustand setzen
       try {
         const status = document.getElementById('detailsStatus');
@@ -8067,6 +8104,7 @@ function renderArchivList() {
  * @loeschung nein
  */
 function fillDetailsFromPreview_(p) {
+  document.getElementById('pDetails').classList.add('has-detail-selection');
   uiLogSheet('fillDetailsFromPreview_ called');
   try { traceUI_('fillDetailsFromPreview_ INPUT', p || {}); } catch (_e0) {}
   const pp = mergePreviewData_(state && state.currentPreview ? state.currentPreview : null, p || null);
@@ -8362,6 +8400,7 @@ function updateInfoFromPreview_(p) {
  * @loeschung nein
  */
 function fillDetailsFromArchiv_(it) {
+  document.getElementById('pDetails').classList.add('has-detail-selection');
   try { traceUI_('fillDetailsFromArchiv_ INPUT', it || {}); } catch (_eIn) {}
   try { state.currentPreview = null; } catch (e) {}
   try { setInfoBox_(false); setEntryBlocked(false); } catch (e) {}
@@ -8626,7 +8665,7 @@ clearPreview();
           state.phase = 'idle';
           state.searchDirty = false;
           updateMainUi_();
-          if (res?.incomplete) uiStatus(t('SEARCH_PARTIAL'), {spinner:false, kind:'warn'});
+          if (res?.ok === false || res?.incomplete) uiStatus(t('SEARCH_PARTIAL'), {spinner:false, kind:'warn'});
           else uiStatusNoHit_();
           uiSetBusy_(false);
           uiSetHitInfo_();
