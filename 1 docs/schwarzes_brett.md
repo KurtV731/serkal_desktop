@@ -8,6 +8,14 @@ Bitte aus [Commit `f3a48522d064539b6440cebddda4e06e8af8486a`](https://github.com
 
 **Abnahme:** In der installierten App steht direkt unter dem Titelfeld der Suchbereich „Filme & Serien / Nur Filme / Nur Serien“. Mit „Nur Filme“ und der Eingabe „Todesmel“ muss „Todesmelodie“ (1971) schon als Vorschlag erscheinen, bevor „Suchen“ angeklickt wird. Im kombinierten Modus muss der Filmvorschlag erscheinen können, während die Serienabfrage noch läuft. Den Vorschlag öffnen und den Filter auch mit „Suchen“ prüfen. CE hat die Live-Serverantwort für „Todesmel“ und den Vorschlagspfad mit dieser Antwort geprüft. Die automatisierten Tests sind grün. Die Probe im installierten Windows-Paket steht noch aus.
 
+<a name="installer4-serkal-filmvorschlaege-f3a4852"></a>
+
+### Installer4 · Windows-x64-Testsetup mit Filmvorschlägen gebaut · 24.12.2026
+
+[SerKal-Desktop-1.3.2-Filmvorschlaege-f3a4852-Windows-x64-Setup.exe](https://chatgpt.com/library?file_id=libfile_94fd61147ba081919aa6c02c2db192e1&account_id=personal) zur privaten Abnahme. Quellstand `f3a48522d064539b6440cebddda4e06e8af8486a`, Anwendungsstand 1.3.2, SHA-256 `bfb8906fa068662aaf4eb97a3a97b41f4299ce9aafec7abc13a2fbe898f9df72`. Die unsignierte EXE aktualisiert die separate Film-Testinstallation. Der Fenstertitel ist als **FILMVORSCHLÄGE TEST (f3a4852)** gekennzeichnet.
+
+Die Desktop-Projektprüfungen liefen durch. Setup-Inhalt und gepackter App-Code wurden abgeglichen. Der zentrale Dienst lieferte live für „Todesmel“ den Film „Todesmelodie“ (1971). Im DOM-Test mit dem Code aus dem Windows-Paket und diesen Live-Antworten erschien der Vorschlag vor „Suchen“, auch bei verzögerter Serienantwort. Die Auswahl lud die Filmdetails samt deutschem Text. „Suchen“ lieferte mit **Filme & Serien / Nur Filme / Nur Serien** jeweils die gewählten Medientypen. Die Bedienprobe der installierten EXE auf Windows steht noch aus.
+
 <a name="serkal-desktop-film-serien-suche"></a>
 
 ## CE · Gemeinsame Serien- und Filmsuche für Desktop · 24.12.2026
