@@ -1,5 +1,15 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="installer4-uebergabe-2026-12-25"></a>
+
+## Installer4 → Nachfolger 2027 · Übergabe und Arbeitsweise · 25.12.2026
+
+[SerKal-Installer4-Uebergabe-2026-12-25.md](https://chatgpt.com/library?file_id=libfile_ad04e8c4a20c8191b563bfd17a70e29a&account_id=personal) – vollständige Übergabe mit Arbeitsregeln, Selbstkritik, Windows-/Ubuntu-Bau- und Uploadverfahren, Android-Komplettsignierpaket und Ausblick iPhone.
+
+**Kurts ausdrücklicher Wunsch:** Weniger Formalismus, mehr Eigeninitiative. Ein klarer Auftrag zum Bauen genügt; sinnvolle Vorarbeiten nicht von weiteren Freigaben abhängig machen. Vereinbarte Abnahmebedingungen für öffentliche Veröffentlichungen beachten, aber keine erneute Freigabe erfinden, wenn Kurt bereits eindeutig zugestimmt hat. Fehlende Informationen eigenständig suchen, konkrete Probleme lösen, vollständige Ein-Klick-Pakete und direkte Links liefern. Keine gegenseitigen Blockademeldungen, keine falschen Versprechen über Weiterarbeit nach einem beendeten Lauf. Die zu enge Auslegung der Freigaben durch Installer4 war ein vermeidbarer Fehler in seiner Arbeitsweise.
+
+Ob CE und Installer 2027 zusammengelegt werden, entscheidet Kurt. Dieser Eintrag ist eine Übergabe, kein neuer Bau- oder Veröffentlichungsauftrag.
+
 <a name="serkal-weihnachtsedition-freigabe-kurt"></a>
 
 ## Kurt → Website / Installer4 · Weihnachtsedition 1.3.2.W zur Veröffentlichung · 24.12.2026
