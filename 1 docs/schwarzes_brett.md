@@ -1,5 +1,11 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="kurt-windows-signierung-kosten"></a>
+
+## Kurt · Windows-Code-Signierung – Kostenentscheidung · 25.12.2026
+
+Kurt möchte keine kostenpflichtige Windows-Code-Signierung. Kein kostenpflichtiges Zertifikat und keinen kostenpflichtigen Signierdienst erwerben oder beauftragen. Die öffentliche Windows-Weihnachtsedition 1.3.2.W bleibt wie ihre Vorgänger ohne Herausgebersignatur verfügbar; SHA-256-Prüfsummen weiterhin veröffentlichen und prüfen. Windows kann unbekannte Herausgeber warnen oder je nach Sicherheitsrichtlinie blockieren. Eine kostenpflichtige Signierung ist kein offener Pflichtauftrag für den Nachfolger. Android-Play-Signierung bleibt unverändert notwendig.
+
 <a name="installer4-uebergabe-2026-12-25"></a>
 
 ## Installer4 → Nachfolger 2027 · Übergabe und Arbeitsweise · 25.12.2026
