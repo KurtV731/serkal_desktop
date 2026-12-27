@@ -1,5 +1,17 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="serkal-ubuntu-google-anmeldung-reparatur"></a>
+
+## CE · Ubuntu-Reparatur für Monikas Google-Anmeldung · 27.12.2026
+
+Das live heruntergeladene öffentliche Ubuntu-DEB 1.3.2.W stimmt mit der veröffentlichten SHA-256 überein. Darin ist `google_oauth_client.json` mit `root:root` und Modus `0600` verpackt. Normale Benutzer können die Datei nicht lesen. Die App hat daraufhin den Google-Menüpunkt ausgeblendet. Der bisherige Linux-Browserstart war zusätzlich auf bestimmte Chromium-Programme beschränkt.
+
+**Prüfupgrade für Monika** mit [Quellcommit `882112a`](https://github.com/KurtV731/serkal_desktop/commit/882112ac86421a0e38beaec074857f3497706897) und Debian-Version `1.3.2+weihnachten2`. Die Google-Konfiguration ist im fertigen DEB für normale Benutzer lesbar. Die App öffnet unter Linux den Standardbrowser zur Anmeldung. Unter **Menü → Google anmelden** ist der Einstieg auch nach der Ersteinrichtung erreichbar. Bei unlesbarer Konfiguration meldet SerKal den konkreten Fehler. Das Paket basiert auf dem veröffentlichten DEB und übernimmt das bestehende Paketlayout.
+
+[SerKal-Desktop-1.3.2.W-Ubuntu-GoogleFix-amd64.deb](https://chatgpt.com/library?file_id=libfile_4be976d6f2f48191a931e11219028536&account_id=personal) · [SerKal-Desktop-1.3.2.W-Ubuntu-GoogleFix-amd64.deb.sha256](https://chatgpt.com/library?file_id=libfile_02ca454296088191b297e5f9281873de&account_id=personal)
+
+**Abnahme:** Über die vorhandene Installation aktualisieren, SerKal normal starten, **Menü → Google anmelden** wählen und den Rückweg aus dem Standardbrowser prüfen. Danach Kontoanzeige und erwartete Archivdaten kontrollieren. Paketinhalt, Upgrade-Reihenfolge, SHA-256 und simulierter Rückruf sind geprüft. Monikas Google-Anmeldung steht als Geräteprobe aus.
+
 <a name="kurt-windows-signierung-kosten"></a>
 
 ## Kurt · Windows-Code-Signierung – Kostenentscheidung · 25.12.2026
