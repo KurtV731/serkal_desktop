@@ -2111,7 +2111,7 @@
 
 <dialog id="appMenuDialog" aria-labelledby="appMenuTitle">
   <div class="appMenuHeading"><h2 id="appMenuTitle"></h2><button id="btnAppMenuClose" type="button" class="btnSmall"></button></div>
-  <div class="appMenuActions"><button id="btnSaveDock" class="btnSmall btnPrimary" type="button" title="">💾 Speichern</button><button class="btnSmall" id="btnArchiveSync" type="button"></button><button class="btnSmall" id="btnArchiveReload" type="button" title=""></button><button id="btnWartung" class="btnSmall" type="button" title=""></button><button id="btnSharedKeyDock" class="btnSmall" type="button">API-Key</button><button id="btnGoogleConnectionDock" class="btnSmall" type="button" style="display:none"></button></div>
+  <div class="appMenuActions"><button id="btnSaveDock" class="btnSmall btnPrimary" type="button" title="">💾 Speichern</button><button class="btnSmall" id="btnArchiveSync" type="button"></button><button class="btnSmall" id="btnArchiveReload" type="button" title=""></button><button id="btnWartung" class="btnSmall" type="button" title=""></button><button id="btnSharedKeyDock" class="btnSmall" type="button">API-Key</button><button id="btnGoogleConnectionDock" class="btnSmall" type="button" data-google-connect-label></button></div>
   <label id="startMotifLabel" for="startMotifChoice"></label>
   <select id="startMotifChoice">
     <option value="auto" id="startMotifAuto"></option>
@@ -4239,6 +4239,7 @@ const I18N = {
     TMDB_ACCESS_PERSONAL: 'persönlich',
     TMDB_ACCESS_UNCONFIGURED: 'Nicht eingerichtet',
     TMDB_ACCESS_ACTIVE: 'aktiv',
+    TMDB_ACCESS_CONNECT_GOOGLE: 'Google anmelden',
     TMDB_ACCESS_RECONNECT_GOOGLE: 'Google-Verbindung erneuern',
     TMDB_ACCESS_RECONNECT_GOOGLE_HINT: 'Erneute Google-Anmeldung mit Abgleich von Archiv und persönlichem API-Key.',
     TMDB_ACCESS_TITLE: 'API-Key',
@@ -4617,6 +4618,7 @@ const I18N = {
     TMDB_ACCESS_PERSONAL: 'personal',
     TMDB_ACCESS_UNCONFIGURED: 'Not configured',
     TMDB_ACCESS_ACTIVE: 'active',
+    TMDB_ACCESS_CONNECT_GOOGLE: 'Sign in to Google',
     TMDB_ACCESS_RECONNECT_GOOGLE: 'Reconnect Google',
     TMDB_ACCESS_RECONNECT_GOOGLE_HINT: 'Signs in to Google again and synchronizes the archive and personal API key.',
     TMDB_ACCESS_TITLE: 'API key',
@@ -5932,6 +5934,7 @@ const I18N_MAP = [
   { sel: '#btnAppMenu', text:'APP_MENU' },
   { sel: '#appMenuTitle', text:'APP_MENU_TITLE' },
   { sel: '#btnAppMenuClose', text:'APP_MENU_CLOSE' },
+  { sel: '[data-google-connect-label]', text:'TMDB_ACCESS_CONNECT_GOOGLE' },
   { sel: '#startMotifLabel', text:'START_MOTIF_LABEL' },
   { sel: '#startMotifAuto', text:'START_MOTIF_AUTO' },
   { sel: '#startMotifOff', text:'START_MOTIF_OFF' },
@@ -10911,8 +10914,7 @@ try {
       button.textContent = info.configured ? `API-Key (${active}: ${label})` : `API-Key (${label})`;
       const googleConnection = document.getElementById('btnGoogleConnectionDock');
       if (googleConnection) {
-        googleConnection.style.display = info.googleKeyAvailable ? '' : 'none';
-        googleConnection.textContent = t('TMDB_ACCESS_RECONNECT_GOOGLE');
+        googleConnection.textContent = t(accounts.length ? 'TMDB_ACCESS_RECONNECT_GOOGLE' : 'TMDB_ACCESS_CONNECT_GOOGLE');
         googleConnection.title = t('TMDB_ACCESS_RECONNECT_GOOGLE_HINT');
       }
     } catch {

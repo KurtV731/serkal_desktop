@@ -2055,7 +2055,13 @@ function googleOauthClientConfig_() {
     if (!file || !fs.existsSync(file)) {
         throw new Error(bt_("GOOGLE_OAUTH_MISSING"));
     }
-    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    let raw;
+    try {
+        raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch (error) {
+        if (error.code === "EACCES") throw new Error(bt_("GOOGLE_OAUTH_UNREADABLE"));
+        throw error;
+    }
     const cfg = raw.installed || raw.web || raw;
     const clientId = String(cfg.client_id || "").trim();
     const clientSecret = String(cfg.client_secret || "").trim();
@@ -2239,10 +2245,16 @@ function googleOauthBrowserLogin_(cfg, options = {}) {
                 }).then(()=>{
                     if(!finished)finish(Object.assign(new Error(bt_("GOOGLE_CANCEL_PAGE")),{code:"SHARED_KEY_CANCELLED"}),null,server);
                 }).catch(err=>finish(err,null,server));
-                const opened=await require("../common/google-auth-window").open(authUrl.toString(),{
-                    area:screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea,
-                    marker:browserMarker,startUrl:redirectUri+"/google-start?state="+encodeURIComponent(state)
-                });
+                let opened;
+                if (process.platform === "linux") {
+                    await shell.openExternal(authorizationUrl);
+                    opened = {browser:"default"};
+                } else {
+                    opened = await require("../common/google-auth-window").open(authorizationUrl,{
+                        area:screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea,
+                        marker:browserMarker,startUrl:redirectUri+"/google-start?state="+encodeURIComponent(state)
+                    });
+                }
                 if(finished)return;
                 browserOpened=true;browserReady=true;
                 logWrite_("INFO","GOOGLE","Google sign-in opened in separate browser window",{browser:opened.browser});

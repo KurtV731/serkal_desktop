@@ -14,6 +14,14 @@ if (!fs.existsSync(googleOauthSource)) {
 }
 
 module.exports = {
+  hooks: {
+    postPackage: async (_config, { platform, outputPaths }) => {
+      if (platform !== 'linux') return;
+      for (const dir of outputPaths) {
+        fs.chmodSync(path.join(dir, 'resources', 'google_oauth_client.json'), 0o644);
+      }
+    },
+  },
   packagerConfig: {
     asar: true,
 

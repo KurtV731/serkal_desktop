@@ -23,10 +23,11 @@ const windowPolicy=require('../2 src/common/google-auth-window');
  // Exercise the actual production OAuth server/PKCE/state/token/return path.
  const source=fs.readFileSync(path.join(__dirname,'../2 src/backend/main.js'),'utf8');
  const production=source.slice(source.indexOf('function googleOauthBrowserLogin_('),source.indexOf('\nfunction googleSharedKeyTokenFile_'));
- for(const outcome of ['success','cancel','failure','launch-error','timeout','dialog-cancel']){
+ for(const outcome of ['success','cancel','failure','launch-error','timeout','dialog-cancel','linux']){
   let authorization,tokenWrites=0,focused=0,timer,cancelDialog,received;
   const context={require:name=>{assert(name.endsWith('google-auth-window'));return {...windowPolicy,open:async url=>{authorization=new URL(url);if(outcome==='launch-error')throw Error('launch failed');return {browser:'test-browser'};}};},
    crypto,http,URL,Date,Promise,Error,Object,AbortController,serkalMainWindow_:null,
+   process:{platform:outcome==='linux'?'linux':'win32'}, shell:{openExternal:async url=>{authorization=new URL(url);}},
    dialog:{showMessageBox:(_parent,options)=>new Promise(resolve=>{cancelDialog=resolve;options.signal.addEventListener('abort',()=>resolve({response:0}));})},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{},
    screen:{getDisplayNearestPoint:()=>({workArea:{x:0,y:0,width:1280,height:900}}),getCursorScreenPoint:()=>({x:1,y:1})},
    googleOauthWriteToken_:()=>tokenWrites++,GOOGLE_CALENDAR_SCOPES:['calendar'],googleOauthTokenHasRequiredScope_:()=>true,
@@ -43,7 +44,7 @@ const windowPolicy=require('../2 src/common/google-auth-window');
    received=await fetch(callback).then(async r=>({status:r.status,body:await r.text()}));
   }
   const actual=await result;
-  if(outcome==='success'){assert(actual.value);assert.equal(tokenWrites,1);assert.equal(received.status,200);assert(received.body.includes('window.close()'));assert(!received.body.includes('secret'));}
+  if(outcome==='success'||outcome==='linux'){assert(actual.value);assert.equal(tokenWrites,1);assert.equal(received.status,200);assert(received.body.includes('window.close()'));assert(!received.body.includes('secret'));}
   else {assert(actual.error);assert.equal(tokenWrites,0);}
   assert.equal(focused,outcome==='launch-error'?0:1);
  }
