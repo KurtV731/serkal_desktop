@@ -1,0 +1,4 @@
+sourceCommit=fbe5ff95a884afcbcaf6761f5c5a7496f0f6da17
+versionName=1.3.2.W
+versionCode=65
+applicationId=de.serkal.android.preview.v005
