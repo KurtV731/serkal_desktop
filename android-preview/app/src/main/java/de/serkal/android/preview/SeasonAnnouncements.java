@@ -15,7 +15,7 @@ final class SeasonAnnouncements {
  }
  static List<JSONObject> desired(JSONArray entries)throws Exception{
   Map<String,JSONObject> wanted=new LinkedHashMap<>();
-  for(int i=0;i<entries.length();i++){JSONObject e=entries.getJSONObject(i);JSONArray list=e.optJSONArray("announcements");if(list==null)continue;
+  for(int i=0;i<entries.length();i++){JSONObject e=entries.getJSONObject(i);if(MovieArchive.isMovie(e))continue;JSONArray list=e.optJSONArray("announcements");if(list==null)continue;
    for(int j=0;j<list.length();j++){JSONObject a=list.getJSONObject(j);JSONArray history=a.optJSONArray("history");String d=date(a,"date");
     if(d.isEmpty() && history!=null)for(int k=history.length()-1;k>=0;k--){d=date(history.getJSONObject(k),"to");if(!d.isEmpty())break;}if(d.isEmpty())continue;
     boolean en=a.optString("language").equals("en");String key=e.getInt("tmdbId")+String.format(Locale.ROOT,":S%02d",a.getInt("season"));

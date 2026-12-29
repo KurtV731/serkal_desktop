@@ -78,6 +78,9 @@ final class ArchiveCodec {
             JSONObject file=files.getJSONObject(i);String base=file.getString("name").replaceFirst("(?i)\\.txt$","");
             Matcher title=Pattern.compile("^(.*) \\((\\d{4})\\)$").matcher(base);String name=base,year="";if(title.matches()){name=title.group(1);year=title.group(2);}
             for(String raw:file.getString("content").split("\\r?\\n")) {
+                if(raw.trim().startsWith("F;") && base.matches("Film - [0-9]+")) {
+                    JSONObject movie=MovieArchive.read(file.getString("name"),raw);if(movie!=null)out.put(movie);continue;
+                }
                 if(!raw.trim().matches("(?i)^S\\d{1,3}(\\b|;|\\|).*$"))continue;
                 Map<String,String> f=fields(raw);String anchor=f.getOrDefault("startOriginal",f.getOrDefault("start",""));
                 JSONArray original=dates(f.getOrDefault("dates",""),anchor),de=dates(f.getOrDefault("datesDE",""),f.getOrDefault("startDE",anchor));
@@ -113,6 +116,7 @@ final class ArchiveCodec {
         f.put("note",encode(note));f.put("manualFlags",String.valueOf(flags));
     }
     static JSONObject edit(JSONObject original,String action,JSONObject payload) throws Exception {
+        if(MovieArchive.isMovie(payload))return MovieArchive.edit(original,action,payload);
         JSONObject r=new JSONObject(original.toString());JSONArray files=r.getJSONArray("files");int id=payload.getInt("tmdbId");
         if(id<=0)throw new Exception("COPY_INVALID");String season=action.equals("insert")?String.format(Locale.ROOT,"S%02d",payload.getInt("staffelNummer")):payload.getString("seasonLabel");
         if(!Arrays.asList("insert","notes","delete","seen").contains(action))throw new Exception("COPY_INVALID");

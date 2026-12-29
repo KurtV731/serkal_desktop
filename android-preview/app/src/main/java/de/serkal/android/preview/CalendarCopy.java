@@ -17,7 +17,7 @@ final class CalendarCopy {
     static List<JSONObject> desired(JSONObject record) throws Exception {
         List<JSONObject> events=new ArrayList<>();JSONArray entries=ArchiveCodec.entries(record);String year=String.valueOf(Calendar.getInstance().get(Calendar.YEAR));
         for(int n=0;n<entries.length();n++){
-            JSONObject e=entries.getJSONObject(n);if(e.optBoolean("announcementOnly"))continue;JSONArray dates=e.getJSONArray("dates");boolean current=false;
+            JSONObject e=entries.getJSONObject(n);if(MovieArchive.isMovie(e)||e.optBoolean("announcementOnly"))continue;JSONArray dates=e.getJSONArray("dates");boolean current=false;
             for(int i=0;i<dates.length();i++)if(dates.getString(i).substring(0,4).compareTo(year)>=0)current=true;
             if(!current || e.optInt("tmdbId")<=0)continue;
             for(int i=0;i<dates.length();){int last=i;while(last+1<dates.length() && dates.getString(last+1).equals(dates.getString(i)))last++;
@@ -47,7 +47,7 @@ final class CalendarCopy {
             JSONArray events=r.optJSONArray("items");if(events!=null)for(int i=0;i<events.length();i++)remote.add(events.getJSONObject(i));page=r.optString("nextPageToken");
         }while(!page.isEmpty());
         Set<String> past=new HashSet<>();JSONArray entries=ArchiveCodec.entries(record);String year=String.valueOf(Calendar.getInstance().get(Calendar.YEAR));
-        for(int i=0;i<entries.length();i++){JSONObject e=entries.getJSONObject(i);JSONArray dates=e.getJSONArray("dates");boolean current=false;for(int j=0;j<dates.length();j++)if(dates.getString(j).substring(0,4).compareTo(year)>=0)current=true;
+        for(int i=0;i<entries.length();i++){JSONObject e=entries.getJSONObject(i);if(MovieArchive.isMovie(e))continue;JSONArray dates=e.getJSONArray("dates");boolean current=false;for(int j=0;j<dates.length();j++)if(dates.getString(j).substring(0,4).compareTo(year)>=0)current=true;
             if(dates.length()>0 && !current)past.add(e.getInt("tmdbId")+":"+e.getString("seasonLabel"));}
         Map<String,JSONObject> desired=new LinkedHashMap<>();for(JSONObject e:wanted)desired.put(key(e),e);Set<String> seen=new HashSet<>();List<JSONObject> actions=new ArrayList<>();
         for(JSONObject e:remote){if(scopes!=null&&!scopes.contains(CalendarScope.group(e)))continue;JSONObject p=e.getJSONObject("extendedProperties").getJSONObject("private");String k=key(e);JSONObject target=desired.get(k);

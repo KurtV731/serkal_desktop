@@ -32,6 +32,10 @@ class TmdbClient {
         String route;
         if (path.equals("search/tv")) {
             route = "search";
+        } else if (path.equals("search/movie")) {
+            route="search_movie";
+        } else if (path.matches("movie/[0-9]+")) {
+            route="movie&id="+path.substring(6);
         } else if (path.matches("tv/[0-9]+(?:/season/[0-9]+|/watch/providers)?")) {
             String[] parts = path.split("/");
             if (parts.length == 2) route = "series";
@@ -133,6 +137,25 @@ class TmdbClient {
         }
     }
 
+    JSONObject movieDetails(int id,boolean english)throws Exception{
+        JSONObject d=get("movie/"+id,"language="+(english?"en-US":"de-DE"));
+        return movie(d);
+    }
+    private JSONObject movie(JSONObject d)throws Exception{
+        return d.put("mediaType","movie").put("name",d.optString("title",d.optString("original_title")))
+            .put("first_air_date",d.optString("release_date"));
+    }
+    List<JSONObject> searchMovies(String query,boolean english,String year)throws Exception{
+        String input=query.trim();
+        if(input.matches("[0-9]{1,9}"))try{return Collections.singletonList(movieDetails(Integer.parseInt(input),english));}catch(Exception e){if(!"HTTP 404".equals(e.getMessage()))throw e;}
+        JSONObject response=get("search/movie","language="+(english?"en-US":"de-DE")+"&include_adult=false&query="+URLEncoder.encode(input,"UTF-8")+(year.isEmpty()?"":"&year="+URLEncoder.encode(year,"UTF-8"))+"&page=1");
+        LinkedHashMap<Integer,JSONObject> unique=new LinkedHashMap<>();
+        JSONArray entries=response.optJSONArray("results");
+        if(entries!=null)for(int i=0;i<entries.length();i++){JSONObject e=entries.getJSONObject(i);if(e.optInt("id")>0)unique.put(e.optInt("id"),movie(e));}
+        List<JSONObject> result=new ArrayList<>(unique.values());String normalized=normalize(query);
+        result.sort((a,b)->Integer.compare(rank(a,normalized),rank(b,normalized)));
+        return new ArrayList<>(result.subList(0,Math.min(6,result.size())));
+    }
     static String normalize(String value) {
         return Normalizer.normalize(value, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
     }

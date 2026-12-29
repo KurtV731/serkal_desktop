@@ -664,12 +664,13 @@ public class MainActivity extends Activity {
         if (id <= 0 || activeTmdbAccess().isEmpty()) return;
         final int generation = posterGeneration, account = googleGeneration;
         final String key = activeTmdbAccess();
+        final boolean movie=selectedMovie();
         final ImageView target = posterImage;
         posterStatus.setText(english ? "Loading image…" : "Bild wird geladen…");
         pictures.execute(() -> {
             try {
                 String path = knownPath;
-                if (path == null) path = activeTmdbClient(key).details(id, false).optString("poster_path");
+                if (path == null) path = (movie?activeTmdbClient(key).movieDetails(id,false):activeTmdbClient(key).details(id, false)).optString("poster_path");
                 if (!PosterClient.validPath(path)) throw new Exception("NO_POSTER");
                 Bitmap bitmap = posterCache.get(path);
                 if (bitmap == null) {
@@ -701,6 +702,10 @@ public class MainActivity extends Activity {
     private final ExecutorService maintenanceWorker = Executors.newSingleThreadExecutor();
     private boolean maintenanceBusy;
     private final ExecutorService network = Executors.newSingleThreadExecutor();
+    private final ExecutorService movieNetwork = Executors.newSingleThreadExecutor();
+    private int mediaFilter=0;
+    private String mediaFilterLabel(){return english?new String[]{"Movies & series","Movies only","Series only"}[mediaFilter]:new String[]{"Filme & Serien","Nur Filme","Nur Serien"}[mediaFilter];}
+    private boolean selectedMovie(){return MovieArchive.isMovie(selectedDetail)||MovieArchive.isMovie(selectedArchiveEntry);}
     private int requestGeneration = 0;
     private static final String CENTRAL_TMDB = "serkal-central";
     private String credential = "";
@@ -814,19 +819,20 @@ public class MainActivity extends Activity {
         org.json.JSONArray entries=archiveSnapshot.optJSONArray("entries");
         archiveStatus.setText("");archiveStatus.setVisibility(View.GONE);if(archiveCount!=null)archiveCount.setText(String.valueOf(entries.length()));
         if(entries.length()==0) archiveRows.addView(text(archiveText("EMPTY_ARCHIVE"),10,MUTED));
-        final boolean byDate=getPreferences(0).getString("archiveSort","date").equals("date");
+        final boolean byDate=getPreferences(0).getString("archiveSort","alpha").equals("date");
         String today=new java.text.SimpleDateFormat("yyyy-MM-dd",java.util.Locale.ROOT).format(new java.util.Date());
         for(JSONObject e:ArchiveOrder.sorted(entries,byDate,english)) {
+            if((mediaFilter==1&&!MovieArchive.isMovie(e))||(mediaFilter==2&&MovieArchive.isMovie(e)))continue;
             LinearLayout item=new LinearLayout(this);item.setOrientation(LinearLayout.HORIZONTAL);item.setGravity(Gravity.CENTER_VERTICAL);item.setBackgroundColor(CARD);item.setMinimumHeight(dp(32));
             LinearLayout.LayoutParams rowParams=new LinearLayout.LayoutParams(-1,-2);rowParams.setMargins(0,0,0,dp(1));item.setLayoutParams(rowParams);
             TextView title=text(ArchiveOrder.label(e,english),9.5f,TEXT);title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);item.addView(title,new LinearLayout.LayoutParams(0,-2,1));
             String iso=ArchiveOrder.start(e);String display=iso.isEmpty()?"—":iso.substring(8,10)+"."+iso.substring(5,7)+"."+iso.substring(0,4);
             if(e.optBoolean("announcementOnly"))display+=" (?)";
             TextView date=text(display,7.5f,MUTED);date.setSingleLine(true);date.setGravity(Gravity.RIGHT);item.addView(date,new LinearLayout.LayoutParams(dp(55),-2));
-            int status=ArchiveOrder.status(e,today);TextView mark=text(ArchiveOrder.icon(status),14,status==4?Color.rgb(40,170,110):status==3?RED:status==1?Color.rgb(210,160,30):BLUE);
+            int status=ArchiveOrder.status(e,today);TextView mark=text(MovieArchive.isMovie(e)?"●":ArchiveOrder.icon(status),14,status==4?Color.rgb(40,170,110):status==3?RED:status==1?Color.rgb(210,160,30):BLUE);
             mark.setGravity(Gravity.CENTER);mark.setContentDescription(archiveStatusLabel(e));item.addView(mark,new LinearLayout.LayoutParams(dp(27),dp(32)));
             item.setContentDescription(ArchiveOrder.label(e,english)+" · "+display+" · "+archiveStatusLabel(e));item.setOnClickListener(v->showArchiveEntry(e));
-            if(status==3 || status==4)mark.setOnClickListener(v->toggleArchiveSeen(e));
+            if(MovieArchive.isMovie(e)||status==3 || status==4)mark.setOnClickListener(v->toggleArchiveSeen(e));
             archiveRows.addView(item);
         }
     }
@@ -848,16 +854,17 @@ public class MainActivity extends Activity {
         tmdbReference.setEnabled(selectedTmdbId>0);
     }
     private void showTmdbLinks() {
-        if (selectedTmdbId > 0) openPublicLink(PublicLinks.series(selectedTmdbId, 0, english));
+        if (selectedTmdbId > 0) openPublicLink(selectedMovie()?"https://www.themoviedb.org/movie/"+selectedTmdbId:PublicLinks.series(selectedTmdbId, 0, english));
     }
 
     private void showArchiveEntry(JSONObject e) {
         showPanel_(1);
 
                 requestGeneration++; if(pendingSearch!=null) handler.removeCallbacks(pendingSearch);
-                selectedArchiveEntry=e; selectedTmdbId=e.optInt("tmdbId"); updateTmdbReference(); selectedName.setText(archiveTitle(e));
+                selectedArchiveEntry=e; selectedDetail=null; selectedTmdbId=e.optInt("tmdbId"); updateTmdbReference(); selectedName.setText(archiveTitle(e));
                 String description=e.optString((english ? "descEN" : "descDE"));
                 org.json.JSONArray dates=e.optJSONArray("dates");
+                if(MovieArchive.isMovie(e)){selectedInfo.setText(archiveStatusLabel(e)+" · "+(english?"Release: ":"Start: ")+e.optString("startOriginal")+"\n\n"+description);if(ownNote!=null)ownNote.setText(e.optString("note","—"));showPoster(selectedTmdbId,e.optString("posterPath").isEmpty()?null:e.optString("posterPath"));return;}
                 StringBuilder detail=new StringBuilder(archiveStatusLabel(e)+" · "+e.optString("seasonLabel"));
                 String providers=WatchProviders.text(e.optJSONObject("watchProviders"),e.optString("note"),english);
                 detail.append(archiveText("EPISODES")).append(e.optInt("eps"));
@@ -891,7 +898,7 @@ public class MainActivity extends Activity {
             refreshLocalCopy();
             if((action.equals("notes") || action.equals("seen")) && archiveSnapshot!=null){
                 org.json.JSONArray entries=archiveSnapshot.getJSONArray("entries");
-                for(int i=0;i<entries.length();i++){JSONObject entry=entries.getJSONObject(i);if(entry.optInt("tmdbId")==payload.getInt("tmdbId") && entry.optString("seasonLabel").equals(payload.getString("seasonLabel"))){showArchiveEntry(entry);break;}}
+                for(int i=0;i<entries.length();i++){JSONObject entry=entries.getJSONObject(i);if(entry.optInt("tmdbId")==payload.getInt("tmdbId") && MovieArchive.isMovie(entry)==MovieArchive.isMovie(payload) && entry.optString("seasonLabel").equals(payload.getString("seasonLabel"))){showArchiveEntry(entry);break;}}
             } else if(action.equals("insert") || action.equals("delete")){
                 resetSearch();
             }
@@ -933,6 +940,7 @@ public class MainActivity extends Activity {
     private String archiveTitle(JSONObject e){return ArchiveOrder.title(e,english);}
     private String archiveStatusLabel(JSONObject e){
         if(e.optInt("seen")==1)return english?"✓ Watched":"✓ Gesehen";
+        if(MovieArchive.isMovie(e)){String start=ArchiveOrder.start(e),today=new java.text.SimpleDateFormat("yyyy-MM-dd",java.util.Locale.ROOT).format(new java.util.Date());return start.isEmpty()?(english?"Date unknown":"Termin unbekannt"):start.compareTo(today)>0?(english?"Upcoming":"Geplant"):(english?"Unwatched":"Ungesehen");}
         org.json.JSONArray dates=e.optJSONArray("dates");if(dates==null || dates.length()==0)return english?"○ Waiting":"○ Wartet";
         String today=new java.text.SimpleDateFormat("yyyy-MM-dd",java.util.Locale.ROOT).format(new java.util.Date());
         if(dates.optString(0).compareTo(today)>0)return english?"◷ Upcoming":"◷ Geplant";
@@ -989,6 +997,7 @@ public class MainActivity extends Activity {
         JSONArray changes = new JSONArray();
         for (int i = 0; i < after.length(); i++) {
             JSONObject entry = after.getJSONObject(i);
+            if(MovieArchive.isMovie(entry))continue;
             JSONObject old = oldEntries.get(maintenanceEntryKey(entry));
             String title = entry.optString(en ? "titleEN" : "titleDE");
             if (title.isEmpty()) title = entry.optString("title");
@@ -1096,7 +1105,7 @@ public class MainActivity extends Activity {
     }
 
     private void toggleArchiveSeen(JSONObject entry){
-        try{sendRequest("seen",new JSONObject().put("tmdbId",entry.getInt("tmdbId")).put("seasonLabel",entry.getString("seasonLabel")).put("seen",entry.optInt("seen")!=1));}catch(Exception ignored){}
+        try{sendRequest("seen",new JSONObject().put("tmdbId",entry.getInt("tmdbId")).put("seasonLabel",entry.getString("seasonLabel")).put("mediaType",entry.optString("mediaType","tv")).put("seen",entry.optInt("seen")!=1));}catch(Exception ignored){}
     }
     private void showArchiveMenu() {
         LinearLayout items = new LinearLayout(this);
@@ -1249,6 +1258,23 @@ public class MainActivity extends Activity {
 
     private void prepareEntry() {
         if (!writeReady() || selectedTmdbId <= 0) return;
+        if(selectedMovie()){
+            if(selectedDetail==null)return;
+            final int id=selectedTmdbId,generation=googleGeneration,selection=++requestGeneration;
+            final String key=activeTmdbAccess();final boolean language=english;
+            final JSONObject chosen=selectedDetail;
+            movieNetwork.execute(()->{
+                try{
+                    TmdbClient tmdb=activeTmdbClient(key);
+                    JSONObject de=language?tmdb.movieDetails(id,false):chosen,en=language?chosen:tmdb.movieDetails(id,true);
+                    String start=chosen.optString("release_date");
+                    JSONObject payload=new JSONObject().put("mediaType","movie").put("tmdbId",id).put("titel",chosen.optString("name"))
+                     .put("year",start.length()>=4?start.substring(0,4):"").put("start",start).put("posterPath",chosen.optString("poster_path"))
+                     .put("titleDE",de.optString("name")).put("titleEN",en.optString("name")).put("descDE",de.optString("overview")).put("descEN",en.optString("overview"));
+                    handler.post(()->{if(generation==googleGeneration&&selection==requestGeneration&&!isFinishing())sendRequest("insert",payload);});
+                }catch(Exception e){showNetworkError(selection,e);}
+            });return;
+        }
         String preferred = seasonField == null ? "" : seasonField.getText().toString().trim();
         if (!preferred.isEmpty() && !preferred.matches("0*(?:[1-9][0-9]{0,2})")) {
             seasonField.setError(english ? "Enter a season from 1 to 999." : "Bitte eine Staffel von 1 bis 999 eingeben.");
@@ -1299,16 +1325,16 @@ public class MainActivity extends Activity {
         final JSONObject entry=selectedArchiveEntry;EditText input=new EditText(new android.view.ContextThemeWrapper(this, dark ? android.R.style.Theme_Material : android.R.style.Theme_Material_Light));input.setTextColor(TEXT);input.setText(entry.optString("note"));
         archiveDialogOpen=true;
         dialogBuilder().setTitle(english ? "Notes: Provider: … / OffsetDE: +1D" : "Notiz: Anbieter: … / OffsetDE: +1D").setView(input)
-            .setPositiveButton(english ? "Send" : "Senden",(d,w)->{try{sendRequest("notes",new JSONObject().put("tmdbId",entry.getInt("tmdbId")).put("seasonLabel",entry.getString("seasonLabel")).put("note",input.getText().toString()));}catch(Exception ignored){}})
+            .setPositiveButton(english ? "Send" : "Senden",(d,w)->{try{sendRequest("notes",new JSONObject().put("tmdbId",entry.getInt("tmdbId")).put("seasonLabel",entry.getString("seasonLabel")).put("mediaType",entry.optString("mediaType","tv")).put("note",input.getText().toString()));}catch(Exception ignored){}})
             .setNegativeButton(english ? "Cancel" : "Abbrechen",null).setOnDismissListener(_closedDialog -> archiveDialogOpen=false).show();
     }
     private void deleteArchiveSeries() {
         if(!writeReady() || selectedArchiveEntry==null)return;
         final JSONObject entry=selectedArchiveEntry;
         archiveDialogOpen=true;
-        dialogBuilder().setTitle(english ? "Clean up archived seasons?" : "Archivierte Staffeln bereinigen?")
-            .setMessage(entry.optString("title")+(english ? " – only the highest season other than the selected season remains, with its calendar entries. If no other season exists, the series is removed." : " – die ausgewählte Staffel wird entfernt. Nur die höchste der übrigen Staffeln mit ihren Kalendereinträgen bleibt erhalten. Ist keine weitere Staffel vorhanden, wird die Serie gelöscht."))
-            .setPositiveButton(english ? "Delete" : "Löschen",(d,w)->{try{sendRequest("delete",new JSONObject().put("tmdbId",entry.getInt("tmdbId")).put("seasonLabel",entry.getString("seasonLabel")));}catch(Exception ignored){}})
+        dialogBuilder().setTitle(MovieArchive.isMovie(entry)?(english?"Delete film?":"Film löschen?"):(english ? "Clean up archived seasons?" : "Archivierte Staffeln bereinigen?"))
+            .setMessage(entry.optString("title")+(MovieArchive.isMovie(entry)?"":english ? " – only the highest season other than the selected season remains, with its calendar entries. If no other season exists, the series is removed." : " – die ausgewählte Staffel wird entfernt. Nur die höchste der übrigen Staffeln mit ihren Kalendereinträgen bleibt erhalten. Ist keine weitere Staffel vorhanden, wird die Serie gelöscht."))
+            .setPositiveButton(english ? "Delete" : "Löschen",(d,w)->{try{sendRequest("delete",new JSONObject().put("tmdbId",entry.getInt("tmdbId")).put("seasonLabel",entry.getString("seasonLabel")).put("mediaType",entry.optString("mediaType","tv")));}catch(Exception ignored){}})
             .setNegativeButton(english ? "Cancel" : "Abbrechen",null).setOnDismissListener(_closedDialog -> archiveDialogOpen=false).show();
     }
 
@@ -1321,7 +1347,7 @@ public class MainActivity extends Activity {
         archiveGeneration++;
         handler.removeCallbacksAndMessages(null);
         if(archiveCopy!=null)archiveCopy.close();
-        network.shutdownNow(); maintenanceWorker.shutdownNow(); pictures.shutdownNow(); posterCache.evictAll(); posterGeneration++;
+        network.shutdownNow();movieNetwork.shutdownNow(); maintenanceWorker.shutdownNow(); pictures.shutdownNow(); posterCache.evictAll(); posterGeneration++;
         super.onDestroy();
     }
 
@@ -1487,19 +1513,21 @@ public class MainActivity extends Activity {
         if (activeTmdbAccess().isEmpty()) { showTmdbAccessMenu(); return; }
         final String key = activeTmdbAccess();
         statusText.setText(english ? "Searching…" : "Suche läuft…");
-        network.execute(() -> {
-            try {
-                List<JSONObject> results = activeTmdbClient(key).search(query, language, year);
-                handler.post(() -> {
-                    if (generation != requestGeneration) return;
-                    statusText.setText(results.isEmpty()
-                        ? (english ? "No results found." : "Keine Ergebnisse gefunden.")
-                        : (english ? "Tap a series." : "Serie antippen."));
-                    displayedResults = new java.util.ArrayList<>(results);
-                    renderSuggestions(results);
-                });
-            } catch (Exception error) { showNetworkError(generation, error); }
-        });
+        final int mode=mediaFilter;
+        final java.util.List<JSONObject> tv=new java.util.ArrayList<>(),films=new java.util.ArrayList<>();
+        final int[] remaining={mode==0?2:1}, failures={0};
+        java.util.function.BiConsumer<Boolean,java.util.List<JSONObject>> complete=(movie,results)->{
+            if(generation!=requestGeneration)return;
+            if(results==null)failures[0]++;else (movie?films:tv).addAll(results);
+            remaining[0]--;
+            displayedResults=new java.util.ArrayList<>(films);displayedResults.addAll(tv);
+            renderSuggestions(displayedResults);
+            statusText.setText(remaining[0]>0?(english?"Searching…":"Suche läuft…"):
+                failures[0]>0?(english?"Search incomplete. Retry.":"Suche unvollständig. Erneut versuchen."):
+                displayedResults.isEmpty()?(english?"No results found.":"Keine Ergebnisse gefunden."):(english?"Tap a title.":"Titel antippen."));
+        };
+        if(mode!=1)network.execute(()->{try{java.util.List<JSONObject> items=activeTmdbClient(key).search(query,language,year);handler.post(()->complete.accept(false,items));}catch(Exception e){handler.post(()->complete.accept(false,null));}});
+        if(mode!=2)movieNetwork.execute(()->{try{java.util.List<JSONObject> items=activeTmdbClient(key).searchMovies(query,language,year);handler.post(()->complete.accept(true,items));}catch(Exception e){handler.post(()->complete.accept(true,null));}});
     }
 
     private void renderSuggestions(List<JSONObject> results) {
@@ -1507,7 +1535,7 @@ public class MainActivity extends Activity {
         final String key = activeTmdbAccess(); final boolean language=english;
         for (JSONObject entry : results) {
                         String date = entry.optString("first_air_date");
-                        TextView result = row(entry.optString("name") +
+                        TextView result = row((MovieArchive.isMovie(entry)?"F ":"")+entry.optString("name") +
                             (date.length() >= 4 ? " · " + date.substring(0, 4) : ""), false);
                         result.setMinHeight(dp(40));
                         result.setOnClickListener(v -> selectSeries(entry, key, language));
@@ -1519,18 +1547,20 @@ public class MainActivity extends Activity {
         showPanel_(1);
         final int generation = ++requestGeneration;
         final int id = entry.optInt("id");
+        final boolean movie=MovieArchive.isMovie(entry);
         clearPoster(); selectedDetail=null; selectedArchiveEntry=null; selectedTmdbId=0;updateTmdbReference();
         selectedName.setText(entry.optString("name"));
-        statusText.setText(english ? "Loading series…" : "Serie wird geladen…");
-        network.execute(() -> {
+        statusText.setText(movie?(english?"Loading film…":"Film wird geladen…"):(english ? "Loading series…" : "Serie wird geladen…"));
+        (movie?movieNetwork:network).execute(() -> {
             try {
-                JSONObject detail = activeTmdbClient(key).details(id, language);
+                JSONObject detail = movie?activeTmdbClient(key).movieDetails(id,language):activeTmdbClient(key).details(id, language);
                 handler.post(() -> {
                     if (generation != requestGeneration) return;
                     selectedTmdbId = id; updateTmdbReference(); selectedArchiveEntry=null; selectedDetail=detail;
                     showPoster(id,detail.optString("poster_path"));
                     // Name is display text; the immutable TMDB ID is the identity.
                     selectedName.setText(detail.optString("name", entry.optString("name")));
+                    if(movie){selectedInfo.setText("TMDB "+id+" · "+(english?"Release: ":"Start: ")+detail.optString("release_date")+"\n"+detail.optString("overview"));statusText.setText(english?"Film loaded. Choose Add entry.":"Film geladen. Mit Eintrag übernehmen.");return;}
                     selectedInfo.setText("TMDB " + id + " · " + detail.optInt("number_of_seasons") +
                         (english ? " seasons" : " Staffeln") + "\n" + detail.optString("overview"));
                     statusText.setText(english ? "Series loaded. Choose Add entry." : "Serie geladen. Mit Eintrag übernehmen.");
@@ -1834,7 +1864,7 @@ public class MainActivity extends Activity {
         queryField.setPadding(dp(5),dp(2),dp(4),dp(2));
         queryField.setTextColor(TEXT);
         queryField.setHintTextColor(MUTED);
-        queryField.setHint(english ? "Series title" : "Serientitel");
+        queryField.setHint(english ? "Title" : "Titel");
         queryField.setText(previousQuery);
         LinearLayout.LayoutParams inlineQueryParams = new LinearLayout.LayoutParams(0,dp(34),1);
         searchFields.addView(queryField,inlineQueryParams);
@@ -1849,6 +1879,11 @@ public class MainActivity extends Activity {
         searchFields.addView(keyboardCloseButton,0,new LinearLayout.LayoutParams(-2,dp(34)));
         searchFields.addView(headerSearch,new LinearLayout.LayoutParams(-2,dp(34)));
         left.addView(searchFields);
+        Button mediaButton=footerButton(mediaFilterLabel());left.addView(mediaButton,new LinearLayout.LayoutParams(-1,dp(32)));
+        mediaButton.setOnClickListener(v->{
+            String[] options=english?new String[]{"Movies & series","Movies only","Series only"}:new String[]{"Filme & Serien","Nur Filme","Nur Serien"};
+            dialogBuilder().setSingleChoiceItems(options,mediaFilter,(d,w)->{mediaFilter=w;mediaButton.setText(mediaFilterLabel());d.dismiss();renderArchive();searchNow();}).show();
+        });
         suggestions = new LinearLayout(this);
         suggestions.setOrientation(LinearLayout.VERTICAL);
         ScrollView resultsScroll = new ScrollView(this);
@@ -1920,10 +1955,10 @@ public class MainActivity extends Activity {
         LinearLayout right = panel(28);
         LinearLayout archiveBar=new LinearLayout(this);archiveBar.setOrientation(LinearLayout.HORIZONTAL);archiveBar.setGravity(Gravity.CENTER_VERTICAL);
         archiveBar.addView(heading(english ? "SHARED ARCHIVE" : "GEMEINSAMES ARCHIV"),new LinearLayout.LayoutParams(0,dp(26),1));
-        Button sort=button(getPreferences(0).getString("archiveSort","date").equals("date")?(english?"Date ↓":"Datum ↓"):"A–Z");
+        Button sort=button(getPreferences(0).getString("archiveSort","alpha").equals("date")?(english?"Date ↓":"Datum ↓"):"A–Z");
         sort.setContentDescription(english?"Switch archive sorting between date and alphabet":"Archivsortierung zwischen Datum und Alphabet wechseln");
         sort.setTextSize(TypedValue.COMPLEX_UNIT_DIP,8);sort.setLayoutParams(new LinearLayout.LayoutParams(-2,dp(26)));sort.setPadding(dp(4),0,dp(4),0);
-        sort.setOnClickListener(v->{boolean date=getPreferences(0).getString("archiveSort","date").equals("date");getPreferences(0).edit().putString("archiveSort",date?"alpha":"date").apply();sort.setText(date?"A–Z":(english?"Date ↓":"Datum ↓"));renderArchive();});archiveBar.addView(sort);
+        sort.setOnClickListener(v->{boolean date=getPreferences(0).getString("archiveSort","alpha").equals("date");getPreferences(0).edit().putString("archiveSort",date?"alpha":"date").apply();sort.setText(date?"A–Z":(english?"Date ↓":"Datum ↓"));renderArchive();});archiveBar.addView(sort);
         Button menu=button(english?"Menu ▾":"Menü ▾");menu.setTextSize(TypedValue.COMPLEX_UNIT_DIP,8);menu.setLayoutParams(new LinearLayout.LayoutParams(-2,dp(26)));menu.setPadding(dp(4),0,dp(4),0);menu.setOnClickListener(v->showArchiveMenu());archiveBar.addView(menu);
         archiveCount=text("—",8,TEXT);archiveCount.setGravity(Gravity.CENTER);archiveCount.setBackgroundColor(CARD);archiveCount.setMinWidth(dp(28));archiveCount.setPadding(dp(4),0,dp(4),0);archiveBar.addView(archiveCount,new LinearLayout.LayoutParams(-2,dp(26)));right.addView(archiveBar);
         archiveStatus=text("",9,MUTED);archiveStatus.setMaxLines(1);right.addView(archiveStatus);
@@ -2020,7 +2055,8 @@ public class MainActivity extends Activity {
             searchHeading.setVisibility(typingTitle ? View.GONE : View.VISIBLE);
             titleLabel.setVisibility(typingTitle ? View.GONE : View.VISIBLE);
             yearField.setVisibility(typingTitle ? View.GONE : View.VISIBLE);
-            seasonField.setVisibility(typingTitle ? View.GONE : View.VISIBLE);
+            seasonField.setVisibility(typingTitle||mediaFilter==1 ? View.GONE : View.VISIBLE);
+            mediaButton.setVisibility(typingTitle?View.GONE:View.VISIBLE);
             Insets visible = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             Insets cutout = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout());
             Insets safe = Insets.max(visible,cutout);
@@ -2041,7 +2077,7 @@ public class MainActivity extends Activity {
         selectedPoster=previousPoster;selectedPosterPath=previousPath;posterImage.setImageBitmap(previousPoster);
         renderSuggestions(displayedResults);
         refreshLocalCopy();
-        if (selectedTmdbId>0 && previousPoster==null) showPoster(selectedTmdbId, selectedDetail==null ? null : selectedDetail.optString("poster_path"));
+        if (selectedTmdbId>0 && previousPoster==null) showPoster(selectedTmdbId, selectedDetail==null ? (selectedMovie()&&selectedArchiveEntry!=null?selectedArchiveEntry.optString("posterPath"):null) : selectedDetail.optString("poster_path"));
         else if (selectedTmdbId==0 && displayedResults.isEmpty() && previousQuery.length()>=2 && !activeTmdbAccess().isEmpty()) searchNow();
     }
 
@@ -2053,7 +2089,7 @@ public class MainActivity extends Activity {
         if(english==en)return;
         english=en;getPreferences(0).edit().putBoolean("english",english).apply();buildScreen();
         if(selectedArchiveEntry!=null)showArchiveEntry(selectedArchiveEntry);
-        else if(selectedTmdbId>0){try{selectSeries(new JSONObject().put("id",selectedTmdbId).put("name",selectedName.getText().toString()),activeTmdbAccess(),english);}catch(Exception ignored){}}
+        else if(selectedTmdbId>0){try{selectSeries(new JSONObject().put("id",selectedTmdbId).put("name",selectedName.getText().toString()).put("mediaType",selectedMovie()?"movie":"tv"),activeTmdbAccess(),english);}catch(Exception ignored){}}
         else if(queryField.getText().length()>=2 && !activeTmdbAccess().isEmpty())searchNow();
     }
 

@@ -10,7 +10,7 @@ final class Maintenance {
         if(!country.matches("[A-Z]{2}"))throw new Exception("PROVIDER_COUNTRY_INVALID");
         JSONArray patches=new JSONArray(),report=new JSONArray(),providers=new JSONArray(),errors=new JSONArray(),outlook=new JSONArray();
         LinkedHashMap<Integer,List<JSONObject>> groups=new LinkedHashMap<>();
-        for(int i=0;i<entries.length();i++){JSONObject e=entries.getJSONObject(i);int id=e.optInt("tmdbId");if(id>0)groups.computeIfAbsent(id,k->new ArrayList<>()).add(e);}
+        for(int i=0;i<entries.length();i++){JSONObject e=entries.getJSONObject(i);int id=e.optInt("tmdbId");if(!MovieArchive.isMovie(e)&&id>0)groups.computeIfAbsent(id,k->new ArrayList<>()).add(e);}
         for(Map.Entry<Integer,List<JSONObject>> group:groups.entrySet()){
             if(Thread.currentThread().isInterrupted())throw new InterruptedException();
             int id=group.getKey();String language="language="+(english?"en-US":"de-DE");
