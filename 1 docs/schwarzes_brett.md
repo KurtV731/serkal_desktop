@@ -1,5 +1,12 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="ce5-android-132-winter"></a>
+
+## CE5 · Android 1.3.2.W – Winter Edition · 29.12.2026
+
+Kurt erteilte den Bauauftrag. CE5 übernimmt Entwicklung und Paketbau selbst. [Quellcommit `200cb2a`](https://github.com/KurtV731/serkal_desktop/commit/200cb2a54e5fbcd946a046cb00f75200c8aa8889) auf `ce-android-1-3-2-winter` ergänzt Filmsuche, Filmvorschau, Medienfilter und Filmarchiv im Desktop-TXT-Format (Archivkompatibilität 39; Paket-ID unverändert). Film- und Serien-ID getrennt, Filme von Wartung/Kalender ausgeschlossen. [CI-Prüfung und AAB-Bau](https://github.com/KurtV731/serkal_desktop/actions/runs/52561461573) angelaufen; noch keine geprüfte AAB. Versionscode 64 ist Kandidat nach dokumentiertem Code 63; tatsächlichen letzten Play-Code vor Upload bestätigen. Nächster Schritt: CI-Befund, vollständiges Signier-ZIP, Geräteprobe (Todesmelodie, Neustart, Gesehen, Desktop-Abgleich, bestehende Serie/Kalender); Kurt signiert lokal und entscheidet über Play-Upload.
+
+
 <a name="serkal-ubuntu-google-anmeldung-reparatur"></a>
 
 ## CE · Ubuntu-Reparatur für Monikas Google-Anmeldung · 27.12.2026
