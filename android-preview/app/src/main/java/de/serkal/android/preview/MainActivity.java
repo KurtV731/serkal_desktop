@@ -530,7 +530,7 @@ public class MainActivity extends Activity {
                     if(accountChanged){
                         requestGeneration++; clearPoster(); selectedDetail=null; selectedArchiveEntry=null; displayedResults.clear();
                         credential=""; archiveSnapshot=null; archiveGeneration++; archiveBusy=false; archiveError="";
-                        selectedTmdbId=0;updateTmdbReference(); selectedInfo.setText(""); if (ownNote != null) ownNote.setText("—"); selectedName.setText(english ? "Select a series" : "Serie auswählen"); suggestions.removeAllViews();
+                        selectedTmdbId=0;motifDetailLoading=false;updateTmdbReference();renderStartMotif(); selectedInfo.setText(""); if (ownNote != null) ownNote.setText("—"); selectedName.setText(english ? "Select a series" : "Serie auswählen"); suggestions.removeAllViews();
                     }
                     googleAccessToken=accessToken; archiveObserver=new SharedArchiveClient(accessToken);
                     googleUser = user;
@@ -641,6 +641,55 @@ public class MainActivity extends Activity {
     };
     private int posterGeneration;
     private ImageView posterImage;
+    private ImageView startMotifImage;
+    private ScrollView motifDetailScroll;
+    private boolean motifDetailLoading;
+    private Button playUpdateBanner;
+    private boolean playUpdateAvailable;
+    private void checkPlayUpdate(){
+        if(!"de.serkal.android.preview.v005".equals(getPackageName()))return;
+        try{
+            com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(this).getAppUpdateInfo()
+                .addOnSuccessListener(this,info->{
+                    if(isFinishing()||isDestroyed())return;
+                    playUpdateAvailable=info.updateAvailability()==com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE
+                        && info.availableVersionCode()>BuildConfig.VERSION_CODE;
+                    renderPlayUpdateBanner();
+                });
+        }catch(RuntimeException ignored){ /* Play is optional on devices without the Store. */ }
+    }
+    private void renderPlayUpdateBanner(){
+        if(playUpdateBanner==null)return;
+        playUpdateBanner.setText(english?"SerKal update available · Google Play":"SerKal-Update verfügbar · Google Play");
+        playUpdateBanner.setVisibility(playUpdateAvailable&&!titleTypingMode?View.VISIBLE:View.GONE);
+    }
+    private void renderStartMotif(){
+        if(startMotifImage==null||motifDetailScroll==null)return;
+        String choice=getPreferences(0).getString("startMotif","auto");
+        String motif=StartMotif.resolve(choice,java.util.Calendar.getInstance());
+        int image=0;
+        switch(motif){
+            case "christmas":image=R.drawable.start_motif_christmas;break;
+            case "new-year":image=R.drawable.start_motif_new_year;break;
+            case "easter":image=R.drawable.start_motif_easter;break;
+            case "holiday":image=R.drawable.start_motif_holiday;break;
+        }
+        boolean show=image!=0&&selectedTmdbId<=0&&!motifDetailLoading;
+        startMotifImage.setVisibility(show?View.VISIBLE:View.GONE);
+        motifDetailScroll.setVisibility(show?View.GONE:View.VISIBLE);
+        if(show)startMotifImage.setImageResource(image);else startMotifImage.setImageDrawable(null);
+    }
+    private void chooseStartMotif(){
+        String[] keys={"auto","off","christmas","new-year","easter","holiday"};
+        String[] labels=english?new String[]{"Automatic","Off","Christmas","New Year","Easter","Holiday"}:
+            new String[]{"Automatisch","Aus","Weihnachten","Silvester / Neujahr","Ostern","Urlaub"};
+        int selected=java.util.Arrays.asList(keys).indexOf(getPreferences(0).getString("startMotif","auto"));
+        archiveDialogOpen=true;
+        dialogBuilder().setTitle(english?"Start image":"Startbild")
+            .setSingleChoiceItems(labels,Math.max(0,selected),(d,w)->{
+                getPreferences(0).edit().putString("startMotif",keys[w]).apply();d.dismiss();renderStartMotif();
+            }).setNegativeButton(english?"Close":"Schließen",null).setOnDismissListener(d->archiveDialogOpen=false).show();
+    }
     private TextView posterStatus;
     private Bitmap selectedPoster;
     private String selectedPosterPath = "";
@@ -660,7 +709,7 @@ public class MainActivity extends Activity {
         if (posterStatus != null) posterStatus.setText("");
     }
     private void showPoster(int id, String knownPath) {
-        clearPoster();
+        motifDetailLoading=false;renderStartMotif();clearPoster();
         if (id <= 0 || activeTmdbAccess().isEmpty()) return;
         final int generation = posterGeneration, account = googleGeneration;
         final String key = activeTmdbAccess();
@@ -829,7 +878,7 @@ public class MainActivity extends Activity {
             String iso=ArchiveOrder.start(e);String display=iso.isEmpty()?"—":iso.substring(8,10)+"."+iso.substring(5,7)+"."+iso.substring(0,4);
             if(e.optBoolean("announcementOnly"))display+=" (?)";
             TextView date=text(display,7.5f,MUTED);date.setSingleLine(true);date.setGravity(Gravity.RIGHT);item.addView(date,new LinearLayout.LayoutParams(dp(55),-2));
-            int status=ArchiveOrder.status(e,today);TextView mark=text(MovieArchive.isMovie(e)?"●":ArchiveOrder.icon(status),14,status==4?Color.rgb(40,170,110):status==3?RED:status==1?Color.rgb(210,160,30):BLUE);
+            int status=ArchiveOrder.status(e,today);TextView mark=text(MovieArchive.isMovie(e)?"●":ArchiveOrder.icon(status),14,status==4?Color.rgb(40,170,110):status==3?RED:status==1?Color.rgb(210,160,30):MovieArchive.isMovie(e)?MUTED:BLUE);
             mark.setGravity(Gravity.CENTER);mark.setContentDescription(archiveStatusLabel(e));item.addView(mark,new LinearLayout.LayoutParams(dp(27),dp(32)));
             item.setContentDescription(ArchiveOrder.label(e,english)+" · "+display+" · "+archiveStatusLabel(e));item.setOnClickListener(v->showArchiveEntry(e));
             if(MovieArchive.isMovie(e)||status==3 || status==4)mark.setOnClickListener(v->toggleArchiveSeen(e));
@@ -926,7 +975,7 @@ public class MainActivity extends Activity {
         try {queryField.setText("");yearField.setText("");seasonField.setText("");}
         finally {resettingSearch=false;}
         suggestions.removeAllViews();displayedResults.clear();selectedDetail=null;selectedArchiveEntry=null;
-        selectedTmdbId=0;updateTmdbReference();clearPoster();
+        selectedTmdbId=0;motifDetailLoading=false;updateTmdbReference();clearPoster();renderStartMotif();
         selectedName.setText(english?"Select a series":"Serie auswählen");selectedInfo.setText(""); if (ownNote != null) ownNote.setText("—");
         statusText.setText(english?"Ready.":"Bereit.");
         queryField.requestFocus();queryField.setSelection(0);
@@ -1127,6 +1176,7 @@ public class MainActivity extends Activity {
         String access = centralTmdb ? "SerKal" : credential.isEmpty() ? "—" : (english ? "personal" : "persönlich");
         addArchiveMenuButton(items, menu, (english ? "API key (active: " : "API-Key (aktiv: ") + access + ")", this::showTmdbAccessMenu);
         addArchiveMenuButton(items, menu, english ? "Reconnect Google" : "Google-Verbindung erneuern", this::googleMenu);
+        addArchiveMenuButton(items, menu, english ? "Start image" : "Startbild", this::chooseStartMotif);
         addArchiveMenuButton(items, menu, english ? "App updates on Google Play" : "App-Updates im Play Store",
             () -> openPublicLink("https://play.google.com/store/apps/details?id=" + getPackageName()));
         menu.show();
@@ -1503,7 +1553,7 @@ public class MainActivity extends Activity {
         final String year = yearField==null?"":yearField.getText().toString().trim();
         final int generation = ++requestGeneration;
         final boolean language = english;
-        suggestions.removeAllViews(); displayedResults.clear(); selectedDetail=null; selectedArchiveEntry=null; selectedTmdbId=0; updateTmdbReference(); clearPoster();
+        suggestions.removeAllViews(); displayedResults.clear(); selectedDetail=null; selectedArchiveEntry=null; selectedTmdbId=0;motifDetailLoading=false; updateTmdbReference(); clearPoster();renderStartMotif();
         selectedTmdbId = 0; selectedArchiveEntry=null;
         selectedName.setText(english ? "Select a series" : "Serie auswählen");
         selectedInfo.setText(""); if (ownNote != null) ownNote.setText("—");
@@ -1548,7 +1598,7 @@ public class MainActivity extends Activity {
         final int generation = ++requestGeneration;
         final int id = entry.optInt("id");
         final boolean movie=MovieArchive.isMovie(entry);
-        clearPoster(); selectedDetail=null; selectedArchiveEntry=null; selectedTmdbId=0;updateTmdbReference();
+        clearPoster(); selectedDetail=null; selectedArchiveEntry=null; selectedTmdbId=0;motifDetailLoading=true;updateTmdbReference();renderStartMotif();
         selectedName.setText(entry.optString("name"));
         statusText.setText(movie?(english?"Loading film…":"Film wird geladen…"):(english ? "Loading series…" : "Serie wird geladen…"));
         (movie?movieNetwork:network).execute(() -> {
@@ -1580,6 +1630,7 @@ public class MainActivity extends Activity {
             applyOrientation_();
             configureFullscreen_();
             buildScreen();
+            checkPlayUpdate();
             boolean interrupted=getPreferences(0).getBoolean("googleAttemptPending",false);
             GoogleHttpFailure.event(this,"APP_START",0,"startup",0);
             if(interrupted){
@@ -1818,6 +1869,9 @@ public class MainActivity extends Activity {
 
         View topBar=scrollBar_(top);
         root.addView(topBar,new LinearLayout.LayoutParams(-1,-2));
+        playUpdateBanner=button("");playUpdateBanner.setTag("playUpdateBanner");
+        playUpdateBanner.setOnClickListener(v->openPublicLink("https://play.google.com/store/apps/details?id="+getPackageName()));
+        root.addView(playUpdateBanner,new LinearLayout.LayoutParams(-1,dp(35)));renderPlayUpdateBanner();
         adaptiveTabs=new LinearLayout(this);adaptiveTabs.setOrientation(LinearLayout.HORIZONTAL);adaptiveTabs.setTag("adaptiveTabs");
         String[] tabs=english?new String[]{"Search","Entry","Archive"}:new String[]{"Suche","Eintrag","Archiv"};
         for (int i = 0; i < tabs.length; i++) {
@@ -1932,7 +1986,13 @@ public class MainActivity extends Activity {
         detailBody.addView(posterColumn,new LinearLayout.LayoutParams(dp(95),-2));
         detailBody.addView(selectedInfo,new LinearLayout.LayoutParams(0,-2,1));
         detailScroll.addView(detailBody);
-        middle.addView(detailScroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        android.widget.FrameLayout detailFrame=new android.widget.FrameLayout(this);
+        motifDetailScroll=detailScroll;detailFrame.addView(detailScroll,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        startMotifImage=new ImageView(this);startMotifImage.setTag("startMotifImage");
+        startMotifImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        startMotifImage.setContentDescription(english?"Seasonal start image":"Saisonales Startbild");
+        detailFrame.addView(startMotifImage,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        middle.addView(detailFrame,new LinearLayout.LayoutParams(-1,0,1));renderStartMotif();
         LinearLayout noteHeader = new LinearLayout(this);
         noteHeader.setGravity(Gravity.CENTER_VERTICAL);
         noteHeader.addView(heading(english ? "Own note" : "Eigene Notiz"), new LinearLayout.LayoutParams(0, -2, 1));
@@ -2043,7 +2103,7 @@ public class MainActivity extends Activity {
         ViewCompat.setOnApplyWindowInsetsListener(root,(view,insets)->{
             boolean keyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
             boolean typingTitle = keyboardVisible && queryField.hasFocus();
-            titleTypingMode=typingTitle;
+            titleTypingMode=typingTitle;renderPlayUpdateBanner();
             keyboardCloseButton.setVisibility(keyboardVisible ? View.VISIBLE : View.GONE);
             headerSearch.setVisibility(typingTitle ? View.VISIBLE : View.GONE);
             search.setVisibility(typingTitle ? View.GONE : View.VISIBLE);
