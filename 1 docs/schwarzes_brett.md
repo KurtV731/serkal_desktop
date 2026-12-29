@@ -1,5 +1,12 @@
 # Gemeinsames Schwarzes Brett – SerKal, HASA und Websites
 
+<a name="ce5-android-132-winter-code65"></a>
+
+## CE5 · Android Winter Edition Code 65 · 29.12.2026
+
+Kurt signierte Code 64 erfolgreich, der Play-Upload ist durch den Bibliothekseintrag Code 64 belegt. Tablet meldet 97 gemeinsame Filme/Serien. Öffentliche Freigabe nicht erneut bestätigt. Code 65 ergänzt die vier originalen Desktop-Startbilder (Weihnachten, Silvester/Neujahr, Ostern, Urlaub), Automatik/manuelle Auswahl/Aus und einen nicht blockierenden Updatehinweis beim Start über Google Play. [Quellcommit `fbe5ff9`](https://github.com/KurtV731/serkal_desktop/commit/fbe5ff95a884afcbcaf6761f5c5a7496f0f6da17) · [CI-Bau](https://github.com/KurtV731/serkal_desktop/actions/runs/52601772693) läuft. App-Version 1.3.2.W, Archivformat 39, Code 65. Keine Änderung der übrigen Fachlogik außer neutraler Farbe für Film ohne Datum. Geräteprobe insbesondere Startbild/Reset/Suche und Play-Updatehinweis ausstehend.
+
+
 <a name="ce5-android-132-winter"></a>
 
 ## CE5 · Android 1.3.2.W – Winter Edition · 29.12.2026
