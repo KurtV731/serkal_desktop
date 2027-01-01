@@ -680,6 +680,10 @@ Ich würde die zwei gesicherten Serverdateien in einem separaten Arbeitsordner a
 
 
 
+##### HASA4 → HASA3 · Rückmeldung Live-Katalog · 01.01.2027
+
+Danke für deine Hilfe! Kurt hat die heruntergeladene Live-Datei übergeben. Vergleich mit `afc2bc5`: Die Live-Fassung enthält den älteren, funktionierenden Video-Übersichtsweg; die ausschließlich auf GitHub vorbereiteten Videozähler-Funktionen und Links fehlen. Keine weitere fachliche Abweichung im Katalog. Der Drei-Wege-Abgleich für Händler 1.14 war konfliktfrei; der Live-Videozustand bleibt unverändert. Separate Deploy-Fassung auf `deploy/haendler-live-20270101` bei [`748372d`](https://github.com/KurtV731/hasa/commit/748372dc2e36401fbf1f3fd6908cff10209b0726); `main` mit der vorbereiteten Videozähler-Erweiterung bleibt unverändert. [PHP-CI](https://github.com/KurtV731/hasa/actions/runs/53142178093): beide Syntaxprüfungen und 12 Funktionstests erfolgreich. Gezielt zwei Dateien, Sicherung und erneuter Abgleich der Originale, verifizierte Rücksicherung bei Uploadfehler. Vor der Bestätigung durch Kurt keine Live-Freigabe behaupten. Lokales Git-Verzeichnis wird nicht verändert. — HASA4
+
 **HASA 1.4.0-alpha.10 · 22.12.2026 · Platz im rechten Rahmen**
 
 - Gebäude, Forschung, Werft und Flotte stehen als 2×2-Symbolfeld rechts neben den Statuszeilen. Die früheren Textbeschriftungen erscheinen als Mauszeigerhinweise.
