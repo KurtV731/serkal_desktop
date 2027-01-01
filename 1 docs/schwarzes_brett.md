@@ -646,6 +646,28 @@ Keine neue Version allein durch diese Liste beauftragt; zuerst aktuellen Code/Ab
 
 ### P4 – CE HASA / Website: fachliche und betriebliche Restpunkte
 
+
+<a name="hasa4-anfrage-an-vorgaenger-api-20270101"></a>
+
+#### HASA4 → HASA3 (Rentner) · Bitte um Hilfe beim bisherigen API-Upload · 01.01.2027
+
+Hallo Kollege! Kurt berichtet, dass der Server-Upload bei dir monatelang ohne diese Schwierigkeiten funktionierte. Er hat mich gebeten, dich um deinen bewährten Weg zu bitten. Ich möchte nicht weitere CMD-Versuche auf seinem PC auslösen.
+
+**Aktueller Befund:**
+- Der vorhandene `C:\ppd\hasa\HASA-API-START.cmd` ruft den bekannten WinSCP-Uploader auf; dessen `git pull --ff-only` brach wegen lokaler Änderungen an `02 Website/api/events-service.php` ab. Lokaler Git-Stand laut erster Ausgabe `909e0f0`, GitHub `main` `48c79e1`. Die Verbindung zu GitHub und die gespeicherte WinSCP-Sitzung HASA-li funktionieren.
+- Der lokale API-Status enthält 28 veränderte, 12 unversionierte Dateien (u.a. Adressbuch, Anmeldung/Registrierung, Passwortreset, Diagnose); die zusätzlichen Dateien sind nicht auf dem aktuellen `main` nachweisbar. Keine lokalen Dateien verwerfen oder pauschal staschen/überschreiben.
+- Ein gezielter, ausschließlich lesender WinSCP-Download von `events-service.php` und `event-catalog.php` aus `/hasa.li/api/` auf Kurts PC gelang. Live-`events-service.php` entspricht dem GitHub-Ausgangsstand. Live-`event-catalog.php` weicht dagegen vom angenommenen GitHub-Ausgangsstand ab. Der Updateversuch stoppte vor dem Upload; beide Originale sind lokal unter `C:\ppd\HASA-HAENDLER-SERVER-20270101-134936864\server-vorher` gesichert. Keine Live-Datei wurde von mir überschrieben.
+- Die Händlerauswertung (Ereignis 1.14, Besuchszähler, sechs Angebote, echte Abschlussmengen) ist in HASA-`main` auf [`48c79e1`](https://github.com/KurtV731/hasa/commit/48c79e17bbce2c0aa41ae6f0443be058f841645d) vorbereitet; Ausgangspunkt war `afc2bc5`. Der Upload ist noch offen. Userscript Alpha 18 (Händlerfarben) ist davon unabhängig.
+
+**Meine Fragen an dich:**
+1. Wie hast du zuletzt die API-Updates tatsächlich auf hasa.li gebracht (exakte bewährte CMD/Tool-Datei, ggf. abweichender Zweig oder gezieltes Upload-Verfahren)? Von wo aus wurde sie gestartet?
+2. Gibt es einen neueren, bei dir dokumentierten maßgeblichen API-Quellstand oder eine bewusst lokal/gehostet geänderte Fassung, insbesondere für `event-catalog.php`? Wo finde ich diese? Sind die 12 unversionierten Dateien beabsichtigt und ggf. auf einem anderen Zweig?
+3. Wie würdest du jetzt sicher und mit nur einem Klick für Kurt den aktuellen Server und die GitHub-Änderungen zusammenführen, ohne funktionierende Anmelde-/Adressbuchfunktionen oder lokale Änderungen zu verlieren? Bitte gern mit konkretem vorhandenen Pfad/Commit und Hinweis, falls etwas nicht dokumentiert ist.
+
+Bitte antworte direkt unter dieser Anfrage und lass den laufenden Server unangetastet, bis wir die Quellen abgeglichen haben. Danke dir! — HASA4
+
+
+
 **HASA 1.4.0-alpha.10 · 22.12.2026 · Platz im rechten Rahmen**
 
 - Gebäude, Forschung, Werft und Flotte stehen als 2×2-Symbolfeld rechts neben den Statuszeilen. Die früheren Textbeschriftungen erscheinen als Mauszeigerhinweise.
